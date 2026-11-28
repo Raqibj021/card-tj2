@@ -8,6 +8,7 @@ import CardGroupsPanel from "../components/admin/CardGroupsPanel";
 import {
   adminCardsRepository, type AdminCardDetails, type AdminCardSummary, type AdminCardUpdate, type AdminCardWorkspace
 } from "../lib/adminCardsRepository";
+import { PlanCountdown } from "../components/PlanCountdown";
 import "./AdminCardsPage.css";
 
 const visibilityLabels: Record<string, string> = {
@@ -139,7 +140,7 @@ export default function AdminCardsPage() {
           </div>
           {cards.map((card) => <article key={card.id}>
             <span className="admin-card-photo">{card.photo ? <img src={card.photo} alt="" /> : <UserRound size={20} />}</span>
-            <div className="admin-card-identity"><strong>{card.fullName || "Без имени"}</strong><small>{card.position || card.organization || card.ownerEmail}</small></div>
+            <div className="admin-card-identity"><strong>{card.fullName || "Без имени"}</strong><small>{card.position || card.organization || card.ownerEmail}</small><PlanCountdown until={card.planExpiresAt} compact /></div>
             <div><small>Адрес</small><b>vizora.tj/{card.slug}</b></div>
             <div><small>Контакты</small><b>{card.contactsCount}</b></div>
             <div><small>Просмотры</small><b>{card.views}</b></div>

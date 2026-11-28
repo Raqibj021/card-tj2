@@ -4,7 +4,7 @@ import { signalAdminCountsChanged } from "./adminNotificationRepository";
 export type AdminCardSummary = {
   id: string; ownerId: string; ownerName: string; ownerEmail: string; slug: string;
   fullName: string; position: string; organization: string; visibility: string;
-  reviewStatus: string; language: string; views: number; photo: string;
+  reviewStatus: string; language: string; views: number; photo: string; planExpiresAt: string | null;
   contactsCount: number; createdAt: string; updatedAt: string;
 };
 
@@ -67,7 +67,7 @@ async function loadDetailsDirectly(cardId: string): Promise<AdminCardDetails> {
     description: String(row.description ?? ""), photo: String(row.photo_path ?? ""), companyLogo: String(contacts.companyLogo ?? ""),
     contacts, address: String(row.address ?? ""), language: String(row.language ?? "ru"), theme: String(row.theme ?? "blue"),
     template: String(row.template ?? "executive"), visibility: String(row.visibility ?? "private"),
-    reviewStatus: String(row.review_status ?? "draft"), views: Number(row.views ?? 0), verifiedAt: row.verified_at ? String(row.verified_at) : null,
+    reviewStatus: String(row.review_status ?? "draft"), views: Number(row.views ?? 0), planExpiresAt: row.plan_expires_at ? String(row.plan_expires_at) : null, verifiedAt: row.verified_at ? String(row.verified_at) : null,
     contactsCount: countContacts(contacts), createdAt: String(row.created_at ?? ""), updatedAt: String(row.updated_at ?? ""),
     professionCategoryId: String(row.profession_category_id ?? ""), specialistTitle: String(row.specialist_title ?? ""),
     specialistCity: String(row.specialist_city ?? ""), specialistTags: Array.isArray(row.specialist_tags) ? row.specialist_tags.map(String) : [],
@@ -81,7 +81,7 @@ async function loadWorkspaceDirectly(): Promise<AdminCardWorkspace> {
   if (!supabase) return empty;
   const { data: rows, error } = await supabase
     .from("cards")
-    .select("id,owner_id,slug,full_name,position,organization_name,visibility,review_status,language,views,photo_path,contacts,created_at,updated_at")
+    .select("id,owner_id,slug,full_name,position,organization_name,visibility,review_status,language,views,photo_path,contacts,created_at,updated_at,plan_expires_at")
     .order("updated_at", { ascending: false })
     .limit(500);
   if (error) throw error;
@@ -111,7 +111,7 @@ async function loadWorkspaceDirectly(): Promise<AdminCardWorkspace> {
       visibility: String(row.visibility ?? "private"),
       reviewStatus: String(row.review_status ?? "draft"),
       language: String(row.language ?? "ru"),
-      views: Number(row.views ?? 0),
+      views: Number(row.views ?? 0), planExpiresAt: row.plan_expires_at ? String(row.plan_expires_at) : null,
       photo: String(row.photo_path ?? ""),
       contactsCount: countContacts(row.contacts),
       createdAt: String(row.created_at ?? ""),

@@ -44,6 +44,7 @@ import LeadFormModal from "../components/LeadFormModal";
 import type { Lead } from "../lib/leadRepository";
 import { walletAdapter } from "../lib/wallet";
 import { contactClientId, createGoogleContact, downloadContactFile, googleContactUrl, loadContactAuthorization } from "../lib/contactSave";
+import { PlanCountdown } from "../components/PlanCountdown";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import ReportCardButton from "../components/ReportCardButton";
 import { verificationRepository } from "../lib/verificationRepository";
@@ -606,6 +607,7 @@ export default function CardPage() {
                   <Building2 size={16} /> {card.organization}
                 </p>
               )}
+              {!pendingClaim && <PlanCountdown until={card.planExpiresAt} lang={language as "ru" | "tg" | "en"} />}
             </div>
             </div>
 
