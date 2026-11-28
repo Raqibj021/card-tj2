@@ -20,3 +20,15 @@
 .plan-cd-inline.urgent small { color: #fdba74; }
 .plan-cd-inline.over { background: #fef2f2; color: #b91c1c; }
 .plan-cd-inline.over small { color: #b91c1c; margin: 0; }
+
+.plan-cd-pill { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 2px; border: 1px solid #d1fae5; border-radius: 999px; padding: 6px 12px; background: #ecfdf5; color: #047857; font-size: 13px; font-weight: 700; cursor: pointer; }
+.plan-cd-pill.urgent { border-color: #fed7aa; background: #fff7ed; color: #c2410c; }
+.plan-cd-pill.over { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.plan-cd-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(2,6,23,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: plan-cd-fade .18s ease-out; }
+.plan-cd-box { position: relative; width: min(340px, 100%); border-radius: 18px; padding: 16px 14px 12px; background: #0f172a; color: #f8fafc; box-shadow: 0 24px 60px rgba(2,6,23,.45); text-align: center; animation: plan-cd-pop .2s ease-out; }
+.plan-cd-box small { display: block; margin-bottom: 10px; color: #94a3b8; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.plan-cd-box.urgent small { color: #fdba74; }
+.plan-cd-box p { margin: 10px 0 0; color: #94a3b8; font-size: 12px; }
+.plan-cd-close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: #94a3b8; font-size: 20px; line-height: 1; cursor: pointer; }
+@keyframes plan-cd-fade { from { opacity: 0; } }
+@keyframes plan-cd-pop { from { opacity: 0; transform: scale(.94); } }
