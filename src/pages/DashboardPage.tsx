@@ -304,7 +304,7 @@ export default function DashboardPage() {
                     </button>
                   </div>
 
-                  {card.reviewStatus === "approved" && <PlanCountdown until={card.planExpiresAt} inline />}
+                  {card.reviewStatus === "approved" && <PlanCountdown until={card.planExpiresAt} modal />}
 
                   <Link to={`/${card.slug}`} className="dashboard-card-link">
                     <span>vizora.tj/{card.slug}</span>

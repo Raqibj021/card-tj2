@@ -25,7 +25,7 @@ const L = {
   en: { y: "y", m: "mo", d: "d", h: "h", min: "min", s: "s", left: "Plan active for", till: "until", over: "Plan expired" }
 };
 
-export function PlanCountdown({ until, compact, inline, lang = "ru" }: { until?: string | null; compact?: boolean; inline?: boolean; lang?: "ru" | "tg" | "en" }) {
+export function PlanCountdown({ until, compact, inline, modal, lang = "ru" }: { until?: string | null; compact?: boolean; inline?: boolean; modal?: boolean; lang?: "ru" | "tg" | "en" }) {
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState(false);
   useEffect(() => { if (!until) return; const t = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(t); }, [until]);
@@ -38,6 +38,21 @@ export function PlanCountdown({ until, compact, inline, lang = "ru" }: { until?:
     <span className={`plan-cd plan-cd-compact${!left ? " over" : urgent ? " urgent" : ""}`} title={`${t.till} ${date}`}>
       {left ? <>⏳ {left.y > 0 && `${left.y}${t.y} `}{left.m}{t.m} {left.d}{t.d} {pad(left.h)}:{pad(left.min)}:{pad(left.s)}</> : t.over}
     </span>
+  );
+  if (modal) return (
+    <>
+      <button type="button" className={`plan-cd-pill${!left ? " over" : urgent ? " urgent" : ""}`} onClick={() => setOpen(true)}>
+        <span aria-hidden="true">⏳</span>{left ? `${t.till} ${date}` : t.over}
+      </button>
+      {open && <div className="plan-cd-overlay" role="dialog" aria-modal="true" onClick={() => setOpen(false)}>
+        <div className={`plan-cd-box${!left ? " over" : urgent ? " urgent" : ""}`} onClick={(e) => e.stopPropagation()}>
+          <button type="button" className="plan-cd-close" aria-label="Закрыть" onClick={() => setOpen(false)}>×</button>
+          <small>{left ? t.left : t.over}</small>
+          {left && <div className="plan-cd-grid">{units.map(([v, u]) => <span key={u}><b>{u === t.h || u === t.min || u === t.s ? pad(v) : v}</b><i>{u}</i></span>)}</div>}
+          <p>{t.till} {date}</p>
+        </div>
+      </div>}
+    </>
   );
   if (inline) return (
     <div className={`plan-cd plan-cd-inline${!left ? " over" : urgent ? " urgent" : ""}`}>
