@@ -1,3 +1,4 @@
+import { PlanCountdown } from "../components/PlanCountdown";
 import {
   BarChart3,
   Check,
@@ -302,6 +303,8 @@ export default function DashboardPage() {
                       <MoreHorizontal size={19} />
                     </button>
                   </div>
+
+                  {card.reviewStatus === "approved" && <PlanCountdown until={card.planExpiresAt} inline />}
 
                   <Link to={`/${card.slug}`} className="dashboard-card-link">
                     <span>vizora.tj/{card.slug}</span>

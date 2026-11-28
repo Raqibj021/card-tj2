@@ -14,3 +14,9 @@
 .plan-cd-grid b { font: 800 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 .plan-cd-grid i { color: #94a3b8; font-size: 10px; font-style: normal; }
 @keyframes plan-cd-in { from { opacity: 0; transform: translate(-50%, -4px); } }
+
+.plan-cd-inline { margin: 14px 0 4px; border-radius: 16px; padding: 12px; background: #0f172a; color: #f8fafc; text-align: center; }
+.plan-cd-inline small { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+.plan-cd-inline.urgent small { color: #fdba74; }
+.plan-cd-inline.over { background: #fef2f2; color: #b91c1c; }
+.plan-cd-inline.over small { color: #b91c1c; margin: 0; }
