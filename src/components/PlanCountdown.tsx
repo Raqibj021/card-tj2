@@ -50,6 +50,7 @@ export function PlanCountdown({ until, compact, inline, modal, lang = "ru" }: { 
           <small>{left ? t.left : t.over}</small>
           {left && <div className="plan-cd-grid">{units.map(([v, u]) => <span key={u}><b>{u === t.h || u === t.min || u === t.s ? pad(v) : v}</b><i>{u}</i></span>)}</div>}
           <p>{t.till} {date}</p>
+          <a className="plan-cd-renew" href="/payment?plan=personal">{lang === "tg" ? "Тамдиди тариф" : lang === "en" ? "Renew plan" : "Продлить тариф"}</a>
         </div>
       </div>}
     </>
