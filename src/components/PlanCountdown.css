@@ -32,3 +32,4 @@
 .plan-cd-close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: #94a3b8; font-size: 20px; line-height: 1; cursor: pointer; }
 @keyframes plan-cd-fade { from { opacity: 0; } }
 @keyframes plan-cd-pop { from { opacity: 0; transform: scale(.94); } }
+.plan-cd-renew { display: block; margin-top: 12px; border-radius: 12px; padding: 10px; background: linear-gradient(135deg,#10b981,#0ea5e9); color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
