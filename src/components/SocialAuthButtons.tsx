@@ -79,11 +79,19 @@ const marks = { google: <GoogleMark />, facebook: <FacebookMark />, telegram: <T
 export default function SocialAuthButtons({
   language,
   next = SOCIAL_NEXT,
-  onError
+  onError,
+  only,
+  onSignedIn
 }: {
   language: Language;
   next?: string;
   onError?: (message: string) => void;
+  /** Show only these providers. The free wizard offers Telegram alone: it signs
+   *  in through a popup, while the others navigate away and would take the
+   *  half-filled form with them. */
+  only?: ("google" | "facebook" | "telegram")[];
+  /** Called instead of navigating, for a page that must stay where it is. */
+  onSignedIn?: () => void;
 }) {
   const t = copy[language];
   const navigate = useNavigate();
@@ -103,7 +111,8 @@ export default function SocialAuthButtons({
     };
   }, []);
 
-  if (ready.length === 0) return null;
+  const shown = only ? ready.filter((provider) => only.includes(provider as "google" | "facebook" | "telegram")) : ready;
+  if (shown.length === 0) return null;
 
   const fail = () => {
     setBusy("");
@@ -126,7 +135,7 @@ export default function SocialAuthButtons({
     login.auth({ bot_id: window.__vizoraTelegramBotId ?? 0, request_access: "write" }, (user) => {
       if (!user) return fail();
       void signInWithTelegram(user as TelegramAuthPayload)
-        .then(() => navigate(next, { replace: true }))
+        .then(() => (onSignedIn ? onSignedIn() : navigate(next, { replace: true })))
         .catch(fail);
     });
   };
@@ -135,7 +144,7 @@ export default function SocialAuthButtons({
     <div className="auth-social">
       <div className="auth-social-divider"><span>{t.divider}</span></div>
       <div className="auth-social-row">
-        {ready.map((provider) => (
+        {shown.map((provider) => (
           <button
             key={provider}
             type="button"

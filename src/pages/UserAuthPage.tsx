@@ -2,6 +2,7 @@ import { ArrowRight, Check, Eye, EyeOff, Gift, Globe2, LockKeyhole, Mail, UserRo
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
+import { isUnreliableMail, unreliableMailNotice } from "../lib/mailDomains";
 import SocialAuthButtons from "../components/SocialAuthButtons";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
@@ -96,6 +97,10 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
     const email = String(data.get("email") ?? "").trim().toLowerCase();
     const password = String(data.get("password") ?? "");
     const fullName = String(data.get("fullName") ?? "").trim();
+    if (isRegister && isUnreliableMail(email)) {
+      setMessage(unreliableMailNotice[language]);
+      return;
+    }
     setBusy(true); setMessage("");
     try {
       if (isRegister) {
