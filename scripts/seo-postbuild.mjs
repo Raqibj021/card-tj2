@@ -71,6 +71,12 @@ const pages = [
     title: "Пользовательское соглашение — Vizora.tj",
     description: "Правила пользования платформой электронных визиток Vizora.tj: аккаунт, содержание визитки, тарифы и ответственность."
   },
+  {
+    file: "free.html", url: "/free",
+    title: "Бесплатная электронная визитка за минуту — Vizora.tj",
+    description: "Ответьте на несколько вопросов — и получите электронную визитку с персональной ссылкой и QR-кодом. Первым 50 специалистам NFC-карта в подарок."
+  },
+  { file: "invite.html", url: "/invite", title: "Пригласите друзей — Vizora.tj", description: "Поделитесь Vizora.tj с коллегами и друзьями.", index: false },
   { file: "print-card.html", url: "/print-card", title: "Конструктор печатной визитки — Vizora.tj", description: "Соберите макет печатной визитки с QR-кодом на электронный профиль Vizora.", index: false },
   { file: "login.html", url: "/login", title: "Вход — Vizora.tj", description: "Вход в личный кабинет Vizora.tj.", index: false },
   { file: "register.html", url: "/register", title: "Регистрация — Vizora.tj", description: "Регистрация в Vizora.tj.", index: false },
