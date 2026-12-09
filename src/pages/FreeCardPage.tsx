@@ -216,13 +216,16 @@ export default function FreeCardPage() {
 
   const submitInvite = async () => {
     if (inviteId.current) return inviteId.current;
+    // The account exists by now, so the photo goes to storage and the request
+    // carries only its address.
+    const photo = await inviteRepository.uploadPhoto(form.photo);
     const id = await inviteRepository.submit({
       fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
       phone: "992" + digits(form.phone),
       whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
       telegram: hasTelegram ? telegramValue : "",
       instagram: form.instagram.trim().replace(/^@/, ""),
-      language: lang, source: (params.get("src") ?? "").slice(0, 40), design: design.key, photo: form.photo
+      language: lang, source: (params.get("src") ?? "").slice(0, 40), design: design.key, photo
     });
     inviteId.current = id;
     return id;
