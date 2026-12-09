@@ -35,6 +35,7 @@ export type CardInvite = {
   approved_at?: string | null;
   card_id: string | null;
   claim_token: string;
+  claimed_by: string | null;
   claimed_at: string | null;
   cards?: { slug: string } | null;
 };
