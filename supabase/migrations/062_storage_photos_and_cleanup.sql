@@ -8,7 +8,8 @@
 --
 -- 2. An account whose address was never confirmed cannot sign in and will
 --    never own anything, so after a week it goes. Anyone who confirmed, signed
---    in, owns a card, an organization or a linked request is left alone.
+--    in, owns a card, an organization or a linked request is left alone, and
+--    so is everyone who registered before the rule was introduced.
 
 create or replace function public.submit_card_invite(
   p_full_name text, p_profession text, p_city text, p_about text, p_phone text,
@@ -70,11 +71,17 @@ language plpgsql
 security definer
 set search_path = public, auth
 as $$
-declare v_count integer;
+declare
+  -- Nothing registered before this moment is ever removed by this job: the
+  -- accounts that were already there include real people whose confirmation
+  -- letter may never have arrived, which is worth looking into, not deleting.
+  c_rule_start constant timestamptz := timestamptz '2026-12-09 22:00:00+00';
+  v_count integer;
 begin
   with removed as (
     delete from auth.users u
-     where u.email_confirmed_at is null
+     where u.created_at > c_rule_start
+       and u.email_confirmed_at is null
        and u.phone_confirmed_at is null
        and u.last_sign_in_at is null
        and u.created_at < now() - make_interval(days => greatest(p_days, 1))
