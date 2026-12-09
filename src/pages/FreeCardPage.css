@@ -234,3 +234,15 @@
   .free-panel h1{font-size:20px}
   .free-panel p{font-size:13px}
 }
+
+/* ---- account created together with the free card ---- */
+.free-account{display:grid;gap:12px}
+.free-pass{position:relative}
+.free-pass .free-input{padding-right:52px}
+.free-pass button{position:absolute;top:50%;right:14px;transform:translateY(-50%);border:0;background:none;color:#8da0c8;cursor:pointer;display:grid;place-items:center}
+.free-note{display:flex;align-items:center;gap:7px;margin:0;color:#a6b4d6;font-size:13px;font-weight:650;line-height:1.45}
+.free-note a{color:#fff;font-weight:800;text-decoration:underline}
+.free-code-input{text-align:center;font-size:30px!important;font-weight:850;letter-spacing:.38em;font-variant-numeric:tabular-nums}
+.free-resend{margin-top:16px;border:0;background:none;color:#a6b4d6;font:800 13px/1 inherit;cursor:pointer}
+.free-resend:disabled{opacity:.55;cursor:default}
+.free-done-note{margin:0 0 6px;color:#cfe6dc;font-size:15px;font-weight:700;line-height:1.5}

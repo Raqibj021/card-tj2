@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, MapPin, Phone, Sparkles, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Eye, EyeOff, MapPin, Phone, Sparkles, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
@@ -6,7 +6,10 @@ import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
 import FreeCover from "../components/FreeCover";
 import { freeCardDesigns } from "../lib/freeCardDesigns";
+import { useAuth } from "../context/AuthContext";
 import { inviteRepository } from "../lib/inviteRepository";
+import { authRedirectUrl } from "../lib/siteUrl";
+import { supabase } from "../lib/supabase";
 import { promoRepository } from "../lib/promoRepository";
 import "./FreeCardPage.css";
 
@@ -50,7 +53,8 @@ export const copy = {
       { q: "Дар кадом шаҳр кор мекунед?", hint: "Мизоҷон шуморо дар каталог бо шаҳр меёбанд", ph: "Шаҳри дигар" },
       { q: "Рақами телефон", hint: "Мизоҷон бо як ламс ба шумо занг мезананд", ph: "90 000 00 00" },
       { q: "Шабакаҳои иҷтимоӣ", hint: "Ихтиёрӣ — метавонед гузаронед", ph: "" },
-      { q: "Охирин қадам ✨", hint: "Як-ду ҷумла дар бораи кор ва хизматҳоятон (ихтиёрӣ)", ph: "Масалан: Таъмири хона ва офис, 8 сол таҷриба" }
+      { q: "Охирин қадам ✨", hint: "Як-ду ҷумла дар бораи кор ва хизматҳоятон (ихтиёрӣ)", ph: "Масалан: Таъмири хона ва офис, 8 сол таҷриба" },
+      { q: "Ҳисоби шахсии худро созед 🔐", hint: "Почта ва рамз — то визитка дарҳол дар утоқи шахсии шумо бошад", ph: "name@example.com" }
     ],
     professions: ["Сартарош", "Ронанда", "Устои таъмир", "Духтур", "Муаллим", "Ҳуқуқшинос", "Дизайнер", "Фурӯшанда", "Барномасоз", "Тарҷумон", "Ошпаз", "Мушовир"],
     cities: ["Душанбе", "Хуҷанд", "Бохтар", "Кӯлоб", "Истаравшан", "Панҷакент", "Хоруғ", "Турсунзода", "Ваҳдат", "Ҳисор"],
@@ -60,7 +64,8 @@ export const copy = {
     previewName: "Номи шумо", previewRole: "Касби шумо",
     doneTitle: "Офарин! Дархост қабул шуд 🎉", doneText: "Мо визиткаи шуморо бо тарҳи интихобкардаатон омода мекунем ва пайвандро ба WhatsApp мефиристем. Одатан то 24 соат.",
     doneMore: "То визиткаатон омода мешавад — як кори хуб кунед 😉", share: "Ба 3 дӯст фиристед", shareSub: "Бигзор онҳо ҳам ройгон гиранд", follow: "Ба Instagram обуна шавед", followSub: "Аввалин шуда навигариҳоро бинед", or: "ё", shareText: "Визиткаи электронии ройгон дар Vizora гир: ",
-    errors: { bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
+    passwordPh: "Рамз — на камтар аз 8 аломат", accountNote: "Утоқи шахсӣ ва визитка якҷоя сохта мешаванд.", haveAccount: "Аллакай ҳисоб доред?", enter: "Ворид шавед", codeTitle: "Почтаро тасдиқ кунед", codeText: "Рамзи шашрақамаро фиристодем ба", codeConfirm: "Тасдиқ", codeResend: "Рамзро дубора фиристед", codeChange: "Почтаи дигар", doneAccount: "Утоқи шахсии шумо омода аст — визитка пас аз тасдиқ дар ҳамон ҷо пайдо мешавад.",
+    errors: { bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
   },
   ru: {
     badgeAfter: "Всего 1 минута", heroTitleAfter: "Создайте свою электронную визитку", badge: "Бесплатно · 1 минута", gift: "🎁 Первым 50 — NFC-карта в подарок!", heroTitle: "Получите электронную визитку бесплатно",
@@ -75,7 +80,8 @@ export const copy = {
       { q: "В каком городе работаете?", hint: "Клиенты найдут вас в каталоге по городу", ph: "Другой город" },
       { q: "Номер телефона", hint: "Клиенты позвонят вам в одно касание", ph: "90 000 00 00" },
       { q: "Соцсети", hint: "Необязательно — можно пропустить", ph: "" },
-      { q: "Последний шаг ✨", hint: "Пара слов о работе и услугах (необязательно)", ph: "Например: Ремонт квартир и офисов, опыт 8 лет" }
+      { q: "Последний шаг ✨", hint: "Пара слов о работе и услугах (необязательно)", ph: "Например: Ремонт квартир и офисов, опыт 8 лет" },
+      { q: "Создайте личный кабинет 🔐", hint: "Почта и пароль — визитка сразу появится в вашем кабинете", ph: "name@example.com" }
     ],
     professions: ["Парикмахер", "Водитель", "Мастер ремонта", "Врач", "Учитель", "Юрист", "Дизайнер", "Продавец", "Программист", "Переводчик", "Повар", "Консультант"],
     cities: ["Душанбе", "Худжанд", "Бохтар", "Куляб", "Истаравшан", "Пенджикент", "Хорог", "Турсунзаде", "Вахдат", "Гиссар"],
@@ -85,7 +91,8 @@ export const copy = {
     previewName: "Ваше имя", previewRole: "Ваша профессия",
     doneTitle: "Отлично! Заявка принята 🎉", doneText: "Мы подготовим визитку в выбранном дизайне и пришлём ссылку в WhatsApp. Обычно в течение 24 часов.",
     doneMore: "Пока готовим визитку — сделайте доброе дело 😉", share: "Отправьте 3 друзьям", shareSub: "Пусть тоже получат бесплатно", follow: "Подпишитесь в Instagram", followSub: "Узнавайте новости первыми", or: "или", shareText: "Получи бесплатную электронную визитку на Vizora: ",
-    errors: { bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
+    passwordPh: "Пароль — минимум 8 символов", accountNote: "Кабинет и визитка создаются одновременно.", haveAccount: "Уже есть аккаунт?", enter: "Войдите", codeTitle: "Подтвердите почту", codeText: "Шестизначный код отправлен на", codeConfirm: "Подтвердить", codeResend: "Отправить код ещё раз", codeChange: "Другая почта", doneAccount: "Личный кабинет уже готов — визитка появится в нём сразу после проверки.",
+    errors: { bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
   },
   en: {
     badgeAfter: "Just 1 minute", heroTitleAfter: "Create your digital business card", badge: "Free · 1 minute", gift: "🎁 First 50 get a free NFC card!", heroTitle: "Get your digital business card for free",
@@ -100,7 +107,8 @@ export const copy = {
       { q: "Which city do you work in?", hint: "Clients find you in the directory by city", ph: "Other city" },
       { q: "Phone number", hint: "Clients call you with one tap", ph: "90 000 00 00" },
       { q: "Social media", hint: "Optional — you can skip", ph: "" },
-      { q: "Last step ✨", hint: "A sentence about your work and services (optional)", ph: "e.g. Home and office repairs, 8 years of experience" }
+      { q: "Last step ✨", hint: "A sentence about your work and services (optional)", ph: "e.g. Home and office repairs, 8 years of experience" },
+      { q: "Create your account 🔐", hint: "Email and password, so the card lands in your own cabinet", ph: "name@example.com" }
     ],
     professions: ["Barber", "Driver", "Repair master", "Doctor", "Teacher", "Lawyer", "Designer", "Sales", "Developer", "Translator", "Chef", "Consultant"],
     cities: ["Dushanbe", "Khujand", "Bokhtar", "Kulob", "Istaravshan", "Panjakent", "Khorog", "Tursunzoda", "Vahdat", "Hisor"],
@@ -110,10 +118,12 @@ export const copy = {
     previewName: "Your name", previewRole: "Your profession",
     doneTitle: "Great! Request received 🎉", doneText: "We will prepare your card in the design you chose and send the link to your WhatsApp, usually within 24 hours.",
     doneMore: "While we prepare your card — do one good thing 😉", share: "Send to 3 friends", shareSub: "Let them get one free too", follow: "Follow us on Instagram", followSub: "Be the first to see news", or: "or", shareText: "Get a free digital business card on Vizora: ",
-    errors: { bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
+    passwordPh: "Password — at least 8 characters", accountNote: "The cabinet and the card are created together.", haveAccount: "Already have an account?", enter: "Sign in", codeTitle: "Confirm your email", codeText: "A six-digit code went to", codeConfirm: "Confirm", codeResend: "Send the code again", codeChange: "Use another email", doneAccount: "Your cabinet is ready — the card appears there as soon as it is approved.",
+    errors: { bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
   }
 } as const;
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const digits = (v: string) => v.replace(/\D/g, "").replace(/^992/, "").slice(0, 9);
 const fmtPhone = (v: string) => { const d = digits(v); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" "); };
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "✦";
@@ -123,12 +133,18 @@ export default function FreeCardPage() {
   const [params] = useSearchParams();
   const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
   const t = copy[lang];
+  const { refreshSession } = useAuth();
   const [step, setStep] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [resendLeft, setResendLeft] = useState(0);
+  const inviteId = useRef("");
   const [designIdx, setDesignIdx] = useState(0);
-  const [form, setForm] = useState({ fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick" as "nick" | "phone", telegram: "", tgSame: true, tgPhone: "", instagram: "", about: "", consent: true, photo: "" });
+  const [form, setForm] = useState({ fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick" as "nick" | "phone", telegram: "", tgSame: true, tgPhone: "", instagram: "", about: "", consent: true, photo: "", email: "", password: "" });
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const swipe = useRef<number | null>(null);
   const [drag, setDrag] = useState(0);
@@ -191,9 +207,36 @@ export default function FreeCardPage() {
       case 4: return digits(form.phone).length === 9 && (form.waSame || digits(form.whatsapp).length === 9);
       case 5: return form.tgMode === "nick" || form.tgSame || !form.tgPhone || digits(form.tgPhone).length === 9;
       case 6: return form.consent;
+      case 7: return EMAIL_RE.test(form.email.trim()) && form.password.length >= 8;
       default: return true;
     }
   }, [step, form]);
+
+  const submitInvite = async () => {
+    if (inviteId.current) return inviteId.current;
+    const id = await inviteRepository.submit({
+      fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
+      phone: "992" + digits(form.phone),
+      whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
+      telegram: hasTelegram ? telegramValue : "",
+      instagram: form.instagram.trim().replace(/^@/, ""),
+      language: lang, source: (params.get("src") ?? "").slice(0, 40), design: design.key, photo: form.photo
+    });
+    inviteId.current = id;
+    return id;
+  };
+
+  /** Hands the saved request to the account that has just been created. */
+  const linkInvite = async () => {
+    if (!supabase || !inviteId.current) return;
+    await supabase.rpc("link_card_invite", { p_invite: inviteId.current });
+  };
+
+  const finish = async () => {
+    await linkInvite();
+    setPendingEmail("");
+    setDone(true);
+  };
 
   const next = async () => {
     if (!canNext) {
@@ -205,24 +248,68 @@ export default function FreeCardPage() {
     if (step < total - 1) { setStep(step + 1); return; }
     setBusy(true);
     try {
-      await inviteRepository.submit({
-        fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
-        phone: "992" + digits(form.phone),
-        whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
-        telegram: hasTelegram ? telegramValue : "",
-        instagram: form.instagram.trim().replace(/^@/, ""),
-        language: lang, source: (params.get("src") ?? "").slice(0, 40), design: design.key, photo: form.photo
+      await submitInvite();
+      if (!supabase) throw new Error("unknown");
+      const email = form.email.trim().toLowerCase();
+      const { data: signUp, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password: form.password,
+        options: { data: { full_name: form.fullName.trim() }, emailRedirectTo: authRedirectUrl("/dashboard") }
       });
-      setDone(true);
+      if (signUpError) {
+        const text = signUpError.message.toLowerCase();
+        throw new Error(text.includes("already") || text.includes("registered") ? "email_taken" : "unknown");
+      }
+      if (!signUp.session) {
+        setPendingEmail(email);
+        setCode("");
+        setResendLeft(60);
+        setBusy(false);
+        return;
+      }
+      await refreshSession();
+      await finish();
+      return;
     } catch (e) {
       const code = (e as Error).message as keyof typeof t.errors;
       setError(t.errors[code] ?? t.errors.unknown);
+      setBusy(false);
+      return;
+    }
+  };
+
+  const confirmCode = async () => {
+    if (!supabase || code.length !== 6 || busy) return;
+    setBusy(true); setError("");
+    try {
+      const { data, error: otpError } = await supabase.auth.verifyOtp({ email: pendingEmail, token: code, type: "signup" });
+      if (otpError || !data.session) throw new Error("bad_code");
+      await refreshSession();
+      await finish();
+    } catch (e) {
+      const key = (e as Error).message as keyof typeof t.errors;
+      setError(t.errors[key] ?? t.errors.bad_code);
     } finally { setBusy(false); }
+  };
+
+  const resendCode = async () => {
+    if (!supabase || resendLeft || busy) return;
+    setBusy(true); setError("");
+    const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: authRedirectUrl("/dashboard") } });
+    setBusy(false);
+    if (resendError) setError(t.errors.unknown);
+    else setResendLeft(60);
   };
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement) && step >= 0 && !done) { e.preventDefault(); void next(); }
   };
+
+  useEffect(() => {
+    if (resendLeft < 1) return;
+    const timer = window.setTimeout(() => setResendLeft((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendLeft]);
 
   const progress = done ? 100 : step < 0 ? 0 : Math.round(((step + 1) / total) * 100);
   const pageStyle = { "--c1": design.c1, "--c2": design.c2, "--acc": design.accent } as CSSProperties;
@@ -283,11 +370,24 @@ export default function FreeCardPage() {
           </article>
         </div>
 
-        {done ? (
+        {pendingEmail && !done ? (
+          <div className="free-panel free-code">
+            <h1>{t.codeTitle}</h1>
+            <p className="free-hint">{t.codeText} <strong>{pendingEmail}</strong></p>
+            <input className="free-input free-code-input" value={code} inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+            {error && <div className="free-error">{error}</div>}
+            <div className="free-actions">
+              <button type="button" className="free-ghost" onClick={() => { setPendingEmail(""); setError(""); setStep(total - 1); }}>{t.codeChange}</button>
+              <button type="button" className={`free-btn ${code.length === 6 ? "" : "dim"}`} disabled={busy || code.length !== 6} onClick={() => void confirmCode()}>{busy ? t.sending : t.codeConfirm} <ArrowRight size={18} /></button>
+            </div>
+            <button type="button" className="free-resend" disabled={busy || resendLeft > 0} onClick={() => void resendCode()}>{resendLeft ? `${t.codeResend} (${resendLeft})` : t.codeResend}</button>
+          </div>
+        ) : done ? (
           <div className="free-panel free-done">
             <div className="free-burst" aria-hidden>{Array.from({ length: 18 }).map((_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
             <h1>{t.doneTitle}</h1>
             <p>{t.doneText}</p>
+            <p className="free-done-note">{t.doneAccount}</p>
             <p className="free-done-more">{t.doneMore}</p>
             <div className="free-cta-grid">
               <a className="free-cta wa" href={`/invite?lang=${lang}`}>
@@ -363,6 +463,18 @@ export default function FreeCardPage() {
               <div className="free-left">{150 - form.about.length}</div>
               <button type="button" className={`free-toggle ${form.consent ? "on" : ""}`} onClick={() => set("consent", !form.consent)}><i>{form.consent && <Check size={14} />}</i>{t.consent}</button>
             </>)}
+
+            {step === 7 && (
+              <div className="free-account">
+                <input ref={(el) => { inputRef.current = el; }} className="free-input" type="email" inputMode="email" autoComplete="email" value={form.email} placeholder={t.steps[7].ph} maxLength={120} onChange={(e) => set("email", e.target.value)} />
+                <div className="free-pass">
+                  <input className="free-input" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} placeholder={t.passwordPh} maxLength={72} onChange={(e) => set("password", e.target.value)} />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={t.passwordPh}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                </div>
+                <p className="free-note"><UserPlus size={14} /> {t.accountNote}</p>
+                <p className="free-note">{t.haveAccount} <a href="/login">{t.enter}</a></p>
+              </div>
+            )}
 
             {error && <div className="free-error">{error}</div>}
 

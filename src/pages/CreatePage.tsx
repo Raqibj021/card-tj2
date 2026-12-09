@@ -275,6 +275,30 @@ export default function CreatePage() {
     return () => { active = false; };
   }, [user]);
 
+  // Carry the registration details into the builder so a new account never faces
+  // an empty form: the name and email given at sign-up (or by Google, Facebook,
+  // Telegram) are already in place, with the card address derived from the name.
+  useEffect(() => {
+    if (existing || !user) return;
+    const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const accountName = String(metadata.full_name ?? metadata.name ?? "").trim();
+    const accountEmail = String(user.email ?? "").trim();
+    setForm((current) => {
+      const next = { ...current };
+      let changed = false;
+      if (!current.fullName.trim() && accountName) {
+        next.fullName = accountName;
+        if (!slugTouched && !current.slug.trim()) next.slug = createSlug(accountName);
+        changed = true;
+      }
+      if (!current.email.trim() && accountEmail && !accountEmail.endsWith("@telegram.vizora.tj")) {
+        next.email = accountEmail;
+        changed = true;
+      }
+      return changed ? next : current;
+    });
+  }, [existing, slugTouched, user]);
+
   useEffect(() => {
     if (existing) return;
     let active = true;
