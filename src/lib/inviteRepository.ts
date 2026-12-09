@@ -60,6 +60,32 @@ const errorCode = (message: string) => {
 };
 
 export const inviteRepository = {
+  /**
+   * Moves the chosen photo out of the database and into storage, returning the
+   * address to keep in its place. A row with a base64 picture inside is some
+   * twenty times heavier than one with a link, and the free plan counts the
+   * database, not the bucket. The caller must be signed in: uploads are only
+   * allowed under the person's own folder. Anything else is handed back
+   * unchanged, so a failed upload costs the photo nothing.
+   */
+  async uploadPhoto(photo: string) {
+    if (!supabase || !photo.startsWith("data:image/")) return photo;
+    const { data: auth } = await supabase.auth.getUser();
+    const owner = auth.user?.id;
+    if (!owner) return photo;
+    try {
+      const blob = await (await fetch(photo)).blob();
+      const path = `${owner}/invites/${crypto.randomUUID()}.jpg`;
+      const upload = await supabase.storage
+        .from("card-assets")
+        .upload(path, blob, { contentType: blob.type || "image/jpeg", cacheControl: "31536000" });
+      if (upload.error) return photo;
+      return supabase.storage.from("card-assets").getPublicUrl(path).data.publicUrl;
+    } catch {
+      return photo;
+    }
+  },
+
   async submit(form: InviteForm) {
     const { data, error } = await client().rpc("submit_card_invite", {
       p_full_name: form.fullName,
@@ -100,7 +126,10 @@ export const inviteRepository = {
     const { data, error } = await db.rpc("admin_approve_card_invite", { p_invite_id: id, p_slug: slug, p_category: category });
     if (error) throw new Error(error.message);
     const row = (Array.isArray(data) ? data[0] : data) as { card_id: string; slug: string; claim_token: string };
-    if (photoData.startsWith("data:image/")) {
+    if (/^https?:\/\//.test(photoData)) {
+      // Already in storage: the card points at the same file.
+      await db.from("cards").update({ photo_path: photoData }).eq("id", row.card_id);
+    } else if (photoData.startsWith("data:image/")) {
       // Upload the applicant's photo to storage and attach it to the new card.
       const { data: auth } = await db.auth.getUser();
       const blob = await (await fetch(photoData)).blob();
