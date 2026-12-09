@@ -234,7 +234,13 @@ export default function FreeCardPage() {
     await supabase.rpc("link_card_invite", { p_invite: inviteId.current });
   };
 
+  /**
+   * The request reaches the moderators only from here. Everything the person
+   * typed stays on this page until their address is proven by the code, so a
+   * made-up address never becomes a card to review.
+   */
   const finish = async () => {
+    await submitInvite();
     await linkInvite();
     setPendingEmail("");
     setDone(true);
@@ -250,7 +256,6 @@ export default function FreeCardPage() {
     if (step < total - 1) { setStep(step + 1); return; }
     setBusy(true);
     try {
-      await submitInvite();
       if (user) {
         await finish();
         setBusy(false);
@@ -268,6 +273,7 @@ export default function FreeCardPage() {
         throw new Error(text.includes("already") || text.includes("registered") ? "email_taken" : "unknown");
       }
       if (!signUp.session) {
+        // Nothing is saved yet — the next thing that happens is the code.
         setPendingEmail(email);
         setCode("");
         setResendLeft(60);
