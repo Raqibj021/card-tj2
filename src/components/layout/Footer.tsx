@@ -6,9 +6,9 @@ import BrandLogo from "../BrandLogo";
 export default function Footer() {
   const { t, language } = useApp();
   const copy = {
-    ru: { directory: "Каталог специалистов", organizations: "Организациям", services: "Визитки и QR-услуги", about: "О нас", made: "Сделано в Таджикистане" },
-    tj: { directory: "Феҳристи мутахассисон", organizations: "Барои ташкилотҳо", services: "Варақаҳо ва QR-хизматҳо", about: "Дар бораи мо", made: "Дар Тоҷикистон сохта шудааст" },
-    en: { directory: "Specialist directory", organizations: "For organizations", services: "Business cards and QR services", about: "About us", made: "Made in Tajikistan" }
+    ru: { directory: "Каталог специалистов", organizations: "Организациям", services: "Визитки и QR-услуги", about: "О нас", made: "Сделано в Таджикистане", privacy: "Политика конфиденциальности", terms: "Пользовательское соглашение" },
+    tj: { directory: "Феҳристи мутахассисон", organizations: "Барои ташкилотҳо", services: "Варақаҳо ва QR-хизматҳо", about: "Дар бораи мо", made: "Дар Тоҷикистон сохта шудааст", privacy: "Сиёсати махфият", terms: "Созишномаи истифодабаранда" },
+    en: { directory: "Specialist directory", organizations: "For organizations", services: "Business cards and QR services", about: "About us", made: "Made in Tajikistan", privacy: "Privacy policy", terms: "Terms of use" }
   }[language];
 
   return (
@@ -48,6 +48,10 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="site-footer-bottom site-container flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Vizora.tj. {t("rights")}</span>
+          <span className="footer-legal">
+            <Link to="/privacy">{copy.privacy}</Link>
+            <Link to="/terms">{copy.terms}</Link>
+          </span>
           <span>{copy.made}</span>
         </div>
       </div>

@@ -11,6 +11,7 @@ import DirectoryPage from "./pages/DirectoryPage";
 import OrganizationsPage from "./pages/OrganizationsPage";
 import OrganizationApplyPage from "./pages/OrganizationApplyPage";
 import SupportPage from "./pages/SupportPage";
+import LegalPage from "./pages/LegalPage";
 import ServicesPage from "./pages/ServicesPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
 import UserAuthPage from "./pages/UserAuthPage";
@@ -55,6 +56,13 @@ function ScrollToTop() {
   return null;
 }
 
+const PAGE_PATHS = new Set([
+  "/", "/directory", "/organizations", "/organization", "/payment", "/notifications",
+  "/support", "/services", "/about", "/akciya", "/service-order", "/contract", "/print-card",
+  "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard",
+  "/verification", "/free", "/invite", "/privacy", "/terms", "/admin"
+]);
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -66,11 +74,10 @@ export default function App() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const rootSlug = /^\/[^/]+\/?$/.test(location.pathname) && !new Set([
-    "/", "/directory", "/organizations", "/organization", "/payment", "/notifications",
-    "/support", "/services", "/about", "/service-order", "/contract", "/print-card",
-    "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard", "/verification"
-  ]).has(location.pathname.replace(/\/$/, "") || "/");
+  // Any address with a single segment that is not one of our own pages is read
+  // as a card slug. Every new top-level route must be listed here, or the page
+  // opens as an empty card instead of itself.
+  const rootSlug = /^\/[^/]+\/?$/.test(location.pathname) && !PAGE_PATHS.has(location.pathname.replace(/\/$/, "") || "/");
   const standaloneCard = location.pathname.startsWith("/card/") || rootSlug;
   const modalCard = desktop && standaloneCard;
   const background = previousPage.current ?? { ...location, pathname: "/", search: "", hash: "" };
@@ -108,6 +115,8 @@ export default function App() {
         <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
         <Route path="/support" element={<SupportPage />} />
+        <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
         <Route

@@ -61,6 +61,16 @@ const pages = [
     title: "Поддержка Vizora.tj — связь с менеджером",
     description: "Вопросы по визиткам, тарифам, оплате и регистрации организаций — напишите менеджеру Vizora.tj."
   },
+  {
+    file: "privacy.html", url: "/privacy",
+    title: "Политика конфиденциальности — Vizora.tj",
+    description: "Какие данные собирает Vizora.tj, зачем они нужны, кому передаются и как удалить свою визитку и аккаунт."
+  },
+  {
+    file: "terms.html", url: "/terms",
+    title: "Пользовательское соглашение — Vizora.tj",
+    description: "Правила пользования платформой электронных визиток Vizora.tj: аккаунт, содержание визитки, тарифы и ответственность."
+  },
   { file: "print-card.html", url: "/print-card", title: "Конструктор печатной визитки — Vizora.tj", description: "Соберите макет печатной визитки с QR-кодом на электронный профиль Vizora.", index: false },
   { file: "login.html", url: "/login", title: "Вход — Vizora.tj", description: "Вход в личный кабинет Vizora.tj.", index: false },
   { file: "register.html", url: "/register", title: "Регистрация — Vizora.tj", description: "Регистрация в Vizora.tj.", index: false },
