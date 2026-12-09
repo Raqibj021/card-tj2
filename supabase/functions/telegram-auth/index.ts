@@ -8,7 +8,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS"
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
 };
 
 const json = (body: unknown, status = 200) =>
@@ -40,12 +40,21 @@ async function expectedHash(payload: Record<string, unknown>, botToken: string) 
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-
   const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!botToken || !url || !serviceKey) return json({ error: "not_configured" }, 500);
+
+  // The site's own Telegram button needs the bot's numeric id to open the login
+  // popup. It is the half of the token before the colon and is public on its
+  // own; the secret half never leaves this function.
+  if (req.method === "GET") {
+    const botId = Number(botToken.split(":")[0]);
+    return Number.isFinite(botId) && botId > 0
+      ? json({ bot_id: botId })
+      : json({ error: "not_configured" }, 500);
+  }
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   let payload: Record<string, unknown>;
   try {
