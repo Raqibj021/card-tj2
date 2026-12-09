@@ -2,6 +2,7 @@ import { ArrowRight, Check, Eye, EyeOff, Gift, Globe2, LockKeyhole, Mail, UserRo
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
@@ -64,7 +65,10 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [showLaunchOffer, setShowLaunchOffer] = useState(false);
 
-  const destination = (location.state as { from?: string } | null)?.from ?? "/dashboard";
+  // A new account goes straight to the card builder, already filled in with the
+  // details just entered: people used to stop at the dashboard and never make a card.
+  const destination =
+    (location.state as { from?: string } | null)?.from ?? (isRegister ? "/create" : "/dashboard");
 
   useEffect(() => {
     if (!loading && user) navigate(destination, { replace: true });
@@ -121,7 +125,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
       const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token: verificationCode, type: "signup" });
       if (error || !data.session) throw error ?? new Error(text.invalidCode);
       await refreshSession();
-      navigate("/dashboard", { replace: true });
+      navigate(destination, { replace: true });
     } catch { setMessage(text.invalidCode); }
     finally { setBusy(false); }
   }
@@ -166,6 +170,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
               <button className="button button-primary button-large w-full" disabled={busy}>{busy ? text.wait : isRegister ? text.create : text.enter}<ArrowRight size={18} /></button>
             </form>
           )}
+          {!pendingEmail && <SocialAuthButtons language={language} next={destination} onError={setMessage} />}
           {!isRegister && <p className="auth-switch"><Link to="/forgot-password">{text.forgot}</Link></p>}
           {isRegister && !pendingEmail && <div className="auth-benefits"><span><Check size={15} />{text.emailConfirmation}</span><span><Check size={15} />{text.duplicateProtection}</span><span><Check size={15} />{text.dataSaving}</span></div>}
           <p className="auth-switch">{isRegister ? text.hasAccount : text.noAccount} <Link to={isRegister ? "/login" : "/register"}>{isRegister ? text.enter : text.registerLink}</Link></p>
