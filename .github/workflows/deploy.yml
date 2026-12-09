@@ -33,6 +33,11 @@ jobs:
           VITE_GOOGLE_CONTACTS_CLIENT_ID: ${{ vars.VITE_GOOGLE_CONTACTS_CLIENT_ID }}
           VITE_BASE_PATH: /
           VITE_PUBLIC_SITE_URL: https://vizora.tj
+          # Which social sign-in buttons the site shows. A provider appears only
+          # when it is listed here and fully configured, so a button never leads
+          # to a dead end. Facebook joins the list once Meta approves the app.
+          VITE_AUTH_SOCIAL: google,telegram
+          VITE_TELEGRAM_BOT: vizora_tj_bot
         run: npm run build
 
       - name: Generate real pages and sitemap for search engines
