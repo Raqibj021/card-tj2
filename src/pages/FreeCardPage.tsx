@@ -6,7 +6,9 @@ import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
 import FreeCover from "../components/FreeCover";
 import { freeCardDesigns } from "../lib/freeCardDesigns";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 import { useAuth } from "../context/AuthContext";
+import { isUnreliableMail, unreliableMailNotice } from "../lib/mailDomains";
 import { inviteRepository } from "../lib/inviteRepository";
 import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
@@ -209,7 +211,7 @@ export default function FreeCardPage() {
       case 4: return digits(form.phone).length === 9 && (form.waSame || digits(form.whatsapp).length === 9);
       case 5: return form.tgMode === "nick" || form.tgSame || !form.tgPhone || digits(form.tgPhone).length === 9;
       case 6: return form.consent;
-      case 7: return EMAIL_RE.test(form.email.trim()) && form.password.length >= 8;
+      case 7: return EMAIL_RE.test(form.email.trim()) && !isUnreliableMail(form.email) && form.password.length >= 8;
       default: return true;
     }
   }, [step, form]);
@@ -254,6 +256,7 @@ export default function FreeCardPage() {
       if (step === 0) setError(t.errors.bad_name);
       if (step === 4 || step === 5) setError(t.errors.bad_phone);
       if (step === 6) setError(t.errors.consent_required);
+      if (step === 7 && isUnreliableMail(form.email)) setError(unreliableMailNotice[lang]);
       return;
     }
     if (step < total - 1) { setStep(step + 1); return; }
@@ -489,6 +492,12 @@ export default function FreeCardPage() {
                 </div>
                 <p className="free-note"><UserPlus size={14} /> {t.accountNote}</p>
                 <p className="free-note">{t.haveAccount} <a href="/login">{t.enter}</a></p>
+                <SocialAuthButtons
+                  language={lang}
+                  only={["telegram"]}
+                  onError={setError}
+                  onSignedIn={() => { setBusy(true); void finish().finally(() => setBusy(false)); }}
+                />
               </div>
             )}
 
