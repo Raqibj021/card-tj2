@@ -133,7 +133,7 @@ export default function FreeCardPage() {
   const [params] = useSearchParams();
   const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
   const t = copy[lang];
-  const { refreshSession } = useAuth();
+  const { user, refreshSession } = useAuth();
   const [step, setStep] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -152,7 +152,9 @@ export default function FreeCardPage() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [swiped, setSwiped] = useState(false);
   const [typing, setTyping] = useState(false);
-  const total = t.steps.length;
+  // Someone who is already signed in does not need the account step: their
+  // request is tied to the account they are in.
+  const total = t.steps.length - (user ? 1 : 0);
   const design = freeCardDesigns[designIdx];
 
   const [promoOn, setPromoOn] = useState(true);
@@ -249,6 +251,11 @@ export default function FreeCardPage() {
     setBusy(true);
     try {
       await submitInvite();
+      if (user) {
+        await finish();
+        setBusy(false);
+        return;
+      }
       if (!supabase) throw new Error("unknown");
       const email = form.email.trim().toLowerCase();
       const { data: signUp, error: signUpError } = await supabase.auth.signUp({

@@ -12,9 +12,22 @@ const SITE = "https://vizora.tj";
 const statusNames: Record<CardInvite["status"], string> = { new: "Новая", approved: "Создана", rejected: "Отклонена", claimed: "Зарегистрирован", expired: "Удалена (3 дня)" };
 type Channel = "whatsapp" | "telegram" | "instagram";
 
-const message = (inv: CardInvite, token: string, left: number) => {
+const message = (inv: CardInvite, token: string, left: number, slug = "") => {
   const name = inv.full_name.trim().split(/\s+/)[0];
-  const claim = `${SITE}/claim/${token}`;
+  // A request made together with an account is already in that account: the
+  // person gets their card's own address, not a claim link, and nothing of
+  // theirs is deleted after three days.
+  const owned = Boolean(inv.claimed_by) && slug !== "";
+  const claim = owned ? `${SITE}/${slug}` : `${SITE}/claim/${token}`;
+  if (owned) {
+    const ready =
+      inv.language === "ru"
+        ? [`${name}, здравствуйте! 🎉`, "", `Ваша электронная визитка Vizora готова 👇`, claim, "", `✅ Она уже в вашем личном кабинете на vizora.tj — войдите тем же способом, которым регистрировались, и сможете менять фото, контакты и смотреть статистику.`, `Команда Vizora 💙`]
+        : inv.language === "en"
+          ? [`Hi ${name}! 🎉`, "", `Your Vizora digital card is ready 👇`, claim, "", `✅ It is already in your account on vizora.tj — sign in the same way you registered to change the photo, contacts and see stats.`, `Team Vizora 💙`]
+          : [`${name}, ассалому алайкум! 🎉`, "", `Визиткаи электронии шумо дар Vizora омода шуд 👇`, claim, "", `✅ Он аллакай дар кабинети шахсии шумо дар vizora.tj аст — бо ҳамон тарзе ки номнавис шудед, ворид шавед ва акс, тамосҳоро иваз карда, оморро дида метавонед.`, `Дастаи Vizora 💙`];
+    return ready.join("\n");
+  }
   const lines =
     inv.language === "ru"
       ? [`${name}, здравствуйте! 🎉`, "", `Ваша бесплатная электронная визитка Vizora готова 👇`, claim, "", left > 0 ? `🎁 Зарегистрируйтесь сейчас — получите 1 год бесплатно и NFC-карту в подарок!` : "", `✅ Откройте ссылку и зарегистрируйтесь — визитка сразу появится в вашем кабинете, и вы сможете менять фото, контакты и смотреть статистику.`, `❗❗❗ ВИЗИТКА ХРАНИТСЯ 3 ДНЯ. Если за это время не зарегистрироваться, она удалится автоматически.`, `Команда Vizora 💙`]
@@ -69,7 +82,7 @@ export default function AdminInvitesPage() {
     setBusy(inv.id);
     try {
       const res = await inviteRepository.approve(inv.id, createSlug(inv.full_name), inv.photo_data, category || null);
-      setRows((all) => all.map((r) => (r.id === inv.id ? { ...r, status: "approved" as const, card_id: res.card_id, cards: { slug: res.slug } } : r)));
+      setRows((all) => all.map((r) => (r.id === inv.id ? { ...r, status: (inv.claimed_by ? "claimed" : "approved") as CardInvite["status"], card_id: res.card_id, cards: { slug: res.slug } } : r)));
       setNotice(`Визитка создана: ${SITE}/${res.slug}`);
     } catch (e) {
       setNotice(`Ошибка: ${e instanceof Error ? e.message : "не удалось создать визитку"}`);
@@ -99,9 +112,11 @@ export default function AdminInvitesPage() {
     } finally { setBusy(""); signalAdminCountsChanged(); }
   };
 
-  const text = (inv: CardInvite) => message(inv, inv.claim_token, left);
+  const text = (inv: CardInvite) => message(inv, inv.claim_token, left, slugOf(inv));
   const cardFile = async (inv: CardInvite) => {
-    const blob = await renderInviteCardImage(inv, `${SITE}/claim/${inv.claim_token}`, left > 0 ? left : null);
+    const owned = Boolean(inv.claimed_by) && slugOf(inv) !== "";
+    const link = owned ? `${SITE}/${slugOf(inv)}` : `${SITE}/claim/${inv.claim_token}`;
+    const blob = await renderInviteCardImage(inv, link, owned ? null : left > 0 ? left : null);
     return new File([blob], `vizora-${slugOf(inv) || "card"}.jpg`, { type: "image/jpeg" });
   };
   const download = (file: File) => {
