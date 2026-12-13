@@ -1,3 +1,4 @@
+import { VisaSettingsPanel } from "../components/admin/VisaSettingsPanel";
 import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
@@ -100,6 +101,7 @@ export default function AdminPaymentsPage() {
         <button className={tab==="history"?"active":""} onClick={() => setTab("history")}><History size={17}/> История</button>
       </div>
 
+      {tab === "payments" && <VisaSettingsPanel />}
       {tab === "payments" && <section className="commerce-section">
         <header><div><h2>Чек и визитка — в одном месте</h2><p>Проверьте оплату и содержание, затем подтвердите и опубликуйте одним действием.</p></div>
           <select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">Все статусы</option><option value="payment_review">На проверке</option><option value="active">Активированы</option><option value="rejected">Отклонены</option></select>

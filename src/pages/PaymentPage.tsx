@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import Footer from "../components/layout/Footer";
 import { paymentRepository, type PaymentRequest } from "../lib/paymentRepository";
 import { useApp } from "../context/AppContext";
+import { siteSettings, formatCard, type VisaSettings } from "../lib/siteSettings";
 
 export default function PaymentPage() {
   const { language } = useApp();
@@ -28,6 +29,10 @@ export default function PaymentPage() {
   const plan = plans[planKey] ?? plans.personal;
   const [created, setCreated] = useState<PaymentRequest | null>(null);
   const [copied, setCopied] = useState(false);
+  const [visa, setVisa] = useState<VisaSettings | null>(null);
+  const [visaCopied, setVisaCopied] = useState(false);
+  useEffect(() => { void siteSettings.visa().then(setVisa).catch(() => setVisa(null)); }, []);
+  const vt = { ru: { title: "Оплата из-за рубежа — карта Visa", hint: "Переведите сумму в сомони или эквивалент в вашей валюте по курсу банка и загрузите чек ниже.", holder: "Получатель" }, tj: { title: "Пардохт аз хориҷа — корти Visa", hint: "Маблағро бо сомонӣ ё муодили он бо асъори худ гузаронед ва расидро дар поён бор кунед.", holder: "Гиранда" }, en: { title: "Paying from abroad — Visa card", hint: "Send the amount in somoni or the equivalent in your currency at your bank's rate, then upload the receipt below.", holder: "Recipient" } }[language];
   const [receiptName, setReceiptName] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -101,6 +106,7 @@ export default function PaymentPage() {
                 <p className="form-intro">{c.intro}</p>
                 <div className="payment-details">
                   <div><CreditCard size={21} /><span><small>DC Bank / Alif Bank</small><strong>084785555</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText("084785555"); setCopied(true); }}><Copy size={17} /> {copied ? c.copied : c.copy}</button></div>
+                  {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
                   <div><FileCheck2 size={21} /><span><small>{c.amount}</small><strong>{plan.amount} {c.currency}</strong></span></div>
                   <div><LockKeyhole size={21} /><span><small>{c.order}</small><strong>{language === "ru" ? "После отправки" : language === "tj" ? "Пас аз фиристодан" : "Assigned after submission"}</strong></span></div>
                 </div>
