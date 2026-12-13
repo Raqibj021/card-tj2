@@ -1,0 +1,11 @@
+.admin-card-sound { display: grid; gap: 5px; }
+.admin-card-sound > small { max-width: 240px; color: #9a3412; font-size: 11px; line-height: 1.4; }
+.admin-card-sound > button[aria-pressed="true"] { border-color: #99d4bf; color: #087958; background: #effaf5; }
+.admin-new-card-toast { position: fixed; z-index: 120; top: 18px; right: 18px; display: flex; align-items: center; gap: 12px; width: min(370px, calc(100vw - 28px)); border: 1px solid #c2d8f4; border-radius: 14px; padding: 15px; background: #fff; color: #1976ed; box-shadow: 0 12px 40px #0c244629; }
+.admin-new-card-toast strong { display: block; color: #18283d; font-size: 14px; }
+.admin-new-card-toast a { display: block; margin-top: 5px; color: #145fbe; font-size: 13px; }
+.admin-new-card-toast > button { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; margin-left: auto; border: 0; border-radius: 8px; background: #f1f5fa; color: #53677e; cursor: pointer; }
+@media (max-width: 720px) {
+  .admin-workspace-actions { flex-wrap: wrap; }
+  .admin-new-card-toast { top: 76px; right: 14px; }
+}

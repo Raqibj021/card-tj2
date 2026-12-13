@@ -16,6 +16,7 @@ import BrandLogo from "../BrandLogo";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { adminCountsChangedEvent, adminNotificationRepository, emptyAdminNavCounts } from "../../lib/adminNotificationRepository";
 import "./AdminTypography.css";
+import AdminCardSound from "./AdminCardSound";
 
 const navigation = [
   { to: "/admin", label: "Главная", icon: LayoutDashboard, end: true, count: "total" as const },
@@ -95,7 +96,7 @@ export default function AdminShell({
         </div>
         <header className="admin-workspace-header">
           <div><small>VIZORA ADMINISTRATION</small><h1>{title}</h1><p>{description}</p></div>
-          <div className="admin-workspace-actions">{actions}<Link to="/" target="_blank">Открыть сайт</Link></div>
+          <div className="admin-workspace-actions">{actions}<AdminCardSound /><Link to="/" target="_blank">Открыть сайт</Link></div>
         </header>
         {children}
       </section>
