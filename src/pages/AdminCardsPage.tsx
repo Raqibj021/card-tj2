@@ -9,6 +9,7 @@ import {
   adminCardsRepository, type AdminCardDetails, type AdminCardSummary, type AdminCardUpdate, type AdminCardWorkspace
 } from "../lib/adminCardsRepository";
 import { PlanCountdown } from "../components/PlanCountdown";
+import { adminRefreshCardsEvent } from "../lib/adminNotificationRepository";
 import "./AdminCardsPage.css";
 import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
 import "../components/admin/AdminRecords.css";
@@ -43,7 +44,12 @@ export default function AdminCardsPage() {
     catch (error) { setNotice(error instanceof Error ? error.message : "Не удалось загрузить визитки."); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    void refresh();
+    const reload = () => void refresh();
+    window.addEventListener(adminRefreshCardsEvent, reload);
+    return () => window.removeEventListener(adminRefreshCardsEvent, reload);
+  }, []);
 
   const cards = useMemo(() => (workspace?.cards ?? []).filter((card) => {
     const query = search.trim().toLowerCase();
