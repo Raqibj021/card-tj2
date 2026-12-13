@@ -3,6 +3,7 @@ import { useState } from "react";
 
 export function useRecordPage<T>(records: T[], resetKey: string, pageSize = 10) {
   const [selection, setSelection] = useState({ key: resetKey, page: 1 });
+  if (selection.key !== resetKey) setSelection({ key: resetKey, page: 1 });
   const pages = Math.max(1, Math.ceil(records.length / pageSize));
   const page = Math.min(selection.key === resetKey ? selection.page : 1, pages);
   return {
