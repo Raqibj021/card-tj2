@@ -32,12 +32,14 @@ export default function AdminShell({
   children,
   title,
   description,
-  actions
+  actions,
+  compact = false
 }: {
   children: ReactNode;
   title: string;
   description: string;
   actions?: ReactNode;
+  compact?: boolean;
 }) {
   const { profile, signOut } = useAdminAuth();
   const [counts, setCounts] = useState(emptyAdminNavCounts);
@@ -61,7 +63,7 @@ export default function AdminShell({
   }, [refreshCounts]);
 
   return (
-    <main className="admin-workspace">
+    <main className={`admin-workspace${compact ? " admin-workspace-records" : ""}`}>
       <aside className="admin-workspace-sidebar">
         <Link to="/admin" className="admin-workspace-brand" aria-label="Vizora Control">
           <BrandLogo light />
