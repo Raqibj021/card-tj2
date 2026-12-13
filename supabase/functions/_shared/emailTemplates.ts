@@ -42,8 +42,14 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
   const organization = value(p, "organization");
   const expires = value(p, "expiresAt", value(p, "expiresHours"));
   const plan = value(p, "plan", value(p, "planCode"));
+  const slug = value(p, "slug");
 
   const dictionary: Record<string, Record<MailLanguage, Copy>> = {
+    card_approved: {
+      ru: { subject: "🎉 Ваша электронная визитка Vizora одобрена!", heading: "Поздравляем — Ваша визитка в эфире!", body: `Мы проверили и одобрили Вашу электронную визитку. Она уже опубликована и доступна по ссылке${slug ? ` vizora.tj/${slug}` : ""}. Делитесь ею одним касанием: QR-кодом, NFC-картой или ссылкой в WhatsApp, Telegram и Instagram. Новые клиенты сохранят Ваши контакты в телефон за секунду. Спасибо, что выбрали Vizora!` },
+      tj: { subject: "🎉 Визиткаи электронии Шумо дар Vizora тасдиқ шуд!", heading: "Табрик — визиткаи Шумо фаъол шуд!", body: `Мо визиткаи электронии Шуморо санҷида, тасдиқ кардем. Он аллакай нашр шудааст ва бо истиноди${slug ? ` vizora.tj/${slug}` : ""} дастрас аст. Онро бо як ламс мубодила кунед: бо QR-код, корти NFC ё истинод дар WhatsApp, Telegram ва Instagram. Мизоҷони нав тамосҳои Шуморо дар як сония ба телефон захира мекунанд. Ташаккур, ки Vizora-ро интихоб кардед!` },
+      en: { subject: "🎉 Your Vizora digital business card is approved!", heading: "Congratulations — your card is live!", body: `We have reviewed and approved your digital business card. It is already published${slug ? ` at vizora.tj/${slug}` : ""}. Share it in one tap with a QR code, an NFC card or a link in WhatsApp, Telegram and Instagram. New clients can save your contact to their phone in a second. Thank you for choosing Vizora!` }
+    },
     plan_activation: {
       ru: { subject: "Код активации тарифа Vizora", heading: "Оплата подтверждена", body: `Ваш тариф${plan ? ` «${plan}»` : ""} готов к активации. Код действует 7 дней.`, code },
       tj: { subject: "Рамзи фаъолсозии тарофаи Vizora", heading: "Пардохт тасдиқ шуд", body: `Тарофаи Шумо${plan ? ` «${plan}»` : ""} барои фаъолсозӣ омода аст. Рамз 7 рӯз эътибор дорад.`, code },
@@ -114,12 +120,15 @@ export function renderEmail(message: OutboxMessage, siteUrl: string): RenderedEm
   const copy = copyFor(message, language);
   const name = value(message.payload, "fullName", value(message.payload, "name"));
   const actionUrl = value(message.payload, "actionUrl", "/dashboard");
+  const buttonLabel = message.template_key === "card_approved"
+    ? ({ ru: "Открыть мою визитку", tj: "Кушодани визиткаи ман", en: "Open my card" } as Record<MailLanguage, string>)[language]
+    : labels.action;
   const href = actionUrl.startsWith("http") ? actionUrl : `${siteUrl.replace(/\/$/, "")}${actionUrl}`;
   const greeting = name ? `${labels.hello}, ${name}!` : `${labels.hello}!`;
   const codeBlock = copy.code
     ? `<div style="margin:24px 0;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;padding:18px;text-align:center;font-size:24px;font-weight:800;letter-spacing:.08em;color:#0f3b72">${escapeHtml(copy.code)}</div>`
     : "";
   const text = `${greeting}\n\n${copy.heading}\n${copy.body}${copy.code ? `\n\n${copy.code}` : ""}\n\n${href}\n\n${labels.note}\n${labels.support}`;
-  const html = `<!doctype html><html lang="${language}"><body style="margin:0;background:#f2f6fb;padding:24px;font-family:Arial,sans-serif;color:#142033"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;overflow:hidden;border:1px solid #dce6f1;border-radius:22px;background:#fff"><tr><td style="background:#07182c;padding:25px 30px;color:#fff"><div style="font-size:23px;font-weight:800;letter-spacing:.04em">VIZORA<span style="color:#4f9cff">.TJ</span></div><div style="margin-top:5px;color:#9db3ce;font-size:12px">Digital identity platform</div></td></tr><tr><td style="padding:32px 30px"><p style="margin:0 0 20px;color:#53657a;font-size:15px">${escapeHtml(greeting)}</p><h1 style="margin:0;color:#101b2b;font-size:25px;line-height:1.25">${escapeHtml(copy.heading)}</h1><p style="margin:15px 0 0;color:#526276;font-size:15px;line-height:1.7">${escapeHtml(copy.body)}</p>${codeBlock}<a href="${escapeHtml(href)}" style="display:inline-block;margin-top:25px;border-radius:12px;background:#1478eb;padding:13px 20px;color:#fff;font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(labels.action)}</a></td></tr><tr><td style="border-top:1px solid #e6edf5;padding:21px 30px;color:#8290a2;font-size:11px;line-height:1.65">${escapeHtml(labels.note)}<br>${escapeHtml(labels.support)}</td></tr></table></td></tr></table></body></html>`;
+  const html = `<!doctype html><html lang="${language}"><body style="margin:0;background:#f2f6fb;padding:24px;font-family:Arial,sans-serif;color:#142033"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;overflow:hidden;border:1px solid #dce6f1;border-radius:22px;background:#fff"><tr><td style="background:#07182c;padding:25px 30px;color:#fff"><div style="font-size:23px;font-weight:800;letter-spacing:.04em">VIZORA<span style="color:#4f9cff">.TJ</span></div><div style="margin-top:5px;color:#9db3ce;font-size:12px">Digital identity platform</div></td></tr><tr><td style="padding:32px 30px"><p style="margin:0 0 20px;color:#53657a;font-size:15px">${escapeHtml(greeting)}</p><h1 style="margin:0;color:#101b2b;font-size:25px;line-height:1.25">${escapeHtml(copy.heading)}</h1><p style="margin:15px 0 0;color:#526276;font-size:15px;line-height:1.7">${escapeHtml(copy.body).replaceAll("\n", "<br>")}</p>${codeBlock}<a href="${escapeHtml(href)}" style="display:inline-block;margin-top:25px;border-radius:12px;background:#1478eb;padding:13px 20px;color:#fff;font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(buttonLabel)}</a></td></tr><tr><td style="border-top:1px solid #e6edf5;padding:21px 30px;color:#8290a2;font-size:11px;line-height:1.65">${escapeHtml(labels.note)}<br>${escapeHtml(labels.support)}</td></tr></table></td></tr></table></body></html>`;
   return { subject: message.subject || copy.subject, html, text };
 }
