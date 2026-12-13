@@ -21,6 +21,9 @@ import { Link } from "react-router";
 import AdminShell from "../components/admin/AdminShell";
 import { adminRepository, type AdminSnapshot, type LaunchPreview } from "../lib/adminRepository";
 
+import "../components/admin/AdminRecords.css";
+import "./AdminWorkspacePolish.css";
+
 const empty: AdminSnapshot = {
   status: "prelaunch", officialLaunchAt: null, promotionLimit: 50, promotionClaimed: 0,
   users: 0, cards: 0, publicCards: 0, organizations: 0, employees: 0, pendingReviews: 0,
@@ -63,11 +66,12 @@ export default function AdminPage() {
   ];
 
   return (
-    <AdminShell
+    <AdminShell compact
       title="Центр управления"
       description="Автоматические процессы работают сами. Здесь собраны только решения, которые требуют вашего подтверждения."
       actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}
     >
+      <div className="admin-records-workspace dashboard-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
       <section className="admin-command-hero">
         <div>
@@ -108,7 +112,7 @@ export default function AdminPage() {
         </section>
       </div>
 
-      <section className="admin-command-panel admin-launch">
+      <details className="admin-disclosure dashboard-launch"><summary>Настройки запуска платформы</summary><section className="admin-command-panel admin-launch">
         <header><div><small>ОФИЦИАЛЬНЫЙ ЗАПУСК</small><h2>{data.status === "live" ? "Vizora уже запущена" : "Очистка тестовых данных и старт"}</h2></div><Rocket size={22} /></header>
         {data.status === "live" ? (
           <p>Дата запуска: {data.officialLaunchAt ? new Date(data.officialLaunchAt).toLocaleString("ru-RU") : "зафиксирована системой"}.</p>
@@ -132,7 +136,8 @@ export default function AdminPage() {
             </div>
           </>
         )}
-      </section>
+      </section></details>
+      </div>
     </AdminShell>
   );
 }

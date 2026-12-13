@@ -1,4 +1,4 @@
-import { Ban, CheckCircle2, Copy, Download, ExternalLink, Gift, ImageUp, RefreshCw, Send, Trash2, X } from "lucide-react";
+import { Ban, CheckCircle2, Copy, Download, ExternalLink, Gift, ImageUp, RefreshCw, Search, Send, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
@@ -7,6 +7,10 @@ import { findFreeCardDesign } from "../lib/freeCardDesigns";
 import { renderInviteCardImage } from "../lib/inviteCardImage";
 import { inviteRepository, type CardInvite } from "../lib/inviteRepository";
 import "./AdminInvitesPage.css";
+
+import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
+import "../components/admin/AdminRecords.css";
+import "./AdminWorkspacePolish.css";
 
 const SITE = "https://vizora.tj";
 const statusNames: Record<CardInvite["status"], string> = { new: "Новая", approved: "Создана", rejected: "Отклонена", claimed: "Зарегистрирован", expired: "Удалена (3 дня)" };
@@ -45,6 +49,7 @@ const Avatar = ({ inv, size = 40 }: { inv: CardInvite; size?: number }) => (
 );
 
 export default function AdminInvitesPage() {
+  const [search, setSearch] = useState("");
   const [rows, setRows] = useState<CardInvite[]>([]);
   const [filter, setFilter] = useState<"new" | "approved" | "claimed" | "rejected" | "expired" | "all">("new");
   const [busy, setBusy] = useState("");
@@ -66,7 +71,8 @@ export default function AdminInvitesPage() {
   useEffect(() => { void refresh(); }, []);
 
   const counts = useMemo(() => rows.reduce<Record<string, number>>((a, r) => ({ ...a, [r.status]: (a[r.status] ?? 0) + 1 }), {}), [rows]);
-  const list = rows.filter((r) => filter === "all" || r.status === filter);
+  const list = rows.filter(r => (filter === "all" || r.status === filter) && [r.full_name, r.phone, r.profession, r.city, r.telegram, r.instagram].join(" ").toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  const invitePage = useRecordPage(list, JSON.stringify([filter, search]));
   const made = rows.filter((r) => r.status === "approved" || r.status === "claimed").length;
   const left = Math.max(0, promo.limit - promo.used);
   const open = rows.find((r) => r.id === openId) ?? null;
@@ -93,6 +99,7 @@ export default function AdminInvitesPage() {
     if (!window.confirm(`Отклонить заявку ${inv.full_name}?`)) return;
     setBusy(inv.id);
     try { await inviteRepository.reject(inv.id); setRows((all) => all.map((r) => (r.id === inv.id ? { ...r, status: "rejected" as const } : r))); setOpenId(null); }
+    catch(e) { setNotice(e instanceof Error ? e.message : "Не удалось отклонить заявку"); }
     finally { setBusy(""); signalAdminCountsChanged(); }
   };
 
@@ -208,12 +215,12 @@ export default function AdminInvitesPage() {
   const canSend = open && (open.status === "approved" || open.status === "claimed") && slugOf(open);
 
   return (
-    <AdminShell
+    <AdminShell compact
       title="Бесплатные визитки"
       description={`Заявки с ${SITE}/free. Нажмите на имя, чтобы одобрить и отправить сообщение.`}
       actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw className={busy === "refresh" ? "spin" : ""} size={16} /> Обновить</button>}
     >
-      <div className="admin-subpage inv-page">
+      <div className="admin-subpage inv-page admin-records-workspace invites-workspace">
         <div className="inv-kpis">
           <span className="gift"><Gift size={14} /> Акция: <b>{promo.used}/{promo.limit}</b> · осталось <b>{left}</b></span>
           <span>Создано: <b>{made}</b></span>
@@ -231,9 +238,10 @@ export default function AdminInvitesPage() {
 
         {notice && <div className="inv-notice"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Скрыть"><X size={14} /></button></div>}
 
-        <ul className="inv-list">
-          {list.length === 0 && <li className="inv-empty">Пусто. Ссылка для рассылки: <b>{SITE}/free</b></li>}
-          {list.map((inv) => (
+        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск бесплатных визиток" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя, телефон, профессия или город" /></label><span>Найдено: {list.length}</span></div>
+        <div className="workspace-list-panel"><ul className="inv-list">
+          {list.length === 0 && <li className="inv-empty">Ничего не найдено. Форма заявки: <b>{SITE}/free</b></li>}
+          {invitePage.items.map((inv) => (
             <li key={inv.id}>
               <button type="button" onClick={() => openInvite(inv)}>
                 <Avatar inv={inv} />
@@ -245,7 +253,7 @@ export default function AdminInvitesPage() {
               </button>
             </li>
           ))}
-        </ul>
+        </ul><RecordPagination {...invitePage.pagination}/></div>
       </div>
 
       {open && (
