@@ -1,0 +1,131 @@
+/* Support uses the same compact density as the card and payment registers. */
+.admin-workspace .support-workspace { gap: 12px; color: #18283d; }
+.support-workspace :is(button, summary) { cursor: pointer; }
+.support-workspace button:disabled { opacity: .5; cursor: default; }
+.support-workspace .support-alert { align-items: flex-start; font-size: 13px; font-weight: 500; }
+.support-workspace .support-alert > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.support-workspace .support-alert > svg { flex-shrink: 0; margin-top: 2px; }
+.support-workspace .support-alert button { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0; }
+.support-workspace .support-kpis { gap: 8px; }
+.admin-workspace .support-workspace .support-kpis article { min-width: 0; padding: 11px 13px; border-radius: 12px; box-shadow: none; }
+.support-workspace .support-kpis strong { overflow-wrap: anywhere; }
+.support-workspace .support-kpis :is(small, span, a) { font-size: 12px; line-height: 1.4; }
+.support-workspace .support-tabs { flex-wrap: wrap; overflow: visible; margin: 0; padding-bottom: 10px; }
+.support-workspace .support-tabs button { min-height: 38px; padding: 8px 11px; border-radius: 9px; box-shadow: none; }
+.support-workspace .support-section { min-width: 0; border-radius: 12px; box-shadow: none; }
+.support-workspace .support-section > header { flex-wrap: wrap; align-items: center; gap: 12px; }
+.support-workspace .support-filters { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; gap: 8px; width: 100%; min-width: 0; overflow: visible; }
+.support-workspace .support-filters .record-search { min-height: 40px; border-radius: 9px; background: #fff; }
+.support-workspace .support-filters input { width: 100%; min-width: 0; }
+.support-workspace .support-filters select { min-width: 0; min-height: 40px; max-width: 100%; padding: 8px 10px; border-radius: 9px; font-size: 13px; }
+.support-workspace .support-ticket-card { grid-template-columns: minmax(130px, 1fr) minmax(160px, 1.5fr) 145px 90px; gap: 12px; }
+.support-workspace .support-ticket-person strong { line-height: 1.4; overflow-wrap: anywhere; }
+.support-workspace .support-ticket-person small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.support-workspace .support-ticket-message strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.support-workspace .support-ticket-message p { margin: 4px 0 0; line-height: 1.5; -webkit-line-clamp: 1; }
+.support-workspace .support-ticket-meta { grid-column: auto; }
+.support-workspace .support-ticket-meta .support-status { display: inline-flex; width: max-content; margin: 0; padding: 4px 8px; font-size: 11px; }
+.support-workspace .support-ticket-meta .support-priority { display: inline; margin-left: 6px; font-size: 11px; }
+.support-workspace .support-priority.urgent { color: #aa2e21; font-weight: 700; }
+.support-workspace .support-priority.high { color: #955900; font-weight: 700; }
+.support-workspace .support-ticket-meta time { margin-top: 5px; line-height: 1.4; }
+.support-workspace .support-ticket-card > button { min-height: 36px; padding: 8px 10px; border-radius: 9px; font-size: 12px; }
+.support-mail-record { min-width: 0; border-bottom: 1px solid #e5ebf2; }
+.support-mail-record:last-child { border-bottom: 0; }
+.support-mail-record.has-error { box-shadow: inset 3px 0 #c64837; }
+.support-mail-record > summary { display: grid; grid-template-columns: minmax(160px, 1fr) 100px 145px 18px; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; list-style: none; cursor: pointer; }
+.support-mail-record > summary::-webkit-details-marker { display: none; }
+.support-mail-record > summary:hover { background: #f7faff; }
+.support-mail-record[open] > summary { background: #f2f7fd; }
+.support-mail-record > summary > div { min-width: 0; }
+.support-mail-record summary strong { display: block; overflow-wrap: anywhere; color: #18283d; font-size: 14px; line-height: 1.4; }
+.support-mail-record summary small { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #63748b; font-size: 12px; }
+.support-mail-record summary time { color: #63748b; font-size: 11px; line-height: 1.4; }
+.support-chevron { flex-shrink: 0; color: #718198; transition: transform .15s; }
+.support-mail-record[open] > summary .support-chevron,
+.support-campaign-create[open] > summary .support-chevron { transform: rotate(180deg); }
+.support-mail-body { display: grid; gap: 12px; border-top: 1px solid #e5ebf2; padding: 14px; }
+.support-mail-body dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.support-mail-body dt { color: #63748b; font-size: 11px; }
+.support-mail-body dd { margin: 4px 0 0; color: #263951; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.support-mail-error { border: 1px solid #f1d0cb; border-radius: 9px; padding: 10px 12px; background: #fff6f4; color: #9d3024; font-size: 12px; }
+.support-mail-error p { margin: 5px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.support-workspace .support-outbox-actions { justify-content: flex-start; flex-wrap: wrap; }
+.support-workspace .support-outbox-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 11px; font-size: 12px; }
+.support-campaign-create > summary { display: flex; align-items: center; gap: 8px; margin: 14px; border: 1px solid #bfd3ef; border-radius: 9px; padding: 11px 12px; background: #f2f7fd; color: #145fbe; font-size: 13px; font-weight: 700; list-style: none; cursor: pointer; }
+.support-campaign-create > summary::-webkit-details-marker { display: none; }
+.support-campaign-create > summary .support-chevron { margin-left: auto; }
+.support-workspace .support-campaign { gap: 12px; padding: 0 14px 14px; }
+.support-workspace .support-campaign label { min-width: 0; font-size: 12px; }
+.support-workspace .support-campaign :is(input, select, textarea) { min-width: 0; width: 100%; border-radius: 9px; font-size: 14px; }
+.support-workspace .support-campaigns { padding: 0 14px; }
+.support-workspace .support-campaigns article { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.support-workspace .support-campaigns article > div { min-width: 0; }
+.support-workspace .support-campaigns :is(strong, small) { overflow-wrap: anywhere; }
+.support-workspace .support-campaigns time { display: block; margin-top: 4px; color: #718198; font-size: 11px; }
+.support-workspace .support-history article { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; }
+.support-workspace .support-history :is(strong, p) { overflow-wrap: anywhere; }
+.support-dialog-backdrop { position: fixed; z-index: 110; inset: 0; display: grid; place-items: center; overflow-y: auto; background: #07142699; padding: 20px; backdrop-filter: blur(5px); }
+.support-ticket-dialog { box-sizing: border-box; width: min(660px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; border: 1px solid #d5deea; border-radius: 18px; background: #fff; color: #18283d; box-shadow: 0 24px 90px #07142640; padding: 20px; color-scheme: light; }
+.support-ticket-dialog *, .support-ticket-dialog *::before, .support-ticket-dialog *::after { box-sizing: border-box; }
+.support-ticket-dialog .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.support-ticket-dialog .modal-head > div { min-width: 0; }
+.support-ticket-dialog .modal-head h2 { margin: 5px 0 0; color: #18283d; font-size: 21px; line-height: 1.3; overflow-wrap: anywhere; }
+.support-ticket-dialog .modal-head > button { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid #d5deea; border-radius: 9px; padding: 0; background: #f5f8fc; color: #435871; cursor: pointer; }
+.support-ticket-dialog .support-ticket-contact { gap: 5px; font-size: 13px; overflow-wrap: anywhere; }
+.support-full-message { margin: 16px 0; }
+.support-full-message > small { color: #63748b; font-size: 11px; }
+.support-full-message > p { margin: 6px 0 0; color: #263951; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.support-ticket-dialog .support-ticket-editor { min-width: 0; margin: 0; border: 0; padding: 0; gap: 12px; }
+.support-ticket-dialog .support-ticket-editor label { min-width: 0; color: #435871; font-size: 12px; }
+.support-ticket-dialog :is(select, textarea) { min-width: 0; width: 100%; font-size: 14px; }
+.support-dialog-notice { border-radius: 9px; padding: 10px; color: #8f2e24; background: #fff1ee; font-size: 13px; overflow-wrap: anywhere; }
+.support-ticket-dialog .support-modal-actions { position: sticky; bottom: -20px; margin: 16px -20px -20px; border-top: 1px solid #e5ebf2; padding: 12px 20px; background: #fff; }
+.support-ticket-dialog .support-modal-actions button { min-height: 40px; border-radius: 9px; font-size: 13px; }
+.support-ticket-dialog :is(button, textarea, select):focus-visible { outline: 2px solid #1976ed; outline-offset: 2px; }
+@media (min-width: 721px) and (max-width: 1200px) {
+  .support-workspace .support-ticket-card { grid-template-columns: minmax(100px, 1fr) minmax(140px, 1.3fr) 90px; }
+  .support-workspace .support-ticket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; grid-column: 1 / 3; grid-row: 2; }
+  .support-workspace .support-ticket-card > button { grid-column: 3; grid-row: 1 / 3; }
+  .support-workspace .support-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .support-workspace .support-filters > label { grid-column: 1 / -1; }
+  .support-mail-record > summary { grid-template-columns: minmax(0, 1fr) 90px 18px; }
+  .support-mail-record summary time { grid-column: 1; grid-row: 2; }
+  .support-mail-record summary > .support-chevron { grid-column: 3; grid-row: 1 / 3; }
+}
+@media (max-width: 720px) {
+  .support-workspace .support-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .support-workspace .support-kpis article:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .support-workspace .support-kpis article:last-child strong { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .support-workspace .support-kpis article:last-child span { grid-column: 1; }
+  .support-workspace .support-section > header { display: block; }
+  .support-workspace .support-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .support-workspace .support-filters > label { grid-column: 1 / -1; }
+  .support-workspace .support-filters :is(input, select) { font-size: 16px; }
+  .support-workspace .support-ticket-card { grid-template-columns: minmax(0, 1fr) 90px; gap: 8px 10px; padding: 12px; }
+  .support-workspace .support-ticket-person { grid-column: 1; }
+  .support-workspace .support-ticket-person small:last-child { display: none; }
+  .support-workspace .support-ticket-message { grid-column: 1 / -1; grid-row: 2; }
+  .support-workspace .support-ticket-meta { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .support-workspace .support-ticket-meta time { margin: 0 0 0 auto; }
+  .support-workspace .support-ticket-card > button { grid-column: 2; grid-row: 1; width: auto; }
+  .support-mail-record > summary { grid-template-columns: minmax(0, 1fr) 18px; gap: 8px; padding: 12px; }
+  .support-mail-record summary > div { grid-column: 1; }
+  .support-mail-record summary > .support-status { grid-column: 1; grid-row: 2; }
+  .support-mail-record summary > time { grid-column: 1; grid-row: 3; }
+  .support-mail-record summary > .support-chevron { grid-column: 2; grid-row: 1 / 4; }
+  .support-mail-body { padding: 12px; }
+  .support-mail-body dl { grid-template-columns: minmax(0, 1fr); }
+  .support-workspace .support-outbox-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .support-workspace .support-campaigns article { grid-template-columns: minmax(0, 1fr) auto; }
+  .support-workspace .support-campaigns article > div { grid-column: 1 / -1; }
+  .support-workspace .support-history article { grid-template-columns: 32px minmax(0, 1fr); }
+  .support-workspace .support-history time { grid-column: 2; }
+  .support-dialog-backdrop { padding: 10px; }
+  .support-ticket-dialog { max-height: calc(100dvh - 20px); border-radius: 14px; padding: 16px; }
+  .support-ticket-dialog .modal-head h2 { font-size: 19px; }
+  .support-ticket-dialog .support-ticket-editor { grid-template-columns: minmax(0, 1fr); }
+  .support-ticket-dialog :is(select, textarea) { font-size: 16px; }
+  .support-ticket-dialog .support-modal-actions { bottom: -16px; margin: 16px -16px -16px; padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .support-chevron { transition: none; } }

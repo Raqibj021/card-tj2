@@ -136,7 +136,7 @@ export default function DirectoryPage() {
     en: { label: "Verified directory", title: "Find the specialist you need", text: "Real people and organizations with verified information", search: "Search", placeholder: "Profession, service or name", find: "Find", categories: "Categories", all: "All specialists in one place", verifiedOnly: "Published only after verification", profiles: "profiles", newProfiles: "New profiles", verified: "Verified specialists", publish: "Publish profile", checked: "Verified by Vizora", open: "Open business card", categoryNames: ["Doctors and clinics", "Lawyers", "Translators", "Teachers", "Repair and trades", "Photography and design", "Companies", "Other specialists"], roles: ["English translator", "Mathematics teacher", "Technical repair specialist"] }
   }[language];
   const publishCopy = {
-    ru: { hint: "Уже есть визитка? Добавьте к ней профессию, город и услуги", modalTitle: "Визитка специалиста", modalText: "Основные контакты берутся из вашей визитки. Заполните только профессиональную информацию.", chooseCard: "Ваша визитка", chooseCategory: "Категория", specialty: "Специальность", city: "Город", tags: "Услуги и теги", tagsHint: "Например: письменный перевод, английский, нотариальное заверение", experience: "Опыт", experienceHint: "Например: 8 лет", summary: "О профессиональной деятельности", summaryHint: "Коротко расскажите, чем вы полезны клиенту", proof: "Подтверждающий документ", proofHint: "Обязателен для лицензируемых профессий. Видит только модератор.", add: "Отправить на проверку", cancel: "Отмена", noCard: "Сначала создайте личную визитку", success: "Заявка отправлена. После проверки визитка станет доступна всем в выбранной категории.", manage: "Управление профилем специалиста", visible: "Профиль доступен всем", hidden: "Профиль временно скрыт", removed: "Профиль навсегда удалён из специалистов", hide: "Скрыть", show: "Показать снова", remove: "Удалить навсегда", removeConfirm: "Удалить профиль из «Специалистов» навсегда? Личная визитка сохранится.", top: "Поднять в TOP", topBadge: "TOP" },
+    ru: { hint: "Уже есть визитка? Добавьте к ней профессию, город и услуги", modalTitle: "Визитка специалиста", modalText: "Основные контакты берутся из вашей визитки. Заполните только профессиональную информацию.", chooseCard: "Ваша визитка", chooseCategory: "Категория", specialty: "Специальность", city: "Город", tags: "Услуги и теги", tagsHint: "Например: письменный перевод, английский, нотариальное заверение", experience: "Опыт", experienceHint: "Например: 8 лет", summary: "О профессиональной деятельности", summaryHint: "Коротко расскажите, чем вы полезны клиенту", proof: "Подтверждающий документ", proofHint: "Обязателен для лицензируемых профессий. Видит только модератор.", add: "Отправить на проверку", cancel: "Отмена", noCard: "Сначала создайте…294 tokens truncated…35циалистов", hide: "Скрыть", show: "Показать снова", remove: "Удалить навсегда", removeConfirm: "Удалить профиль из «Специалистов» навсегда? Личная визитка сохранится.", top: "Поднять в TOP", topBadge: "TOP" },
     tj: { hint: "Варақа доред? Касб, шаҳр ва хизматҳоро илова кунед", modalTitle: "Варақаи мутахассис", modalText: "Тамосҳо аз варақаи шумо гирифта мешаванд. Танҳо маълумоти касбиро пур кунед.", chooseCard: "Варақаи шумо", chooseCategory: "Категория", specialty: "Ихтисос", city: "Шаҳр", tags: "Хизматҳо ва барчаспҳо", tagsHint: "Масалан: тарҷумаи хаттӣ, англисӣ, тасдиқи нотариалӣ", experience: "Таҷриба", experienceHint: "Масалан: 8 сол", summary: "Дар бораи фаъолияти касбӣ", summaryHint: "Кӯтоҳ нависед, ки ба муштарӣ чӣ фоида мерасонед", proof: "Ҳуҷҷати тасдиқкунанда", proofHint: "Барои касбҳои иҷозатномадор ҳатмист. Танҳо модератор мебинад.", add: "Ба санҷиш фиристодан", cancel: "Бекор кардан", noCard: "Аввал варақаи шахсӣ созед", success: "Дархост фиристода шуд. Пас аз санҷиш варақа барои ҳама дастрас мешавад.", manage: "Идоракунии профили мутахассис", visible: "Профил барои ҳама дастрас аст", hidden: "Профил муваққатан пинҳон аст", removed: "Профил аз мутахассисон пурра нест карда шуд", hide: "Пинҳон кардан", show: "Боз нишон додан", remove: "Пурра нест кардан", removeConfirm: "Профилро аз «Мутахассисон» пурра нест мекунед? Варақаи шахсӣ нигоҳ дошта мешавад.", top: "Ба TOP баровардан", topBadge: "TOP" },
     en: { hint: "Already have a card? Add your profession, city and services", modalTitle: "Professional business card", modalText: "Contact details come from your existing card. Complete only the professional information.", chooseCard: "Your business card", chooseCategory: "Category", specialty: "Specialty", city: "City", tags: "Services and tags", tagsHint: "For example: written translation, English, notarisation", experience: "Experience", experienceHint: "For example: 8 years", summary: "Professional summary", summaryHint: "Briefly explain how you help clients", proof: "Supporting document", proofHint: "Required for licensed professions. Visible only to moderators.", add: "Submit for review", cancel: "Cancel", noCard: "Create a personal card first", success: "Submitted. Once approved, the card will be public in the selected category.", manage: "Manage specialist profile", visible: "Profile is visible to everyone", hidden: "Profile is temporarily hidden", removed: "Profile was permanently removed from Professionals", hide: "Hide", show: "Show again", remove: "Remove permanently", removeConfirm: "Permanently remove this profile from Professionals? Your personal card will remain.", top: "Move to TOP", topBadge: "TOP" }
   }[language];
@@ -295,31 +295,7 @@ export default function DirectoryPage() {
           </div>
         </section>
 
-        {profiles.length > 0 && <section className="section section-muted" id="specialist-results">
-          <div className="site-container">
-            <div className="platform-section-head">
-              <div>
-                <span className="section-label">{copy.newProfiles}</span>
-                <h2>{copy.verified}</h2>
-              </div>
-            </div>
-            <div className="specialist-grid">
-              {profiles.map((item, index) => (
-                <article className="specialist-card" key={item.id}>
-                  {item.featuredUntil && new Date(item.featuredUntil).getTime() > Date.now() && <b className="specialist-top-badge">{publishCopy.topBadge}</b>}
-                  {item.photo ? <img className="specialist-avatar" src={item.photo} alt="" /> : <div className={`specialist-avatar specialist-avatar-${["blue", "violet", "emerald"][index % 3]}`}>{item.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</div>}
-                  <div className="specialist-verified"><BadgeCheck size={15} /> {copy.checked}</div>
-                  <h3>{item.name}</h3>
-                  <p>{item.specialistTitle || item.role}</p>
-                  <span><MapPin size={15} /> {item.city || item.address || item.organization || "—"}</span>
-                  {!!item.tags.length && <div className="specialist-tags">{item.tags.slice(0, 3).map((tag) => <small key={tag}>{tag}</small>)}</div>}
-                  <Link to={`/${item.slug}?profile=specialist`} className="button button-secondary w-full">{copy.open}</Link>
-                </article>
-              ))}
-              {!filteredProfiles.length && <div className="empty-state"><BadgeCheck size={30} /><h2>{copy.verified}</h2><p>{copy.verifiedOnly}</p></div>}
-            </div>
-          </div>
-        </section>}
+
       </main>
       {searchOpen && <div className="directory-search-results-backdrop" role="presentation" onMouseDown={() => setSearchOpen(false)}>
         <section className="directory-search-results" role="dialog" aria-modal="true" aria-labelledby="directory-search-results-title" onMouseDown={(event) => event.stopPropagation()}>
