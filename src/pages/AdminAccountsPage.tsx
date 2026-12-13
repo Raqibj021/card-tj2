@@ -9,10 +9,17 @@ import {
 } from "../lib/adminRepository";
 import "./AdminAccountsPage.css";
 
+import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
+import "../components/admin/AdminRecords.css";
+import "./AdminWorkspacePolish.css";
+
+const organizationStatus = (status: string) => ({pending: "На проверке", approved: "Одобрена", active: "Активна", changes_requested: "На исправлении", rejected: "Отклонена", suspended: "Приостановлена", blocked: "Заблокирована", draft: "Черновик"} as Record<string,string>)[status] ?? status;
+
 type View = "users" | "organizations";
 
 export default function AdminAccountsPage() {
   const [view, setView] = useState<View>("users");
+  const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
   const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
@@ -47,6 +54,8 @@ export default function AdminAccountsPage() {
     organizations: organizations.length
   }), [accounts, organizations]);
 
+  const accountPage = useRecordPage([...accounts].filter(item => status === "all" || (status === "risk" ? item.duplicateSignals > 0 : item.status === status)).sort((a,b) => b.createdAt.localeCompare(a.createdAt)), JSON.stringify([search, view, status]));
+  const organizationPage = useRecordPage([...organizations].filter(item => status === "all" || item.status === status).sort((a,b) => b.createdAt.localeCompare(a.createdAt)), JSON.stringify([search, view, status]));
   const openOrganization = async (item: AdminOrganization) => {
     setNotice("");
     try {
@@ -106,11 +115,12 @@ export default function AdminAccountsPage() {
   };
 
   return (
-    <AdminShell
+    <AdminShell compact
       title="Пользователи и организации"
       description="Контроль аккаунтов, корпоративных структур, сотрудников и связанных визиток. Система автоматически отмечает подозрительные совпадения."
       actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}
     >
+      <div className="admin-records-workspace accounts-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
       <section className="admin-account-stats">
         <AccountStat icon={UsersRound} label="Аккаунты" value={stats.users} />
@@ -122,14 +132,15 @@ export default function AdminAccountsPage() {
       <section className="admin-accounts-console">
         <header>
           <div className="admin-account-tabs">
-            <button className={view === "users" ? "active" : ""} onClick={() => setView("users")}><ContactRound size={16} /> Пользователи</button>
-            <button className={view === "organizations" ? "active" : ""} onClick={() => setView("organizations")}><Building2 size={16} /> Организации</button>
+            <button className={view === "users" ? "active" : ""} onClick={() => { setView("users"); setStatus("all"); }}><ContactRound size={16} /> Пользователи</button>
+            <button className={view === "organizations" ? "active" : ""} onClick={() => { setView("organizations"); setStatus("all"); }}><Building2 size={16} /> Организации</button>
           </div>
-          <label><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Имя, почта, телефон или организация" /></label>
+          <label><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Поиск аккаунтов" placeholder="Имя, почта, телефон или организация" /></label>
         </header>
 
+        <div className="workspace-filter-bar"><span>{loading ? "Загрузка…" : `Найдено: ${view === "users" ? accountPage.pagination.total : organizationPage.pagination.total}`}</span><select aria-label="Статус аккаунта" value={status} onChange={e => setStatus(e.target.value)}><option value="all">Все статусы</option>{view === "users" ? <><option value="active">Активные</option><option value="blocked">Заблокированные</option><option value="risk">С совпадениями</option></> : <><option value="pending">На проверке</option><option value="approved">Одобренные</option><option value="changes_requested">На исправлении</option><option value="rejected">Отклонённые</option><option value="suspended">Приостановленные</option></>}</select></div>
         <div className={`admin-account-list ${view === "organizations" ? "organizations" : ""}`}>
-          {view === "users" ? accounts.map((item) => (
+          {view === "users" ? accountPage.items.map((item) => (
             <button key={item.id} onClick={() => setSelectedAccount(item)}>
               <span className="admin-account-avatar">{item.fullName?.slice(0, 1).toUpperCase() || "U"}</span>
               <span className="admin-account-person"><strong>{item.fullName || "Без имени"}</strong><small>{item.email || item.phone || "Контакт не указан"}</small></span>
@@ -139,20 +150,22 @@ export default function AdminAccountsPage() {
               <span className={`admin-account-status ${item.status}`}>{item.status === "blocked" ? "Заблокирован" : "Активен"}</span>
               <ChevronRight size={17} />
             </button>
-          )) : organizations.map((item) => (
+          )) : organizationPage.items.map((item) => (
             <button key={item.id} onClick={() => void openOrganization(item)}>
               <span className="admin-account-avatar organization"><Building2 size={18} /></span>
               <span className="admin-account-person"><strong>{item.name}</strong><small>{item.ownerName} · {item.ownerEmail}</small></span>
               <span><small>Отделы</small><b>{item.departments}</b></span>
               <span><small>Сотрудники</small><b>{item.employees}</b></span>
               <span><small>Визитки</small><b>{item.cards}</b></span>
-              <span className={`admin-account-status ${item.status}`}>{item.status}</span>
+              <span className={`admin-account-status ${item.status}`}>{organizationStatus(item.status)}</span>
               <ChevronRight size={17} />
             </button>
           ))}
-          {!loading && ((view === "users" && !accounts.length) || (view === "organizations" && !organizations.length)) && <div className="table-empty">Ничего не найдено.</div>}
+          {!loading && ((view === "users" && !accountPage.pagination.total) || (view === "organizations" && !organizationPage.pagination.total)) && <div className="table-empty">Ничего не найдено.</div>}
         </div>
+        <RecordPagination {...(view === "users" ? accountPage.pagination : organizationPage.pagination)} />
       </section>
+      </div>
 
       {selectedAccount && (
         <aside className="admin-detail-drawer">
@@ -178,7 +191,7 @@ export default function AdminAccountsPage() {
           <small>ОРГАНИЗАЦИЯ</small><h2>{selectedOrganization.name}</h2><p>{selectedOrganization.legalName}</p>
           <div className="admin-drawer-grid">
             <span><small>Владелец</small><strong>{selectedOrganization.ownerName}</strong></span>
-            <span><small>Статус</small><strong>{selectedOrganization.status}</strong></span>
+            <span><small>Статус</small><strong>{organizationStatus(selectedOrganization.status)}</strong></span>
             <span><small>Отделы</small><strong>{selectedOrganization.departments}</strong></span>
             <span><small>Сотрудники</small><strong>{selectedOrganization.employees}</strong></span>
             {selectedOrganization.organizationType && <span><small>Тип</small><strong>{selectedOrganization.organizationType}</strong></span>}

@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, Banknote, ChevronDown, FileSignature, PackageCheck, RefreshCw, ShoppingBag } from "lucide-react";
+import { Archive, ArchiveRestore, Banknote, ChevronDown, FileSignature, PackageCheck, RefreshCw, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import {
@@ -17,6 +17,10 @@ import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
 import { adminSupabase } from "../lib/supabase";
 import { getNfcCardDesign } from "../lib/nfcCardCatalog";
 
+import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
+import "../components/admin/AdminRecords.css";
+import "./AdminWorkspacePolish.css";
+
 const orderStatuses: OrderStatus[] = ["new", "clarifying", "approved", "in_progress", "ready", "completed", "cancelled"];
 const paymentStatuses: PaymentStatus[] = ["unpaid", "pending", "paid", "refunded"];
 const contractStatuses: ContractStatus[] = ["draft", "submitted", "approved", "signed", "cancelled"];
@@ -29,6 +33,8 @@ const labels: Record<string, string> = {
 type Notice = { text: string; error?: boolean };
 
 export default function AdminCommercePage() {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
   const [tab, setTab] = useState<"orders" | "contracts">("orders");
   const [view, setView] = useState<"active" | "archive">("active");
   const [orders, setOrders] = useState<ServiceOrderRecord[]>([]);
@@ -108,13 +114,16 @@ export default function AdminCommercePage() {
   const archivedOrders = orders.filter((order) => order.archived_at);
   const visibleOrders = view === "active" ? activeOrders : archivedOrders;
 
+  const query = search.trim().toLocaleLowerCase();
+  const orderPage = useRecordPage(visibleOrders.filter(item => (status === "all" || item.status === status) && [item.order_number,item.customer.fullName,item.customer.phone,...item.items.map(i=>i.title)].join(" ").toLocaleLowerCase().includes(query)).sort((a,b)=>b.created_at.localeCompare(a.created_at)), JSON.stringify([tab,view,search,status]));
+  const contractPage = useRecordPage(contracts.filter(item => (status === "all" || item.status === status) && [item.contract_number,item.customer.fullName,item.customer.phone,...item.services].join(" ").toLocaleLowerCase().includes(query)).sort((a,b)=>b.created_at.localeCompare(a.created_at)), JSON.stringify([tab,search,status]));
   return (
-    <AdminShell
+    <AdminShell compact
       title="Заказы и договоры"
       description="Производство визиток, QR-табличек, NFC-карт и документы заказчиков."
       actions={<button className="admin-toolbar-button" disabled={busy} onClick={() => void refresh()}><RefreshCw size={16} /> Обновить</button>}
     >
-      <section className="admin-subpage">
+      <section className="admin-subpage admin-records-workspace orders-workspace">
         <div className="admin-stats commerce-admin-stats">
           <article><div className="admin-stat-icon"><ShoppingBag size={20} /></div><p>Всего заказов</p><strong>{stats.orders}</strong></article>
           <article><div className="admin-stat-icon"><PackageCheck size={20} /></div><p>Новые</p><strong>{stats.newOrders}</strong></article>
@@ -126,10 +135,11 @@ export default function AdminCommercePage() {
         {notice && <div className={notice.error ? "admin-notice-error" : "activation-result"}>{notice.text}</div>}
 
         <div className="commerce-tabs">
-          <button className={tab === "orders" ? "active" : ""} onClick={() => setTab("orders")}><ShoppingBag size={17} /> Заказы <b>{activeOrders.length}</b></button>
-          <button className={tab === "contracts" ? "active" : ""} onClick={() => setTab("contracts")}><FileSignature size={17} /> Договоры <b>{contracts.length}</b></button>
+          <button className={tab === "orders" ? "active" : ""} onClick={() => {setTab("orders");setStatus("all");setOpenId(null);setArmed(null);}}><ShoppingBag size={17} /> Заказы <b>{activeOrders.length}</b></button>
+          <button className={tab === "contracts" ? "active" : ""} onClick={() => {setTab("contracts");setStatus("all");setOpenId(null);setArmed(null);}}><FileSignature size={17} /> Договоры <b>{contracts.length}</b></button>
         </div>
 
+        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск заказов и договоров" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Номер, клиент, телефон или услуга"/></label><select aria-label="Статус записи" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Все статусы</option>{(tab === "orders" ? orderStatuses : contractStatuses).map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></div>
         {tab === "orders" ? (
           <>
             <div className="order-views">
@@ -138,7 +148,7 @@ export default function AdminCommercePage() {
             </div>
 
             <div className="order-folder">
-              {visibleOrders.map((order) => {
+              {orderPage.items.map((order) => {
                 const isOpen = openId === order.id;
                 const isNew = !order.admin_seen_at;
                 const isCancelArmed = armed === `order:${order.id}`;
@@ -231,25 +241,25 @@ export default function AdminCommercePage() {
                   </article>
                 );
               })}
-              {!visibleOrders.length && <div className="table-empty">{view === "active" ? "Активных заказов нет." : "Архив пуст."}</div>}
-            </div>
+              {!orderPage.pagination.total && <div className="table-empty">{search || status !== "all" ? "Заказов по выбранным условиям нет." : view === "active" ? "Активных заказов нет." : "Архив пуст."}</div>}
+            </div><RecordPagination {...orderPage.pagination}/>
           </>
         ) : (
           <div className="order-folder">
-            {contracts.map((contract) => {
+            {contractPage.items.map((contract) => {
               const isCancelArmed = armed === `contract:${contract.id}`;
               return (
-                <article key={contract.id} className="order-card is-open">
-                  <div className="order-card-head is-static">
+                <details key={contract.id} className="order-card contract-record">
+                  <summary className="order-card-head">
                     <span className="order-card-title">
                       <strong>{contract.contract_number}</strong>
                       <small>{contract.customer.fullName} · {contract.customer.phone}</small>
                     </span>
                     <span className="order-card-side">
                       <b>{Number(contract.total).toLocaleString()} c.</b>
-                      <em className={`order-status s-${contract.status}`}>{labels[contract.status]}</em>
+                      <em className={`order-status s-${contract.status}`}>{labels[contract.status]}</em><ChevronDown size={18} className="order-chevron"/>
                     </span>
-                  </div>
+                  </summary>
                   <div className="order-card-body">
                     <p className="order-contract-services">{contract.services.join(" · ")}</p>
                     <div className="admin-action-group">
@@ -275,10 +285,10 @@ export default function AdminCommercePage() {
                       </div>
                     )}
                   </div>
-                </article>
+                </details>
               );
             })}
-            {!contracts.length && <div className="table-empty">Договоров пока нет.</div>}
+            {!contractPage.pagination.total && <div className="table-empty">Договоров по выбранным условиям нет.</div>}<RecordPagination {...contractPage.pagination}/>
           </div>
         )}
       </section>
