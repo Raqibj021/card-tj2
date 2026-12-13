@@ -3,3 +3,10 @@
 @media(max-width:720px){.commerce-kpis{display:flex;overflow:auto;scroll-snap-type:x mandatory}.commerce-kpis article{min-width:190px;min-height:105px;scroll-snap-align:start}.commerce-section>header{align-items:flex-start;flex-direction:column;padding:15px}.commerce-section h2{font-size:19px}.commerce-payment-list{padding:9px}.commerce-payment-list>article{grid-template-columns:1fr;padding:13px}.commerce-payment-buttons{grid-column:auto}.commerce-payment-buttons button{flex:1;min-height:40px}.commerce-order-list{padding:0}.commerce-order-controls{grid-template-columns:1fr}.commerce-order-controls label:nth-child(3){grid-column:auto}.commerce-order-controls button{min-height:42px}.commerce-history article{grid-template-columns:34px 1fr}.commerce-history time{grid-column:2}.commerce-code{align-items:flex-start;flex-wrap:wrap}.commerce-code button{margin-left:34px}.commerce-tabs button{padding:9px 11px;font-size:12px}}
 .commerce-payment-buttons a{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:8px 10px;color:inherit;font-size:12px;font-weight:850;text-decoration:none}
 @media(max-width:720px){.commerce-payment-buttons a{flex:1;min-height:40px}}
+
+.visa-settings-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.visa-settings-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #475569; }
+.visa-settings-grid input { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font: inherit; color: #0f172a; background: #fff; }
+.visa-settings-grid button { border: 0; border-radius: 10px; padding: 11px 18px; background: #1d5fe0; color: #fff; font-weight: 700; cursor: pointer; }
+.visa-settings-msg { margin-top: 10px; font-size: 13px; color: #047857; }
+@media (max-width: 760px) { .visa-settings-grid { grid-template-columns: 1fr; } }
