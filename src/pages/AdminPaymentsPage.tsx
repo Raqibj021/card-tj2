@@ -1,9 +1,11 @@
 import { VisaSettingsPanel } from "../components/admin/VisaSettingsPanel";
-import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, X } from "lucide-react";
+import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, Search, ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import { commerceAdminRepository, type CommerceWorkspace } from "../lib/commerceAdminRepository";
 import "./AdminPaymentsPage.css";
+import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
+import "../components/admin/AdminRecords.css";
 
 const planNames: Record<string, string> = {
   personal: "Личная визитка", specialist: "Проверенный специалист", pro: "Специалист PRO",
@@ -28,6 +30,7 @@ const initial: CommerceWorkspace = {
 export default function AdminPaymentsPage() {
   const [data, setData] = useState(initial);
   const [tab, setTab] = useState<"payments"|"orders"|"contracts"|"history">("payments");
+  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
@@ -38,7 +41,16 @@ export default function AdminPaymentsPage() {
     finally { setBusy(""); }
   };
   useEffect(() => { void refresh(); }, []);
-  const payments = useMemo(() => data.payments.filter((p) => filter === "all" || p.status === filter), [data.payments, filter]);
+  const payments = useMemo(() => data.payments.filter((p) => {
+    const query = search.trim().toLowerCase();
+    return (filter === "all" || p.status === filter) && (!query ||
+      [p.orderNumber, p.payerName, p.customer?.fullName, p.customer?.phone, p.email, p.organization, p.cardName, p.cardSlug]
+        .some(value => value?.toLowerCase().includes(query)));
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [data.payments, filter, search]);
+  const paymentPage = useRecordPage(payments, JSON.stringify([tab, filter, search]));
+  const orderPage = useRecordPage([...data.serviceOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), tab);
+  const contractPage = useRecordPage([...data.contracts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), tab);
+  const historyPage = useRecordPage([...data.history].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), tab);
 
   const approve = async (id: string, hasCard: boolean) => {
     const message = hasCard
@@ -81,9 +93,9 @@ export default function AdminPaymentsPage() {
     catch (error) { setNotice(error instanceof Error ? error.message : "Документ не найден"); }
   };
 
-  return <AdminShell title="Заявки, оплаты и публикация" description="Чек, визитка и документы собраны в одной заявке. Одно решение активирует тариф и публикует визитку."
+  return <AdminShell compact title="Заявки, оплаты и публикация" description="Чек, визитка и документы собраны в одной заявке. Одно решение активирует тариф и публикует визитку."
     actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw size={16}/> Обновить</button>}>
-    <div className="admin-subpage commerce-console">
+    <div className="admin-subpage commerce-console admin-records-workspace">
       {notice && <div className="commerce-alert">{notice}<button onClick={() => setNotice("")}><X size={16}/></button></div>}
 
       <div className="commerce-kpis">
@@ -101,49 +113,58 @@ export default function AdminPaymentsPage() {
         <button className={tab==="history"?"active":""} onClick={() => setTab("history")}><History size={17}/> История</button>
       </div>
 
-      {tab === "payments" && <VisaSettingsPanel />}
+      {tab === "payments" && <details className="admin-disclosure"><summary>Платёжные реквизиты <span>Настройки Visa</span></summary><VisaSettingsPanel /></details>}
       {tab === "payments" && <section className="commerce-section">
-        <header><div><h2>Чек и визитка — в одном месте</h2><p>Проверьте оплату и содержание, затем подтвердите и опубликуйте одним действием.</p></div>
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">Все статусы</option><option value="payment_review">На проверке</option><option value="active">Активированы</option><option value="rejected">Отклонены</option></select>
+        <header><div><h2>Заявки на проверку</h2><p>Откройте заявку, чтобы проверить чек, документы и визитку.</p></div>
+          <div className="record-filters"><label className="record-search"><Search size={16}/><input aria-label="Поиск заявок" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Имя, номер или контакты" /></label><select aria-label="Статус заявки" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">Все статусы</option><option value="payment_pending">Ожидают чек</option><option value="payment_review">На проверке</option><option value="active">Активированы</option><option value="rejected">Отклонены</option><option value="draft">Черновики</option><option value="expired">Истекли</option></select></div>
         </header>
-        <div className="commerce-payment-list">{payments.map((item) => {
+        <div className="commerce-payment-list">{paymentPage.items.map((item) => {
           const awaiting = ["payment_pending","payment_review"].includes(item.status) && !item.reviewedAt;
-          return <article key={item.id} className={awaiting?"needs-action":""}>
-            <div className="commerce-payment-main"><span className={`commerce-status ${item.status}`}>{statusNames[item.status] ?? item.status}</span>
-              <strong>{item.orderNumber}</strong><h3>{item.customer?.fullName || item.payerName || "Без имени"}</h3>
-              <p>{item.email || item.customer?.phone || "Контакт не указан"}</p></div>
-            <div><small>Тариф</small><strong>{planNames[item.planCode] ?? item.planCode}</strong><span>{item.organization}</span></div>
-            <div><small>Сумма</small><strong>{Number(item.amount).toLocaleString()} сомони</strong><span>{new Date(item.createdAt).toLocaleString("ru-RU")}</span></div>
+          return <details key={item.id} className={`record-payment ${awaiting ? "needs-action" : ""}`}>
+            <summary className="record-payment-summary">
+              <span className="record-payment-person"><strong>{item.customer?.fullName || item.payerName || "Без имени"}</strong><small>{item.orderNumber} · {item.email || item.customer?.phone || "Контакт не указан"}</small></span>
+              <span className="record-payment-plan">{planNames[item.planCode] ?? item.planCode}<small>{item.organization}</small></span>
+              <span className="record-payment-amount"><strong>{Number(item.amount).toLocaleString("ru-RU")} с.</strong><time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString("ru-RU")}>{new Date(item.createdAt).toLocaleDateString("ru-RU")}</time></span>
+              <span className={`commerce-status ${item.status}`}>{statusNames[item.status] ?? item.status}</span>
+              <ChevronDown className="record-chevron" size={17}/>
+            </summary>
+            <div className="record-payment-body">
+              <dl className="record-payment-meta">
+                <div><dt>Контакты</dt><dd>{[item.email, item.customer?.phone].filter(Boolean).join(" · ") || "Не указаны"}</dd></div>
+                <div><dt>Тариф</dt><dd>{planNames[item.planCode] ?? item.planCode}{item.organization ? ` · ${item.organization}` : ""}</dd></div>
+                <div><dt>Дата заявки</dt><dd>{new Date(item.createdAt).toLocaleString("ru-RU")}</dd></div>
+              </dl>
             <div className="commerce-payment-buttons"><button className="receipt" onClick={() => void openReceipt(item.receiptPath)}><ExternalLink size={16}/> Чек</button>
               {item.cardSlug && <a className="receipt" href={`/${item.cardSlug}`} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Визитка</a>}
               {(item.documentPaths ?? []).map((path, index) => <button className="receipt" key={path} onClick={() => void openDocument(path)}><FileSearch size={16}/> Документ {index + 1}</button>)}
               {awaiting && <><button className="approve" disabled={busy===item.id || (!item.cardId && !item.organization)} onClick={() => void approve(item.id, Boolean(item.cardId))}><Check size={16}/> {item.cardId ? "Подтвердить и опубликовать" : "Подтвердить оплату"}</button>{item.cardId && <button disabled={busy===item.cardId} onClick={() => void requestChanges(item.cardId!)}>Исправить визитку</button>}<button className="reject" disabled={busy===item.id} onClick={() => void reject(item.id)}><X size={16}/> Отклонить оплату</button></>}
             </div>
-            {item.cardId && <p className="commerce-reason">Визитка: {item.cardName || "Без названия"} · {statusNames[item.cardStatus ?? ""] ?? item.cardStatus}</p>}
+            {item.cardId && <p className="record-card-status">Визитка: {item.cardName || "Без названия"} · {statusNames[item.cardStatus ?? ""] ?? item.cardStatus}</p>}
             {awaiting && !item.cardId && !item.organization && <p className="commerce-reason">Визитка не найдена. Попросите пользователя сначала сохранить визитку.</p>}
             {item.rejectionReason && <p className="commerce-reason">Причина: {item.rejectionReason}</p>}
-          </article>;
-        })}{!payments.length && <div className="table-empty">Заявок с выбранным статусом нет.</div>}</div>
+            </div>
+          </details>;
+        })}{busy === "refresh" && <div className="table-empty" role="status">Загрузка заявок…</div>}{busy !== "refresh" && !payments.length && <div className="table-empty">Заявок по выбранным условиям нет.</div>}</div><RecordPagination {...paymentPage.pagination} />
       </section>}
 
       {tab === "orders" && <section className="commerce-section"><header><div><h2>Производственные заказы</h2><p>Дизайн, печать, QR-таблички, NFC-карты и связанные услуги.</p></div></header>
-        <div className="commerce-order-list">{data.serviceOrders.map((order) => <article key={order.id}><header><div><span>{statusNames[order.status]}</span><strong>{order.orderNumber}</strong><small>{order.customer?.fullName} · {order.customer?.phone}</small></div><b>{Number(order.total).toLocaleString()} c.</b></header>
+        <div className="commerce-order-list">{orderPage.items.map((order) => <article key={order.id}><header><div><span>{statusNames[order.status]}</span><strong>{order.orderNumber}</strong><small>{order.customer?.fullName} · {order.customer?.phone}</small></div><b>{Number(order.total).toLocaleString()} c.</b></header>
           <p>{order.items?.map((i) => `${i.title ?? "Услуга"} × ${i.quantity ?? 1}`).join(" · ") || "Состав заказа уточняется"}</p>
           <div className="commerce-order-controls"><label>Выполнение<select defaultValue={order.status} data-kind="status">{serviceStatuses.map(s=><option key={s} value={s}>{statusNames[s]}</option>)}</select></label>
             <label>Оплата<select defaultValue={order.paymentStatus} data-kind="payment">{paymentStatuses.map(s=><option key={s} value={s}>{statusNames[s]}</option>)}</select></label>
             <label>Комментарий<input defaultValue={order.managerComment} placeholder="Сообщение клиенту"/></label>
             <button onClick={async (e) => { const box=e.currentTarget.parentElement!; const selects=box.querySelectorAll("select"); const input=box.querySelector("input")!; setBusy(order.id); try { await commerceAdminRepository.updateServiceOrder(order.id,selects[0].value,selects[1].value,input.value); await refresh(); } catch(err){setNotice(err instanceof Error?err.message:"Ошибка");} finally{setBusy("");}}}><Check size={16}/> Сохранить</button>
-          </div></article>)}{!data.serviceOrders.length&&<div className="table-empty">Заказов пока нет.</div>}</div>
+          </div></article>)}{!data.serviceOrders.length&&<div className="table-empty">Заказов пока нет.</div>}</div><RecordPagination {...orderPage.pagination} />
       </section>}
 
       {tab === "contracts" && <section className="commerce-section"><header><div><h2>Договоры</h2><p>Документы по заказам с контролем согласования и подписания.</p></div></header>
-        <div className="commerce-order-list">{data.contracts.map(c=><article key={c.id}><header><div><span>{statusNames[c.status]}</span><strong>{c.number}</strong><small>{c.customer?.fullName} · {c.customer?.phone}</small></div><b>{Number(c.total).toLocaleString()} c.</b></header><p>{c.services?.join(" · ")||"Услуги не указаны"}</p>
+        <div className="commerce-order-list">{contractPage.items.map(c=><article key={c.id}><header><div><span>{statusNames[c.status]}</span><strong>{c.number}</strong><small>{c.customer?.fullName} · {c.customer?.phone}</small></div><b>{Number(c.total).toLocaleString()} c.</b></header><p>{c.services?.join(" · ")||"Услуги не указаны"}</p>
           <div className="commerce-contract-control"><select defaultValue={c.status}>{contractStatuses.map(s=><option key={s} value={s}>{statusNames[s]}</option>)}</select><button onClick={async(e)=>{const select=e.currentTarget.previousElementSibling as HTMLSelectElement;setBusy(c.id);try{await commerceAdminRepository.updateContract(c.id,select.value);await refresh();}catch(err){setNotice(err instanceof Error?err.message:"Ошибка");}finally{setBusy("");}}}>Сохранить статус</button></div>
-        </article>)}{!data.contracts.length&&<div className="table-empty">Договоров пока нет.</div>}</div>
+        </article>)}{!data.contracts.length&&<div className="table-empty">Договоров пока нет.</div>}</div><RecordPagination {...contractPage.pagination} />
       </section>}
 
       {tab === "history" && <section className="commerce-section"><header><div><h2>Журнал решений</h2><p>Неизменяемая история подтверждений, отказов и обновлений заказов.</p></div></header>
-        <div className="commerce-history">{data.history.map(h=><article key={h.id}><span><History size={15}/></span><div><strong>{h.action.replaceAll("_"," ")}</strong><p>{String(h.details.number ?? h.details.reason ?? h.details.status ?? "Операция администратора")}</p></div><time>{new Date(h.createdAt).toLocaleString("ru-RU")}</time></article>)}{!data.history.length&&<div className="table-empty">История пока пуста.</div>}</div>
+        <div className="commerce-history">{historyPage.items.map(h=><article key={h.id}><span><History size={15}/></span><div><strong>{h.action.replaceAll("_"," ")}</strong><p>{String(h.details.number ?? h.details.reason ?? h.details.status ?? "Операция администратора")}</p></div><time>{new Date(h.createdAt).toLocaleString("ru-RU")}</time></article>)}{!data.history.length&&<div className="table-empty">История пока пуста.</div>}</div><RecordPagination {...historyPage.pagination} />
       </section>}
     </div>
   </AdminShell>;

@@ -10,6 +10,8 @@ import {
 } from "../lib/adminCardsRepository";
 import { PlanCountdown } from "../components/PlanCountdown";
 import "./AdminCardsPage.css";
+import RecordPagination, { useRecordPage } from "../components/admin/RecordPagination";
+import "../components/admin/AdminRecords.css";
 
 const visibilityLabels: Record<string, string> = {
   private: "Закрытая", public: "Открытая", organization: "Организация",
@@ -51,7 +53,8 @@ export default function AdminCardsPage() {
       (visibility === "public" ? ["public", "public_organization"].includes(card.visibility) :
         !["public", "public_organization"].includes(card.visibility));
     return matchesSearch && matchesVisibility && (status === "all" || card.reviewStatus === status);
-  }), [workspace, search, visibility, status]);
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [workspace, search, visibility, status]);
+  const cardPage = useRecordPage(cards, JSON.stringify([search, visibility, status]));
 
   const openDetails = async (card: AdminCardSummary) => {
     setEditing(false);
@@ -112,10 +115,11 @@ export default function AdminCardsPage() {
 
   const stats = workspace?.stats ?? { total: 0, public: 0, private: 0, pending: 0, approved: 0, views: 0 };
   return (
-    <AdminShell title="Все визитки" description="Единый реестр открытых и закрытых визиток. Просмотр полных данных автоматически фиксируется в защищённом журнале."
+    <AdminShell compact title="Все визитки" description="Единый реестр открытых и закрытых визиток. Просмотр полных данных автоматически фиксируется в защищённом журнале."
       actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}>
+      <div className="admin-records-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
-      <CardGroupsPanel />
+
       <section className="admin-card-kpis">
         <Kpi icon={WalletCards} label="Все визитки" value={stats.total} />
         <Kpi icon={Globe2} label="Открытые" value={stats.public} />
@@ -123,22 +127,23 @@ export default function AdminCardsPage() {
         <Kpi icon={Activity} label="Просмотры" value={stats.views} />
       </section>
 
-      <section className="admin-card-console">
+      <details className="admin-disclosure"><summary>Группы визиток <span>Управление</span></summary><CardGroupsPanel /></details>
+      <section className="admin-card-console" aria-busy={loading}>
         <header>
-          <label><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Имя, организация, e-mail или адрес визитки" /></label>
-          <select value={visibility} onChange={(e) => setVisibility(e.target.value)}>
+          <label><Search size={17} /><input aria-label="Поиск визиток" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Имя, организация, e-mail или адрес визитки" /></label>
+          <select aria-label="Видимость визиток" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
             <option value="all">Любая видимость</option><option value="public">Только открытые</option><option value="private">Только закрытые</option>
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select aria-label="Статус визиток" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="all">Любой статус</option><option value="draft">Черновики</option><option value="pending">На проверке</option>
-            <option value="approved">Одобренные</option><option value="suspended">Приостановленные</option>
+            <option value="approved">Одобренные</option><option value="changes_requested">Нужны изменения</option><option value="rejected">Отклонённые</option><option value="suspended">Приостановленные</option>
           </select>
         </header>
         <div className="admin-card-list">
           <div className="admin-card-list-head" aria-hidden="true">
             <span /><span>Визитка</span><span>Адрес</span><span>Контакты</span><span>Просмотры</span><span>Видимость</span><span>Статус</span><span />
           </div>
-          {cards.map((card) => <article key={card.id}>
+          {cardPage.items.map((card) => <article key={card.id}>
             <span className="admin-card-photo">{card.photo ? <img src={card.photo} alt="" /> : <UserRound size={20} />}</span>
             <div className="admin-card-identity"><strong>{card.fullName || "Без имени"}</strong><small>{card.position || card.organization || card.ownerEmail}</small><PlanCountdown until={card.planExpiresAt} compact /></div>
             <div><small>Адрес</small><b>vizora.tj/{card.slug}</b></div>
@@ -149,12 +154,15 @@ export default function AdminCardsPage() {
               {visibilityLabels[card.visibility] ?? card.visibility}
             </span>
             <span className={`admin-card-review ${card.reviewStatus}`}>{statusLabels[card.reviewStatus] ?? card.reviewStatus}</span>
-            <button onClick={() => void openDetails(card)}>Открыть данные</button>
+            <button onClick={() => void openDetails(card)}>Подробнее</button>
           </article>)}
+          {loading && <div className="table-empty" role="status">Загрузка визиток…</div>}
           {!loading && !cards.length && <div className="table-empty">По выбранным условиям визитки не найдены.</div>}
         </div>
+        <RecordPagination {...cardPage.pagination} />
       </section>
 
+      <details className="admin-disclosure"><summary>Журнал доступа <span>Последние просмотры</span></summary>
       <section className="admin-access-log">
         <header><div><ShieldCheck size={19} /><span><strong>Журнал доступа</strong><small>Кто и когда открывал полные данные визиток</small></span></div></header>
         {(workspace?.accessHistory ?? []).slice(0, 20).map((item) => <div key={item.id}>
@@ -165,6 +173,8 @@ export default function AdminCardsPage() {
         {!workspace?.accessHistory.length && <p>Журнал пока пуст.</p>}
       </section>
 
+      </details>
+      </div>
       {details && <CardDrawer card={details} editing={editing} onEdit={() => setEditing(true)} onCancelEdit={() => setEditing(false)} onSave={saveCard} onClose={() => setDetails(null)} onDelete={() => void deleteForever(details)} onReview={(decision) => void review(details, decision)} />}
       {details && <button aria-label="Закрыть" className="admin-drawer-backdrop" onClick={() => setDetails(null)} />}
     </AdminShell>
