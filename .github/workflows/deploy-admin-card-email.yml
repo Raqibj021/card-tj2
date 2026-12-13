@@ -1,0 +1,64 @@
+name: Enable admin new-card emails
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/063_admin_new_card_email.sql"
+      - ".github/workflows/deploy-admin-card-email.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-card-email-setup
+  cancel-in-progress: false
+
+jobs:
+  configure-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable card creation emails
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          test -n "$SUPABASE_PROJECT_REF"
+          jq -n --rawfile query supabase/migrations/063_admin_new_card_email.sql '{query: $query}' |
+            curl --fail --silent --show-error --max-time 60 \
+              --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              --header "Content-Type: application/json" \
+              --data-binary @- --output /dev/null \
+              "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query"
+      - name: Deliver setup confirmation through existing email worker
+        env:
+          FUNCTION_URL: ${{ secrets.SUPABASE_MAIL_FUNCTION_URL }}
+          WORKER_SECRET: ${{ secrets.MAIL_WORKER_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$FUNCTION_URL"
+          test -n "$WORKER_SECRET"
+          curl --fail --silent --show-error --max-time 90 \
+            --request POST --header "x-mail-worker-secret: $WORKER_SECRET" \
+            --header "content-type: application/json" \
+            --output /tmp/mail-result.json "$FUNCTION_URL"
+          jq '{claimed, sent, failed}' /tmp/mail-result.json
+      - name: Verify confirmation delivery and trigger installation
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          query="select e.status, exists(select 1 from pg_trigger where tgrelid = 'public.cards'::regclass and tgname = 'admin_new_card_email' and tgenabled = 'O') as trigger_enabled from public.email_outbox e where e.recipient = 'vizora.platform.tj@gmail.com' and e.template_key = 'admin_card_notifications_enabled' and e.payload->>'setupVersion' = '063' order by e.created_at desc limit 1"
+          jq -n --arg query "$query" '{query: $query}' |
+            curl --fail --silent --show-error --max-time 60 \
+              --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              --header "Content-Type: application/json" \
+              --data-binary @- --output /tmp/admin-email-verification.json \
+              "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query"
+          jq '[.[] | {status, trigger_enabled}]' /tmp/admin-email-verification.json
+          jq -e 'length == 1 and .[0].status == "sent" and .[0].trigger_enabled == true' /tmp/admin-email-verification.json > /dev/null
