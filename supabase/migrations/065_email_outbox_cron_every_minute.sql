@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP: pg_cron job 'vizora-email-outbox' calls process-email-outbox every minute
+-- (only when the queue has due emails). Header secret is stored in vault as 'mail_cron_secret'
+-- and in the Edge Function secret MAIL_CRON_SECRET.

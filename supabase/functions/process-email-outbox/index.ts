@@ -85,7 +85,9 @@ Deno.serve(async (request) => {
   const bundled = bundledMailConfig();
   const setting = (name: string) => Deno.env.get(name) ?? bundled[name];
   const expectedSecret = setting("MAIL_WORKER_SECRET");
-  if (!expectedSecret || request.headers.get("x-mail-worker-secret") !== expectedSecret) {
+  const cronSecret = setting("MAIL_CRON_SECRET");
+  const provided = request.headers.get("x-mail-worker-secret");
+  if (!provided || !((expectedSecret && provided === expectedSecret) || (cronSecret && provided === cronSecret))) {
     return json({ error: "Unauthorized" }, 401);
   }
 
