@@ -3,6 +3,10 @@ name: Deploy VIZORA.TJ to GitHub Pages
 on:
   push:
     branches: ["main"]
+  # Rebuild every morning (06:00 Dushanbe) so newly approved specialists
+  # reach the specialty pages that search engines read.
+  schedule:
+    - cron: "0 1 * * *"
   workflow_dispatch:
 
 permissions:

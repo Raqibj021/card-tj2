@@ -2,7 +2,7 @@
 // address except "/" used to answer with HTTP 404 and search engines ignored
 // it. This script writes a real HTML file for each public page (with its own
 // title, description and social preview tags) and generates sitemap.xml.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const SITE = "https://vizora.tj";
@@ -113,18 +113,119 @@ const navLinks = [
   ["/about", "О Vizora.tj"],
   ["/support", "Поддержка"]
 ];
-const staticContent = (h1, description) => [
+const staticContent = (h1, description, extraHtml = "") => [
   `<div class="seo-static" style="max-width:720px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;line-height:1.5">`,
   `<p><a href="/">Vizora.tj</a></p>`,
   `<h1>${escapeHtml(h1)}</h1>`,
   `<p>${escapeHtml(description)}</p>`,
+  extraHtml,
   `<nav aria-label="Разделы Vizora.tj"><ul>`,
   ...navLinks.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`),
   `</ul></nav>`,
   `</div>`
 ].join("");
-const withStaticContent = (html, h1, description) =>
-  replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${staticContent(h1, description)}</div>`, "empty #root");
+const withStaticContent = (html, h1, description, extraHtml = "") =>
+  replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${staticContent(h1, description, extraHtml)}</div>`, "empty #root");
+
+// Specialty pages: one page per catalog category, so that a search for a
+// profession ("стоматолог Душанбе") can lead to Vizora. They list only the
+// specialty, city, services and a short description of each verified
+// specialist. Names, phones, e-mails, links and card addresses stay out: the
+// owner decided that contacts must not appear in search engines.
+const specialtyCategories = [
+  { slug: "medicine", h1: "Врачи и клиники в Таджикистане", text: "Проверенные врачи, клиники и медицинские услуги." },
+  { slug: "law", h1: "Юристы и адвокаты в Таджикистане", text: "Юристы и профессиональная правовая помощь." },
+  { slug: "translation", h1: "Переводчики в Таджикистане", text: "Переводчики и профессиональные языковые услуги." },
+  { slug: "education", h1: "Преподаватели и репетиторы в Таджикистане", text: "Преподаватели, репетиторы и образовательные центры." },
+  { slug: "repair", h1: "Мастера по ремонту в Таджикистане", text: "Мастера по ремонту и техническому обслуживанию." },
+  { slug: "photo-design", h1: "Фотографы и дизайнеры в Таджикистане", text: "Фотографы, дизайнеры и творческие специалисты." },
+  { slug: "companies", h1: "Компании и услуги для бизнеса в Таджикистане", text: "Компании и профессиональные услуги для бизнеса." },
+  { slug: "other", h1: "Специалисты в Таджикистане", text: "Предприниматели, IT, SMM, логистика и другие специалисты." }
+];
+
+const readEnv = (name) => {
+  if (process.env[name]) return process.env[name];
+  if (!existsSync(".env.production")) return "";
+  const line = readFileSync(".env.production", "utf8").split(/\r?\n/).find((item) => item.startsWith(`${name}=`));
+  return line ? line.slice(name.length + 1).trim().replace(/^["']|["']$/g, "") : "";
+};
+
+// Removes anything that could be a way to reach the person.
+const stripContacts = (value) => String(value ?? "")
+  .replace(/https?:\/\/\S+|www\.\S+/gi, "")
+  .replace(/\S+@\S+/g, "")
+  .replace(/@[\w.]+/g, "")
+  .replace(/\+?\d[\d\s()-]{5,}\d/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+const shorten = (value, max) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
+
+// The same public rows the catalog page shows, read with the site's public key.
+const loadSpecialists = async () => {
+  const url = readEnv("VITE_SUPABASE_URL");
+  const key = readEnv("VITE_SUPABASE_PUBLISHABLE_KEY");
+  if (!url || !key) {
+    console.warn("seo-postbuild: no Supabase settings, specialty pages are written empty");
+    return [];
+  }
+  const query = new URLSearchParams({
+    select: "specialist_title,specialist_city,specialist_tags,specialist_summary,profession_categories(slug)",
+    review_status: "eq.approved",
+    visibility: "in.(public,public_organization)",
+    directory_hidden: "eq.false",
+    directory_removed_at: "is.null",
+    profession_category_id: "not.is.null",
+    specialist_title: "neq.",
+    specialist_summary: "neq.",
+    order: "published_at.desc"
+  });
+  try {
+    const response = await fetch(`${url}/rest/v1/cards?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(20_000)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    return rows.map((row) => {
+      const relation = Array.isArray(row.profession_categories) ? row.profession_categories[0] : row.profession_categories;
+      return {
+        category: String(relation?.slug ?? ""),
+        title: shorten(stripContacts(row.specialist_title), 80),
+        city: shorten(stripContacts(row.specialist_city), 40),
+        tags: (Array.isArray(row.specialist_tags) ? row.specialist_tags : []).map(stripContacts).filter(Boolean).slice(0, 8),
+        summary: shorten(stripContacts(row.specialist_summary), 220)
+      };
+    }).filter((item) => item.title);
+  } catch (error) {
+    // A failed read must never stop the deploy: the pages are written without the list.
+    console.warn(`seo-postbuild: could not read the catalog (${error.message}), specialty pages are written empty`);
+    return [];
+  }
+};
+
+const specialistList = (items) => items.length
+  ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>${item.city ? `, ${escapeHtml(item.city)}` : ""}${item.tags.length ? ` — ${escapeHtml(item.tags.join(", "))}` : ""}${item.summary ? `<br>${escapeHtml(item.summary)}` : ""}</li>`).join("")}</ul>`
+  : `<p>Специалисты этой категории скоро появятся в каталоге.</p>`;
+
+const specialists = await loadSpecialists();
+const specialtyPages = specialtyCategories.map((category) => {
+  const items = specialists.filter((item) => item.category === category.slug);
+  return {
+    file: `specialists/${category.slug}.html`,
+    url: `/specialists/${category.slug}`,
+    h1: category.h1,
+    title: `${category.h1} — каталог Vizora.tj`,
+    description: `${category.text} Проверенные профили специалистов в каталоге Vizora.tj.`,
+    extraHtml: `<h2>Специалисты в каталоге</h2>${specialistList(items)}<p><a href="/directory">Весь каталог специалистов</a></p>`,
+    // An empty category stays out of search until someone is published in it.
+    index: items.length > 0
+  };
+});
+pages.push(...specialtyPages);
+
+const categoryLinks = `<h2>Специальности</h2><ul>${specialtyPages.map((page) => `<li><a href="${page.url}">${escapeHtml(page.h1)}</a></li>`).join("")}</ul>`;
+const directoryPage = pages.find((page) => page.url === "/directory");
+if (directoryPage) directoryPage.extraHtml = categoryLinks;
 
 
 for (const page of pages) {
@@ -138,7 +239,7 @@ for (const page of pages) {
   html = replaceOnce(html, /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${url}" />`, "og:url");
   html = replaceOnce(html, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`, "og:title");
   html = replaceOnce(html, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${description}" />`, "og:description");
-  if (page.h1) html = withStaticContent(html, page.h1, page.description);
+  if (page.h1) html = withStaticContent(html, page.h1, page.description, page.extraHtml);
   if (page.index === false) {
     html = replaceOnce(html, /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/, `<meta name="robots" content="noindex, follow" />`, "robots meta");
   }
@@ -161,4 +262,4 @@ const sitemap = [
 ].join("\n");
 writeFileSync(join(DIST, "sitemap.xml"), sitemap);
 
-console.log(`seo-postbuild: wrote ${pages.length} pages and sitemap.xml with ${urls.length} URLs`);
+console.log(`seo-postbuild: wrote ${pages.length} pages (${specialists.length} specialists on specialty pages) and sitemap.xml with ${urls.length} URLs`);
