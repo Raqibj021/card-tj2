@@ -130,8 +130,10 @@ const withStaticContent = (html, h1, description, extraHtml = "") =>
 // Specialty pages: one page per catalog category, so that a search for a
 // profession ("стоматолог Душанбе") can lead to Vizora. They list only the
 // specialty, city, services and a short description of each verified
-// specialist. Names, phones, e-mails, links and card addresses stay out: the
-// owner decided that contacts must not appear in search engines.
+// specialist, with a link that opens the card on Vizora. Names, phones,
+// e-mails and links stay out of the page: the owner decided that contacts
+// must not appear in search engines, only on the card a visitor opens.
+// Card pages themselves answer search engines with 404, so they stay out.
 const specialtyCategories = [
   { slug: "medicine", h1: "Врачи и клиники в Таджикистане", text: "Проверенные врачи, клиники и медицинские услуги." },
   { slug: "law", h1: "Юристы и адвокаты в Таджикистане", text: "Юристы и профессиональная правовая помощь." },
@@ -169,7 +171,7 @@ const loadSpecialists = async () => {
     return [];
   }
   const query = new URLSearchParams({
-    select: "specialist_title,specialist_city,specialist_tags,specialist_summary,profession_categories(slug)",
+    select: "slug,specialist_title,specialist_city,specialist_tags,specialist_summary,profession_categories(slug)",
     review_status: "eq.approved",
     visibility: "in.(public,public_organization)",
     directory_hidden: "eq.false",
@@ -190,6 +192,7 @@ const loadSpecialists = async () => {
       const relation = Array.isArray(row.profession_categories) ? row.profession_categories[0] : row.profession_categories;
       return {
         category: String(relation?.slug ?? ""),
+        slug: String(row.slug ?? ""),
         title: shorten(stripContacts(row.specialist_title), 80),
         city: shorten(stripContacts(row.specialist_city), 40),
         tags: (Array.isArray(row.specialist_tags) ? row.specialist_tags : []).map(stripContacts).filter(Boolean).slice(0, 8),
@@ -204,7 +207,7 @@ const loadSpecialists = async () => {
 };
 
 const specialistList = (items) => items.length
-  ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>${item.city ? `, ${escapeHtml(item.city)}` : ""}${item.tags.length ? ` — ${escapeHtml(item.tags.join(", "))}` : ""}${item.summary ? `<br>${escapeHtml(item.summary)}` : ""}</li>`).join("")}</ul>`
+  ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>${item.city ? `, ${escapeHtml(item.city)}` : ""}${item.tags.length ? ` — ${escapeHtml(item.tags.join(", "))}` : ""}${item.summary ? `<br>${escapeHtml(item.summary)}` : ""}${item.slug ? `<br><a href="/${encodeURIComponent(item.slug)}?profile=specialist" rel="nofollow">Открыть визитку и контакты</a>` : ""}</li>`).join("")}</ul>`
   : `<p>Специалисты этой категории скоро появятся в каталоге.</p>`;
 
 const specialists = await loadSpecialists();
