@@ -32,9 +32,13 @@
         if (redirect) {
           sessionStorage.removeItem("vizora-spa-redirect");
           history.replaceState(null, "", redirect);
+          // A visitor sent here from another address waits for that page,
+          // so the home page's static search text stays out of view.
+          document.documentElement.classList.add("spa-redirect");
         }
       })();
     </script>
+    <style>.spa-redirect .seo-static { display: none; }</style>
     <link rel="manifest" href="/vizora.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
   </head>
