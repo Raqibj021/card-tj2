@@ -15,7 +15,7 @@ import {
   Stethoscope,
   Wrench
 } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Footer from "../components/layout/Footer";
 import { useApp } from "../context/AppContext";
@@ -114,7 +114,13 @@ export default function DirectoryPage() {
   const [searchParams] = useSearchParams();
   const [profiles, setProfiles] = useState<DirectoryProfile[]>([]);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
+  // /specialists/:category opens the catalog with that specialty already shown.
+  const { category: categoryParam } = useParams();
+  const [category, setCategoryState] = useState(categoryParam ?? "");
+  const setCategory = (next: string) => {
+    setCategoryState(next);
+    if (!next && categoryParam) navigate("/directory", { replace: true });
+  };
   const [publishOpen, setPublishOpen] = useState(false);
   const [myCards, setMyCards] = useState<DigitalCard[]>([]);
   const [selectedCardId, setSelectedCardId] = useState("");

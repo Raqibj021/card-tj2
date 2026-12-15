@@ -106,6 +106,7 @@ export default function App() {
       <Routes location={modalCard ? background : location}>
         <Route path="/" element={<HomePage />} />
         <Route path="/directory" element={<DirectoryPage />} />
+        <Route path="/specialists/:category" element={<DirectoryPage />} />
         <Route path="/organizations" element={<OrganizationsPage />} />
         <Route path="/organization" element={<OrganizationsPage />} />
         <Route path="/organization/apply" element={<ProtectedRoute><OrganizationApplyPage /></ProtectedRoute>} />
