@@ -18,25 +18,25 @@ const BASE_URL = "https://vizora.tj/start";
 
 const copy = {
   tj: {
-    refTitle: "Пайванди шахсии шумо — +2 моҳ", refText: "Агар дӯстатон бо ин пайванд визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", refStats: "Даъват шуд: {n} · Илова шуд: {m} моҳ",
+    refTitle: "Пайванди шумо: +2\u00a0моҳ барои ҳар дӯст", copyLink: "Нусха", linkCopied: "Пайванд нусхабардорӣ шуд!", refText: "Агар дӯстатон бо ин пайванд визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", refStats: "Даъват шуд: {n} · Илова шуд: {m} моҳ",
     title: "Дӯстонатонро даъват кунед 🎁",
-    text: "Бигзор онҳо ҳам визиткаи электронии худро созанд. Шабакаро интихоб кунед — паём ва акс тайёранд.",
+    text: "Паём ва акс тайёранд — интихоб кунед, ба куҷо фиристед.",
     msg: `✨ Салом! Визиткаи электронии худро дар Vizora созед — телефон, WhatsApp, Telegram ва Instagram дар як пайванд. Ҳамагӣ 1 дақиқа!\n\nБо QR-код ва корти NFC мизоҷон шуморо осон меёбанд 🔥\n\nБарои худ созед 👇\n${URL_FREE}`,
-    withPhoto: "Фиристодан бо акс", withPhotoSub: "Барномаро интихоб кунед", copy: "Нусхабардории матн", copied: "Нусхабардорӣ шуд!", igHint: "Матн нусхабардорӣ шуд — дар Instagram ба Direct ё Stories гузоред.", back: "Визиткаи худро созед", preview: "Паём"
+    withPhoto: "Фиристодан бо акс", withPhotoSub: "Барномаро интихоб кунед", copy: "Нусхаи матн", copied: "Нусхабардорӣ шуд!", igHint: "Матн нусхабардорӣ шуд — дар Instagram ба Direct ё Stories гузоред.", back: "Сохтани визитка", preview: "Паём"
   },
   ru: {
-    refTitle: "Ваша личная ссылка — +2 месяца", refText: "Если друг оплатит визитку по этой ссылке, к вашему тарифу добавится 2 месяца.", refStats: "Приглашено: {n} · Добавлено: {m} мес.",
+    refTitle: "Ваша ссылка: +2\u00a0месяца за каждого друга", copyLink: "Копировать", linkCopied: "Ссылка скопирована!", refText: "Если друг оплатит визитку по этой ссылке, к вашему тарифу добавится 2 месяца.", refStats: "Приглашено: {n} · Добавлено: {m} мес.",
     title: "Пригласите друзей 🎁",
-    text: "Пусть тоже сделают свою электронную визитку. Выберите соцсеть — сообщение и фото уже готовы.",
+    text: "Сообщение и фото уже готовы — выберите, куда отправить.",
     msg: `✨ Привет! Сделай свою электронную визитку на Vizora — телефон, WhatsApp, Telegram и Instagram в одной ссылке. Всего 1 минута!\n\nС QR-кодом и NFC-картой клиенты легко тебя находят 🔥\n\nСделай себе 👇\n${URL_FREE}`,
-    withPhoto: "Отправить с фото", withPhotoSub: "Выберите приложение", copy: "Скопировать текст", copied: "Скопировано!", igHint: "Текст скопирован — вставьте его в Direct или Stories в Instagram.", back: "Создать свою визитку", preview: "Сообщение"
+    withPhoto: "Отправить с фото", withPhotoSub: "Выберите приложение", copy: "Копировать текст", copied: "Скопировано!", igHint: "Текст скопирован — вставьте его в Direct или Stories в Instagram.", back: "Создать визитку", preview: "Сообщение"
   },
   en: {
-    refTitle: "Your personal link — +2 months", refText: "If a friend pays for a card through this link, 2 months are added to your plan.", refStats: "Invited: {n} · Added: {m} months",
+    refTitle: "Your link: +2\u00a0months per friend", copyLink: "Copy", linkCopied: "Link copied!", refText: "If a friend pays for a card through this link, 2 months are added to your plan.", refStats: "Invited: {n} · Added: {m} months",
     title: "Invite your friends 🎁",
-    text: "Let them make their own digital card too. Pick a network — the message and photo are ready.",
+    text: "The message and photo are ready — choose where to send them.",
     msg: `✨ Hi! Make your digital business card on Vizora — phone, WhatsApp, Telegram and Instagram in one link. Takes 1 minute!\n\nWith a QR code and an NFC card clients find you easily 🔥\n\nMake yours 👇\n${URL_FREE}`,
-    withPhoto: "Send with photo", withPhotoSub: "Choose an app", copy: "Copy text", copied: "Copied!", igHint: "Text copied — paste it into Instagram Direct or Stories.", back: "Create your own card", preview: "Message"
+    withPhoto: "Send with photo", withPhotoSub: "Choose an app", copy: "Copy text", copied: "Copied!", igHint: "Text copied — paste it into Instagram Direct or Stories.", back: "Create a card", preview: "Message"
   }
 } as const;
 
@@ -65,6 +65,7 @@ export default function InviteFriendsPage() {
   const enc = encodeURIComponent(msg);
 
   const flash = (text: string) => { setNotice(text); window.setTimeout(() => setNotice(""), 3500); };
+  const copyLink = async () => { await navigator.clipboard.writeText(link).catch(() => undefined); flash(t.linkCopied); };
   const copyText = async () => { await navigator.clipboard.writeText(msg).catch(() => undefined); flash(t.copied); };
 
   const shareWithPhoto = async () => {
@@ -101,18 +102,15 @@ export default function InviteFriendsPage() {
           <h1>{t.title}</h1>
           <p>{t.text}</p>
           {ref && (
-            <div className="invite-ref">
+            <div className="invite-ref" title={t.refText}>
               <b>{t.refTitle}</b>
-              <span>{t.refText}</span>
-              <code>{link.replace("https://", "")}</code>
+              <div className="invite-ref-link">
+                <code>{link.replace("https://", "")}</code>
+                <button type="button" onClick={() => void copyLink()} aria-label={t.copyLink} title={t.copyLink}><Copy size={17} /></button>
+              </div>
               <small>{t.refStats.replace("{n}", String(ref.friends)).replace("{m}", String(ref.months))}</small>
             </div>
           )}
-
-          <div className="invite-preview">
-            <img src={IMAGE} alt="" />
-            <div><small>{t.preview}</small><pre>{msg}</pre></div>
-          </div>
 
           <button type="button" className="free-btn invite-main" onClick={() => void shareWithPhoto()}>
             <Share2 size={20} /> <span><b>{t.withPhoto}</b><small>{t.withPhotoSub}</small></span>
@@ -120,14 +118,15 @@ export default function InviteFriendsPage() {
 
           <div className="invite-grid">
             {nets.map((n) => n.href
-              ? <a key={n.key} className={`invite-net n-${n.key}`} href={n.href} target="_blank" rel="noreferrer">{n.icon}<span>{n.label}</span></a>
-              : <button key={n.key} type="button" className={`invite-net n-${n.key}`} onClick={n.onClick}>{n.icon}<span>{n.label}</span></button>)}
+              ? <a key={n.key} className={`invite-net n-${n.key}`} href={n.href} target="_blank" rel="noreferrer" aria-label={n.label} title={n.label}>{n.icon}<span>{n.label}</span></a>
+              : <button key={n.key} type="button" className={`invite-net n-${n.key}`} onClick={n.onClick} aria-label={n.label} title={n.label}>{n.icon}<span>{n.label}</span></button>)}
           </div>
 
-          <button type="button" className="invite-copy" onClick={() => void copyText()}>{notice === t.copied ? <Check size={16} /> : <Copy size={16} />} {t.copy}</button>
-          {notice && <div className="invite-notice">{notice}</div>}
-
-          <Link className="invite-back" to="/start">{t.back} →</Link>
+          <div className="invite-foot">
+            <button type="button" className="invite-copy" onClick={() => void copyText()}><Copy size={15} /> {t.copy}</button>
+            <Link className="invite-back" to="/start">{t.back} →</Link>
+          </div>
+          {notice && <div className="invite-notice" role="status"><Check size={16} /> {notice}</div>}
         </div>
       </section>
     </main>
