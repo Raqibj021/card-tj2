@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Eye, EyeOff, MapPin, Phone, Sparkles, UserPlus } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Gift, MapPin, Phone, Sparkles, Upload, UserPlus } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
@@ -12,7 +12,8 @@ import { isUnreliableMail, unreliableMailNotice } from "../lib/mailDomains";
 import { inviteRepository } from "../lib/inviteRepository";
 import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
-import { promoRepository } from "../lib/promoRepository";
+import { createSlug } from "../lib/cardUtils";
+import { START_PRICES, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
 type Lang = "tj" | "ru" | "en";
@@ -43,16 +44,16 @@ export const InstagramIcon = ({ size = 20 }: { size?: number }) => {
 /* ---------- copy ---------- */
 export const copy = {
   tj: {
-    badgeAfter: "Ҳамагӣ 1 дақиқа", heroTitleAfter: "Визиткаи электронии худро созед", badge: "Ройгон · 1 дақиқа", gift: "🎁 Ба 50 нафари аввал — корти NFC тӯҳфа!", heroTitle: "Визиткаи электронии худро ройгон гиред",
-    heroText: "Тарҳи дӯстдоштаатонро интихоб кунед, чанд саволро ҷавоб диҳед — мо визиткаро месозем ва ба каталоги мутахассисон илова мекунем.",
-    start: "Оғоз кардан", next: "Давом", back: "Бозгашт", skip: "Гузарондан", send: "Визиткаро гирифтан", sending: "Фиристода мешавад…",
+    badge: "Ҳамагӣ 1 дақиқа", heroTitle: "Визиткаи рақамии худро дар 1 дақиқа созед",
+    heroText: "Тарҳро интихоб кунед ва ба чанд савол ҷавоб диҳед — визиткаи шумо бо пайванд, QR-код ва NFC тайёр мешавад.",
+    start: "Оғоз кардан", next: "Давом", back: "Бозгашт", skip: "Гузарондан", send: "Сохтани визитка", sending: "Фиристода мешавад…",
     swipe: "Тарҳро варақ занед",
     photo: "Акс илова кунед", photoChange: "Акси дигар", photoRemove: "Нест кардан", save: "Нигоҳ доштани тамос", call: "Занг", kicker: "ВИЗИТКАИ ЭЛЕКТРОНӢ", 
     steps: [
       { q: "Шиносоӣ кунем! Номи шумо чист?", hint: "Ном ва насаб, тавре ки дар визитка бошад", ph: "Масалан: Фарҳод Каримов" },
       { q: "Акси худро илова кунед 📷", hint: "Визитка бо акс бештар бовар ба вуҷуд меорад. Ихтиёрӣ", ph: "" },
       { q: "Шумо чӣ кор мекунед?", hint: "Касбро интихоб кунед ё нависед", ph: "Касби худро нависед" },
-      { q: "Дар кадом шаҳр кор мекунед?", hint: "Мизоҷон шуморо дар каталог бо шаҳр меёбанд", ph: "Шаҳри дигар" },
+      { q: "Дар кадом шаҳр кор мекунед?", hint: "Шаҳр дар визиткаи шумо нишон дода мешавад", ph: "Шаҳри дигар" },
       { q: "Рақами телефон", hint: "Мизоҷон бо як ламс ба шумо занг мезананд", ph: "90 000 00 00" },
       { q: "Шабакаҳои иҷтимоӣ", hint: "Ихтиёрӣ — метавонед гузаронед", ph: "" },
       { q: "Охирин қадам ✨", hint: "Як-ду ҷумла дар бораи кор ва хизматҳоятон (ихтиёрӣ)", ph: "Масалан: Таъмири хона ва офис, 8 сол таҷриба" },
@@ -62,24 +63,33 @@ export const copy = {
     cities: ["Душанбе", "Хуҷанд", "Бохтар", "Кӯлоб", "Истаравшан", "Панҷакент", "Хоруғ", "Турсунзода", "Ваҳдат", "Ҳисор"],
     waSame: "WhatsApp ҳам дар ҳамин рақам", waOther: "Рақами WhatsApp",
     tgNick: "@ник", tgPhone: "Рақам", tgSame: "Telegram дар ҳамин рақам",
-    consent: "Розӣ ҳастам, ки визиткаи ман дар сайти vizora.tj ва каталоги мутахассисон ҷойгир карда шавад",
+    consent: "Розӣ ҳастам, ки визиткаи ман дар сайти vizora.tj ҷойгир карда шавад",
     previewName: "Номи шумо", previewRole: "Касби шумо",
-    doneTitle: "Офарин! Дархост қабул шуд 🎉", doneText: "Мо визиткаи шуморо бо тарҳи интихобкардаатон омода мекунем ва пайвандро ба WhatsApp мефиристем. Одатан то 24 соат.",
-    doneMore: "То визиткаатон омода мешавад — як кори хуб кунед 😉", share: "Ба 3 дӯст фиристед", shareSub: "Бигзор онҳо ҳам ройгон гиранд", follow: "Ба Instagram обуна шавед", followSub: "Аввалин шуда навигариҳоро бинед", or: "ё", shareText: "Визиткаи электронии ройгон дар Vizora гир: ",
+    readyBadge: "Визитка тайёр аст", readyTitle: "Визиткаи шумо тайёр аст 🎉", readyText: "Танҳо фаъол кардан монд. Тарофаро интихоб кунед — пас аз санҷиш визитка барои ҳама кушода мешавад.",
+    planPersonal: "Шахсӣ", planPersonalText: "Визитка танҳо барои шумо: пайванд, QR-код ва NFC. Онро худатон ба мизоҷон ва шарикон мефиристед.",
+    planSpecialist: "Мутахассис", planSpecialistText: "Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
+    best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
+    nfcTitle: "Корти NFC бо номи шумо", nfcText: "Кортро ба телефон наздик кунед — визиткаи шумо кушода мешавад. Мо чоп карда месупорем.", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
+    payTitle: "Пардохт", payText: "Маблағро ба яке аз ҳамёнҳо гузаронед ва расидро бор кунед. Мо дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
+    openDc: "Кушодани DC Next", openAlif: "Кушодани Alif", walletDc: "DC Next — ҳамён", walletAlif: "Alif — рақам", desktopHint: "Аз телефон гузаронед: барномаро кушоед, рақамро гузоред ва маблағро нависед.",
+    customer: "Ному насаб", phoneLabel: "Телефон", payer: "Номи фиристандаи пул", payerHint: "Чӣ тавре ки дар расид навишта шудааст", receipt: "Бор кардани расид", receiptHint: "Скриншот ё PDF, то 5 МБ", submitPay: "Фиристодани расид",
+    sentTitle: "Дархост фиристода шуд ✅", sentText: "Мо расид ва визиткаро дар давоми 3 соат месанҷем. Пас аз тасдиқ визитка фаъол мешавад ва ба почтаи шумо мактуб меояд.", orderNo: "Рақами дархост", openCabinet: "Кушодани утоқи шахсӣ",
+    inviteTitle: "Дӯстро даъват кунед — +2 моҳ", inviteText: "Агар дӯстатон бо пайванди шумо визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", inviteBtn: "Даъват кардан",
+    existsTitle: "Шумо аллакай визитка доред", existsText: "Визиткаи шумо дар утоқи шахсӣ аст. Дар он ҷо метавонед онро тағйир диҳед ва ба мизоҷон фиристед.", openCard: "Кушодани визитка", rejected: "Пардохти қаблӣ қабул нашуд", nfcShort: "корти NFC",
     passwordPh: "Рамз — на камтар аз 8 аломат", accountNote: "Утоқи шахсӣ ва визитка якҷоя сохта мешаванд.", haveAccount: "Аллакай ҳисоб доред?", enter: "Ворид шавед", codeTitle: "Почтаро тасдиқ кунед", codeText: "Рамзи шашрақамаро фиристодем ба", codeConfirm: "Тасдиқ", codeResend: "Рамзро дубора фиристед", codeChange: "Почтаи дигар", doneAccount: "Утоқи шахсии шумо омода аст — визитка пас аз тасдиқ дар ҳамон ҷо пайдо мешавад.",
-    errors: { bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
+    errors: { category_required: "Категорияро дар каталог интихоб кунед", receipt_type: "Танҳо JPG, PNG ё PDF", receipt_size: "Расид бояд то 5 МБ бошад", bad_customer: "Ном, телефон ва номи фиристандаро дуруст нависед", no_card: "Аввал визиткаро созед", bad_profession: "Касбро дурусттар нависед", unavailable: "Сервер муваққатан дастнорас аст. Каме дертар кӯшиш кунед", auth_required: "Аввал ворид шавед", bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
   },
   ru: {
-    badgeAfter: "Всего 1 минута", heroTitleAfter: "Создайте свою электронную визитку", badge: "Бесплатно · 1 минута", gift: "🎁 Первым 50 — NFC-карта в подарок!", heroTitle: "Получите электронную визитку бесплатно",
-    heroText: "Выберите понравившийся дизайн, ответьте на пару вопросов — мы сделаем визитку и добавим вас в каталог специалистов.",
-    start: "Начать", next: "Дальше", back: "Назад", skip: "Пропустить", send: "Получить визитку", sending: "Отправляем…",
+    badge: "Всего 1 минута", heroTitle: "Создайте цифровую визитку за 1 минуту",
+    heroText: "Выберите дизайн и ответьте на пару вопросов — визитка со ссылкой, QR-кодом и NFC будет готова.",
+    start: "Начать", next: "Дальше", back: "Назад", skip: "Пропустить", send: "Создать визитку", sending: "Отправляем…",
     swipe: "Листайте дизайн",
     photo: "Добавить фото", photoChange: "Сменить фото", photoRemove: "Убрать", save: "Сохранить контакт", call: "Позвонить", kicker: "ЦИФРОВАЯ ВИЗИТКА", 
     steps: [
       { q: "Давайте знакомиться! Как вас зовут?", hint: "Имя и фамилия, как на визитке", ph: "Например: Фарход Каримов" },
       { q: "Добавьте своё фото 📷", hint: "Визитке с фото доверяют больше. Необязательно", ph: "" },
       { q: "Чем вы занимаетесь?", hint: "Выберите профессию или напишите свою", ph: "Напишите профессию" },
-      { q: "В каком городе работаете?", hint: "Клиенты найдут вас в каталоге по городу", ph: "Другой город" },
+      { q: "В каком городе работаете?", hint: "Город будет указан на визитке", ph: "Другой город" },
       { q: "Номер телефона", hint: "Клиенты позвонят вам в одно касание", ph: "90 000 00 00" },
       { q: "Соцсети", hint: "Необязательно — можно пропустить", ph: "" },
       { q: "Последний шаг ✨", hint: "Пара слов о работе и услугах (необязательно)", ph: "Например: Ремонт квартир и офисов, опыт 8 лет" },
@@ -89,24 +99,33 @@ export const copy = {
     cities: ["Душанбе", "Худжанд", "Бохтар", "Куляб", "Истаравшан", "Пенджикент", "Хорог", "Турсунзаде", "Вахдат", "Гиссар"],
     waSame: "WhatsApp на этом же номере", waOther: "Номер WhatsApp",
     tgNick: "@ник", tgPhone: "Номер", tgSame: "Telegram на этом же номере",
-    consent: "Согласен(на) на размещение моей визитки на сайте vizora.tj и в каталоге специалистов",
+    consent: "Согласен(на) на размещение моей визитки на сайте vizora.tj",
     previewName: "Ваше имя", previewRole: "Ваша профессия",
-    doneTitle: "Отлично! Заявка принята 🎉", doneText: "Мы подготовим визитку в выбранном дизайне и пришлём ссылку в WhatsApp. Обычно в течение 24 часов.",
-    doneMore: "Пока готовим визитку — сделайте доброе дело 😉", share: "Отправьте 3 друзьям", shareSub: "Пусть тоже получат бесплатно", follow: "Подпишитесь в Instagram", followSub: "Узнавайте новости первыми", or: "или", shareText: "Получи бесплатную электронную визитку на Vizora: ",
+    readyBadge: "Визитка готова", readyTitle: "Ваша визитка готова 🎉", readyText: "Осталось активировать. Выберите тариф — после проверки визитка откроется для всех.",
+    planPersonal: "Личная", planPersonalText: "Визитка только для вас: ссылка, QR-код и NFC. Вы сами отправляете её клиентам и партнёрам.",
+    planSpecialist: "Специалист", planSpecialistText: "Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
+    best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
+    nfcTitle: "NFC-карта с вашим именем", nfcText: "Поднесли карту к телефону — открылась ваша визитка. Мы напечатаем и передадим.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
+    payTitle: "Оплата", payText: "Переведите сумму на один из кошельков и загрузите чек. Проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
+    openDc: "Открыть DC Next", openAlif: "Открыть Alif", walletDc: "DC Next — кошелёк", walletAlif: "Alif — номер", desktopHint: "Переведите с телефона: откройте приложение, вставьте номер и укажите сумму.",
+    customer: "Имя и фамилия", phoneLabel: "Телефон", payer: "Имя отправителя платежа", payerHint: "Как указано в чеке", receipt: "Загрузить чек", receiptHint: "Скриншот или PDF, до 5 МБ", submitPay: "Отправить чек",
+    sentTitle: "Заявка отправлена ✅", sentText: "Проверим чек и визитку в течение 3 часов. После одобрения визитка заработает, а на почту придёт письмо.", orderNo: "Номер заявки", openCabinet: "Открыть личный кабинет",
+    inviteTitle: "Пригласите друга — +2 месяца", inviteText: "Если друг оплатит визитку по вашей ссылке, к вашему тарифу добавится 2 месяца.", inviteBtn: "Пригласить",
+    existsTitle: "У вас уже есть визитка", existsText: "Ваша визитка — в личном кабинете. Там её можно изменить и отправить клиентам.", openCard: "Открыть визитку", rejected: "Прошлая оплата не принята", nfcShort: "NFC-карта",
     passwordPh: "Пароль — минимум 8 символов", accountNote: "Кабинет и визитка создаются одновременно.", haveAccount: "Уже есть аккаунт?", enter: "Войдите", codeTitle: "Подтвердите почту", codeText: "Шестизначный код отправлен на", codeConfirm: "Подтвердить", codeResend: "Отправить код ещё раз", codeChange: "Другая почта", doneAccount: "Личный кабинет уже готов — визитка появится в нём сразу после проверки.",
-    errors: { bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
+    errors: { category_required: "Выберите категорию в каталоге", receipt_type: "Только JPG, PNG или PDF", receipt_size: "Чек — до 5 МБ", bad_customer: "Проверьте имя, телефон и имя отправителя", no_card: "Сначала создайте визитку", bad_profession: "Укажите профессию понятнее", unavailable: "Сервер временно недоступен. Попробуйте чуть позже", auth_required: "Сначала войдите", bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
   },
   en: {
-    badgeAfter: "Just 1 minute", heroTitleAfter: "Create your digital business card", badge: "Free · 1 minute", gift: "🎁 First 50 get a free NFC card!", heroTitle: "Get your digital business card for free",
-    heroText: "Pick a design you love, answer a few questions — we will build your card and add you to the Vizora specialists directory.",
-    start: "Get started", next: "Next", back: "Back", skip: "Skip", send: "Get my card", sending: "Sending…",
+    badge: "Just 1 minute", heroTitle: "Create your digital business card in 1 minute",
+    heroText: "Pick a design and answer a few questions — your card with a link, QR code and NFC will be ready.",
+    start: "Get started", next: "Next", back: "Back", skip: "Skip", send: "Create my card", sending: "Sending…",
     swipe: "Swipe designs",
     photo: "Add photo", photoChange: "Change photo", photoRemove: "Remove", save: "Save contact", call: "Call", kicker: "DIGITAL CARD", 
     steps: [
       { q: "Nice to meet you! What's your name?", hint: "First and last name, as on the card", ph: "e.g. Farhod Karimov" },
       { q: "Add your photo 📷", hint: "People trust cards with a photo more. Optional", ph: "" },
       { q: "What do you do?", hint: "Pick a profession or type your own", ph: "Type your profession" },
-      { q: "Which city do you work in?", hint: "Clients find you in the directory by city", ph: "Other city" },
+      { q: "Which city do you work in?", hint: "The city appears on your card", ph: "Other city" },
       { q: "Phone number", hint: "Clients call you with one tap", ph: "90 000 00 00" },
       { q: "Social media", hint: "Optional — you can skip", ph: "" },
       { q: "Last step ✨", hint: "A sentence about your work and services (optional)", ph: "e.g. Home and office repairs, 8 years of experience" },
@@ -116,12 +135,21 @@ export const copy = {
     cities: ["Dushanbe", "Khujand", "Bokhtar", "Kulob", "Istaravshan", "Panjakent", "Khorog", "Tursunzoda", "Vahdat", "Hisor"],
     waSame: "WhatsApp on the same number", waOther: "WhatsApp number",
     tgNick: "@username", tgPhone: "Number", tgSame: "Telegram on the same number",
-    consent: "I agree to publish my card on vizora.tj and in the specialists directory",
+    consent: "I agree to publish my card on vizora.tj",
     previewName: "Your name", previewRole: "Your profession",
-    doneTitle: "Great! Request received 🎉", doneText: "We will prepare your card in the design you chose and send the link to your WhatsApp, usually within 24 hours.",
-    doneMore: "While we prepare your card — do one good thing 😉", share: "Send to 3 friends", shareSub: "Let them get one free too", follow: "Follow us on Instagram", followSub: "Be the first to see news", or: "or", shareText: "Get a free digital business card on Vizora: ",
+    readyBadge: "Card ready", readyTitle: "Your card is ready 🎉", readyText: "It only needs activating. Choose a plan — after review the card opens to everyone.",
+    planPersonal: "Personal", planPersonalText: "A card just for you: link, QR code and NFC. You send it to clients and partners yourself.",
+    planSpecialist: "Specialist", planSpecialistText: "Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
+    best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
+    nfcTitle: "NFC card with your name", nfcText: "Tap the card to a phone — your card opens. We print it and hand it over.", total: "Total", toPay: "To payment", editCard: "Edit",
+    payTitle: "Payment", payText: "Send the amount to one of the wallets and upload the receipt. We review it within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
+    openDc: "Open DC Next", openAlif: "Open Alif", walletDc: "DC Next — wallet", walletAlif: "Alif — number", desktopHint: "Pay from your phone: open the app, paste the number and enter the amount.",
+    customer: "Full name", phoneLabel: "Phone", payer: "Payment sender’s name", payerHint: "As shown on the receipt", receipt: "Upload receipt", receiptHint: "Screenshot or PDF, up to 5 MB", submitPay: "Send receipt",
+    sentTitle: "Request sent ✅", sentText: "We review the receipt and the card within 3 hours. Once approved, the card goes live and you get an email.", orderNo: "Request number", openCabinet: "Open my account",
+    inviteTitle: "Invite a friend — +2 months", inviteText: "If a friend pays for a card through your link, 2 months are added to your plan.", inviteBtn: "Invite",
+    existsTitle: "You already have a card", existsText: "Your card is in your account. You can edit it there and send it to clients.", openCard: "Open card", rejected: "Your previous payment was not accepted", nfcShort: "NFC card",
     passwordPh: "Password — at least 8 characters", accountNote: "The cabinet and the card are created together.", haveAccount: "Already have an account?", enter: "Sign in", codeTitle: "Confirm your email", codeText: "A six-digit code went to", codeConfirm: "Confirm", codeResend: "Send the code again", codeChange: "Use another email", doneAccount: "Your cabinet is ready — the card appears there as soon as it is approved.",
-    errors: { bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
+    errors: { category_required: "Choose a directory category", receipt_type: "Only JPG, PNG or PDF", receipt_size: "The receipt must be under 5 MB", bad_customer: "Check the name, phone and sender name", no_card: "Create your card first", bad_profession: "Describe your profession more clearly", unavailable: "The server is unavailable. Try again shortly", auth_required: "Please sign in first", bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
   }
 } as const;
 
@@ -130,23 +158,55 @@ const digits = (v: string) => v.replace(/\D/g, "").replace(/^992/, "").slice(0, 
 const fmtPhone = (v: string) => { const d = digits(v); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" "); };
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "✦";
 
+const DRAFT_KEY = "vizora.start.v1";
+const REF_KEY = "vizora.ref";
+const isMobile = () => typeof navigator !== "undefined" && /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+const isAndroid = () => typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
+/** Opens the wallet app: on Android through an intent that falls back to Play, on iPhone through the App Store page. */
+const walletLink = (app: "dc" | "alif") => {
+  const pkg = app === "dc" ? "tj.dc.next1" : "tj.alif.mobi";
+  const ios = app === "dc" ? "https://apps.apple.com/app/id1575124638" : "https://apps.apple.com/app/id1331374853";
+  if (isAndroid()) return `intent://#Intent;package=${pkg};S.browser_fallback_url=${encodeURIComponent(`https://play.google.com/store/apps/details?id=${pkg}`)};end`;
+  return ios;
+};
+const fmtWallet = (v: string) => v.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+const monthly = (price: number) => (Math.round((price / 12) * 10) / 10).toString().replace(".", ",");
+
+type Phase = "form" | "plans" | "pay" | "sent" | "exists";
+type StartForm = { fullName: string; profession: string; city: string; phone: string; waSame: boolean; whatsapp: string; tgMode: "nick" | "phone"; telegram: string; tgSame: boolean; tgPhone: string; instagram: string; about: string; consent: boolean; photo: string; email: string; password: string };
+const emptyForm: StartForm = { fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick", telegram: "", tgSame: true, tgPhone: "", instagram: "", about: "", consent: true, photo: "", email: "", password: "" };
+
+/** What the person typed survives a reload and the trip to Google and back. The password never does. */
+type Draft = { form: Omit<StartForm, "password">; designIdx: number; step: number; reached: boolean };
+const readDraft = (): Draft | null => {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Draft;
+    return parsed && parsed.form ? parsed : null;
+  } catch { return null; }
+};
+const clearDraft = () => { try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ } };
+
 export default function FreeCardPage() {
   const { language } = useApp();
   const [params] = useSearchParams();
   const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
   const t = copy[lang];
   const { user, refreshSession } = useAuth();
-  const [step, setStep] = useState(-1);
+  const initialDraft = useRef<Draft | null>(typeof window === "undefined" ? null : readDraft());
+  const [step, setStep] = useState(() => Math.min(initialDraft.current?.step ?? -1, 6));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [phase, setPhase] = useState<Phase>("form");
+  const done = phase !== "form";
   const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState("");
   const [code, setCode] = useState("");
   const [resendLeft, setResendLeft] = useState(0);
-  const inviteId = useRef("");
-  const [designIdx, setDesignIdx] = useState(0);
-  const [form, setForm] = useState({ fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick" as "nick" | "phone", telegram: "", tgSame: true, tgPhone: "", instagram: "", about: "", consent: true, photo: "", email: "", password: "" });
+  const [designIdx, setDesignIdx] = useState(() => initialDraft.current?.designIdx ?? 0);
+  const [form, setForm] = useState<StartForm>(() => ({ ...emptyForm, ...(initialDraft.current?.form ?? {}), password: "" }));
+  const [reached, setReached] = useState(() => Boolean(initialDraft.current?.reached));
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const swipe = useRef<number | null>(null);
   const [drag, setDrag] = useState(0);
@@ -154,14 +214,43 @@ export default function FreeCardPage() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [swiped, setSwiped] = useState(false);
   const [typing, setTyping] = useState(false);
-  // Someone who is already signed in does not need the account step: their
-  // request is tied to the account they are in.
+  const finishing = useRef(false);
+
+  // plans and payment
+  const [plan, setPlan] = useState<StartPlan>("personal");
+  const [nfc, setNfc] = useState(false);
+  const [categories, setCategories] = useState<StartCategory[]>([]);
+  const [categoryId, setCategoryId] = useState("");
+  const [order, setOrder] = useState<StartOrder | null>(null);
+  const [rejection, setRejection] = useState("");
+  const [cardSlug, setCardSlug] = useState("");
+  const [payer, setPayer] = useState({ customerName: "", phone: "", payerName: "" });
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [copiedNote, setCopiedNote] = useState(false);
+
+  // Someone who is already signed in does not need the account step.
   const total = t.steps.length - (user ? 1 : 0);
   const design = freeCardDesigns[designIdx];
+  const price = START_PRICES[plan];
+  const due = price + (nfc ? START_PRICES.nfc : 0);
+  const category = categories.find((c) => c.id === categoryId);
 
-  const [promoOn, setPromoOn] = useState(true);
-  useEffect(() => { promoRepository.status().then((p) => setPromoOn(p.remaining > 0)).catch(() => undefined); }, []);
-  useEffect(() => { document.title = lang === "tj" ? "Визиткаи ройгон — Vizora" : lang === "ru" ? "Бесплатная визитка — Vizora" : "Free business card — Vizora"; }, [lang]);
+  useEffect(() => {
+    const ref = (params.get("ref") ?? "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+    if (ref) { try { window.localStorage.setItem(REF_KEY, ref); } catch { /* storage unavailable */ } }
+  }, [params]);
+  useEffect(() => { document.title = lang === "tj" ? "Визиткаи рақамӣ дар 1 дақиқа — Vizora" : lang === "ru" ? "Цифровая визитка за 1 минуту — Vizora" : "Digital business card in 1 minute — Vizora"; }, [lang]);
+  useEffect(() => { void startRepository.categories().then(setCategories); }, []);
+  useEffect(() => {
+    if (phase !== "form") return;
+    try {
+      const { password: _password, ...rest } = form;
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: rest, designIdx, step, reached } satisfies Draft));
+    } catch { /* storage unavailable or full */ }
+  }, [form, designIdx, step, reached, phase]);
+  useEffect(() => {
+    if (!user && step === t.steps.length - 1) setReached(true);
+  }, [step, user, t.steps.length]);
   useEffect(() => {
     setError("");
     const mobile = window.matchMedia("(max-width: 880px)").matches;
@@ -169,9 +258,15 @@ export default function FreeCardPage() {
       if (mobile) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       else inputRef.current?.focus({ preventScroll: true });
     }, 120);
-  }, [step]);
+  }, [step, phase]);
+  useEffect(() => {
+    // the category follows the profession until the person picks one
+    if (plan !== "specialist" || categoryId || !categories.length) return;
+    const guess = categories.find((c) => c.slug === guessCategorySlug(form.profession));
+    if (guess) setCategoryId(guess.id);
+  }, [plan, categories, categoryId, form.profession]);
 
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof StartForm>(key: K, value: StartForm[K]) => setForm((f) => ({ ...f, [key]: value }));
   const go = (dir: number) => { setSwiped(true); setDesignIdx((i) => (i + dir + freeCardDesigns.length) % freeCardDesigns.length); };
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => { swipe.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
@@ -216,40 +311,114 @@ export default function FreeCardPage() {
     }
   }, [step, form]);
 
-  const submitInvite = async () => {
-    if (inviteId.current) return inviteId.current;
-    // The account exists by now, so the photo goes to storage and the request
-    // carries only its address.
-    const photo = await inviteRepository.uploadPhoto(form.photo);
-    const id = await inviteRepository.submit({
-      fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
-      phone: "992" + digits(form.phone),
-      whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
-      telegram: hasTelegram ? telegramValue : "",
-      instagram: form.instagram.trim().replace(/^@/, ""),
-      language: lang, source: (params.get("src") ?? "").slice(0, 40), design: design.key, photo
-    });
-    inviteId.current = id;
-    return id;
+  /** Fills the page from a card the person already saved (they came back later). */
+  const adoptCard = (card: StartCard) => {
+    const phone = digits(card.contacts?.phone ?? "");
+    const wa = digits(card.contacts?.whatsapp ?? "");
+    const tg = String(card.contacts?.telegram ?? "");
+    setForm((f) => ({
+      ...f,
+      fullName: card.fullName || f.fullName,
+      profession: card.position || f.profession,
+      city: card.city || f.city,
+      about: card.about || f.about,
+      photo: card.photo || f.photo,
+      phone: phone || f.phone,
+      waSame: !wa || wa === phone,
+      whatsapp: wa && wa !== phone ? wa : f.whatsapp,
+      tgMode: tg.startsWith("+") ? "phone" : "nick",
+      telegram: tg.startsWith("+") ? f.telegram : tg.replace(/^@/, ""),
+      tgSame: tg.startsWith("+") ? digits(tg) === phone : f.tgSame,
+      tgPhone: tg.startsWith("+") && digits(tg) !== phone ? digits(tg) : f.tgPhone,
+      instagram: String(card.contacts?.instagram ?? f.instagram)
+    }));
+    setCardSlug(card.slug);
   };
 
-  /** Hands the saved request to the account that has just been created. */
-  const linkInvite = async () => {
-    if (!supabase || !inviteId.current) return;
-    await supabase.rpc("link_card_invite", { p_invite: inviteId.current });
+  /** Decides where the person is: paying, under review, done, or still filling in. */
+  const route = (s: StartState) => {
+    if (s.card) adoptCard(s.card);
+    if (s.order && ["payment_pending", "payment_review"].includes(s.order.status)) {
+      setOrder(s.order); setPhase("sent"); return;
+    }
+    if (s.card && ["pending", "approved", "suspended"].includes(s.card.status)) { setPhase("exists"); return; }
+    if (s.card) {
+      setRejection(s.order?.status === "rejected" ? (s.order.rejection || " ") : "");
+      setPhase("plans");
+    }
   };
 
   /**
-   * The request reaches the moderators only from here. Everything the person
-   * typed stays on this page until their address is proven by the code, so a
-   * made-up address never becomes a card to review.
+   * Saves the card into the person's own account (a private draft) and moves on
+   * to the plans. The card reaches the administrator only with a receipt.
    */
   const finish = async () => {
-    await submitInvite();
-    await linkInvite();
-    setPendingEmail("");
-    setDone(true);
+    if (finishing.current) return;
+    finishing.current = true;
+    setBusy(true);
+    try {
+      const photo = await inviteRepository.uploadPhoto(form.photo);
+      let ref = "";
+      try { ref = window.localStorage.getItem(REF_KEY) ?? ""; } catch { /* storage unavailable */ }
+      const saved = await startRepository.saveCard({
+        fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
+        phone: "992" + digits(form.phone),
+        whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
+        telegram: hasTelegram ? telegramValue : "",
+        instagram: form.instagram.trim().replace(/^@/, ""),
+        language: lang, design: design.key, photo: photo.startsWith("http") ? photo : "",
+        slug: createSlug(form.fullName) || "card", ref
+      });
+      clearDraft();
+      setReached(false);
+      setPendingEmail("");
+      setCardSlug(saved.slug);
+      if (photo.startsWith("http")) set("photo", photo);
+      if (saved.state === "exists") {
+        const s = await startRepository.state();
+        if (s) route(s); else setPhase("exists");
+        return;
+      }
+      setPayer((p) => ({ customerName: p.customerName || form.fullName.trim(), phone: p.phone || "+992 " + fmtPhone(form.phone), payerName: p.payerName || form.fullName.trim() }));
+      setPhase("plans");
+    } catch (e) {
+      const key = (e as Error).message as keyof typeof t.errors;
+      setError(t.errors[key] ?? t.errors.unknown);
+      // the account exists now, so the person goes back to the step to fix
+      setPendingEmail("");
+      setStep(key === "bad_name" ? 0 : key === "bad_profession" ? 2 : key === "bad_phone" || key === "bad_whatsapp" ? 4 : 6);
+    } finally {
+      finishing.current = false;
+      setBusy(false);
+    }
   };
+
+  // A signed-in visitor: pick up where they left off.
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    void startRepository.state().then(async (s) => {
+      if (!alive || !s || finishing.current) return;
+      const draft = readDraft();
+      if (draft?.reached && (!s.card || ["draft", "changes_requested", "rejected"].includes(s.card.status)) && !(s.order && ["payment_pending", "payment_review"].includes(s.order.status))) {
+        // they filled the form, then signed in (Google sends them away and back)
+        await finish();
+        return;
+      }
+      route(s);
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (phase !== "pay") return;
+    setPayer((p) => ({
+      customerName: p.customerName || form.fullName.trim(),
+      phone: p.phone || (digits(form.phone).length === 9 ? "+992 " + fmtPhone(form.phone) : ""),
+      payerName: p.payerName || form.fullName.trim()
+    }));
+  }, [phase, form.fullName, form.phone]);
 
   const next = async () => {
     if (!canNext) {
@@ -260,19 +429,15 @@ export default function FreeCardPage() {
       return;
     }
     if (step < total - 1) { setStep(step + 1); return; }
+    if (user) { await finish(); return; }
     setBusy(true);
     try {
-      if (user) {
-        await finish();
-        setBusy(false);
-        return;
-      }
       if (!supabase) throw new Error("unknown");
       const email = form.email.trim().toLowerCase();
       const { data: signUp, error: signUpError } = await supabase.auth.signUp({
         email,
         password: form.password,
-        options: { data: { full_name: form.fullName.trim() }, emailRedirectTo: authRedirectUrl("/dashboard") }
+        options: { data: { full_name: form.fullName.trim() }, emailRedirectTo: authRedirectUrl("/start") }
       });
       if (signUpError) {
         const text = signUpError.message.toLowerCase();
@@ -287,13 +452,12 @@ export default function FreeCardPage() {
         return;
       }
       await refreshSession();
-      await finish();
-      return;
-    } catch (e) {
-      const code = (e as Error).message as keyof typeof t.errors;
-      setError(t.errors[code] ?? t.errors.unknown);
       setBusy(false);
-      return;
+      await finish();
+    } catch (e) {
+      const key = (e as Error).message as keyof typeof t.errors;
+      setError(t.errors[key] ?? t.errors.unknown);
+      setBusy(false);
     }
   };
 
@@ -304,24 +468,53 @@ export default function FreeCardPage() {
       const { data, error: otpError } = await supabase.auth.verifyOtp({ email: pendingEmail, token: code, type: "signup" });
       if (otpError || !data.session) throw new Error("bad_code");
       await refreshSession();
+      setBusy(false);
       await finish();
     } catch (e) {
       const key = (e as Error).message as keyof typeof t.errors;
       setError(t.errors[key] ?? t.errors.bad_code);
-    } finally { setBusy(false); }
+      setBusy(false);
+    }
   };
 
   const resendCode = async () => {
     if (!supabase || resendLeft || busy) return;
     setBusy(true); setError("");
-    const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: authRedirectUrl("/dashboard") } });
+    const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: authRedirectUrl("/start") } });
     setBusy(false);
     if (resendError) setError(t.errors.unknown);
     else setResendLeft(60);
   };
 
+  const copyWallet = async (value: string) => {
+    try { await navigator.clipboard.writeText(value); } catch { /* clipboard unavailable: the number stays on screen */ }
+    setCopiedNote(true);
+    window.setTimeout(() => setCopiedNote(false), 5000);
+  };
+
+  const pay = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!receiptFile || busy) return;
+    if (plan === "specialist" && !categoryId) { setError(t.errors.category_required); setPhase("plans"); return; }
+    setBusy(true); setError("");
+    try {
+      const created = await startRepository.submitPayment({
+        customerName: payer.customerName, phone: payer.phone, plan, payerName: payer.payerName,
+        receiptFile, withNfc: nfc, categoryId: plan === "specialist" ? categoryId : null
+      });
+      setOrder(created);
+      setReceiptFile(null);
+      setPhase("sent");
+    } catch (e) {
+      const key = (e as Error).message as keyof typeof t.errors;
+      setError(t.errors[key] ?? t.errors.unknown);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement) && step >= 0 && !done) { e.preventDefault(); void next(); }
+    if (e.key === "Enter" && phase === "form" && !(e.target instanceof HTMLTextAreaElement) && step >= 0) { e.preventDefault(); void next(); }
   };
 
   useEffect(() => {
@@ -330,8 +523,9 @@ export default function FreeCardPage() {
     return () => window.clearTimeout(timer);
   }, [resendLeft]);
 
-  const progress = done ? 100 : step < 0 ? 0 : Math.round(((step + 1) / total) * 100);
+  const progress = phase === "sent" || phase === "exists" ? 100 : phase === "pay" ? 94 : phase === "plans" ? 86 : step < 0 ? 0 : Math.round(((step + 1) / total) * 80);
   const pageStyle = { "--c1": design.c1, "--c2": design.c2, "--acc": design.accent } as CSSProperties;
+  const planName = (p: string) => (p === "specialist" ? t.planSpecialist : t.planPersonal);
 
   return (
     <main className="free-page" style={pageStyle} onKeyDown={onKey}>
@@ -389,7 +583,7 @@ export default function FreeCardPage() {
           </article>
         </div>
 
-        {pendingEmail && !done ? (
+        {pendingEmail && phase === "form" ? (
           <div className="free-panel free-code">
             <h1>{t.codeTitle}</h1>
             <p className="free-hint">{t.codeText} <strong>{pendingEmail}</strong></p>
@@ -401,28 +595,126 @@ export default function FreeCardPage() {
             </div>
             <button type="button" className="free-resend" disabled={busy || resendLeft > 0} onClick={() => void resendCode()}>{resendLeft ? `${t.codeResend} (${resendLeft})` : t.codeResend}</button>
           </div>
-        ) : done ? (
-          <div className="free-panel free-done">
-            <div className="free-burst" aria-hidden>{Array.from({ length: 18 }).map((_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
-            <h1>{t.doneTitle}</h1>
-            <p>{t.doneText}</p>
-            <p className="free-done-note">{t.doneAccount}</p>
-            <p className="free-done-more">{t.doneMore}</p>
-            <div className="free-cta-grid">
-              <a className="free-cta wa" href={`/invite?lang=${lang}`}>
-                <span className="ico"><WhatsAppIcon size={26} /></span><span><b>{t.share}</b><small>{t.shareSub}</small></span><span className="badge">👥 3</span>
-              </a>
-              <a className="free-cta ig" href="https://www.instagram.com/vizora.tj/" target="_blank" rel="noreferrer">
-                <span className="ico"><InstagramIcon size={26} /></span><span><b>{t.follow}</b><small>{t.followSub}</small></span><span className="badge">@vizora.tj</span>
-              </a>
+        ) : phase === "plans" ? (
+          <div className="free-panel start-plans" ref={panelRef}>
+            <span className="free-badge"><Check size={15} /> {t.readyBadge}</span>
+            <h1>{t.readyTitle}</h1>
+            <p className="free-hint">{t.readyText}</p>
+            {rejection && <div className="free-error">{t.rejected}{rejection.trim() ? `: ${rejection.trim()}` : ""}</div>}
+            <div className="start-plan-list" role="radiogroup">
+              {(["personal", "specialist"] as const).map((p) => (
+                <button key={p} type="button" role="radio" aria-checked={plan === p} className={`start-plan ${plan === p ? "on" : ""}`} onClick={() => { setPlan(p); setError(""); }}>
+                  {p === "specialist" && <span className="start-plan-best">{t.best}</span>}
+                  <span className="start-plan-head">
+                    <i>{plan === p && <Check size={14} />}</i>
+                    <b>{planName(p)}</b>
+                    <strong>{START_PRICES[p]} <small>{t.perYear}</small></strong>
+                  </span>
+                  <span className="start-plan-text">{p === "specialist" ? t.planSpecialistText : t.planPersonalText}</span>
+                  <span className="start-plan-month">{t.perMonth.replace("{x}", monthly(START_PRICES[p]))}</span>
+                </button>
+              ))}
             </div>
+            {plan === "specialist" && (
+              <label className="start-field">
+                <span>{t.category}</span>
+                <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setError(""); }}>
+                  <option value="">{t.categoryPick}</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name[lang]}</option>)}
+                </select>
+                {category?.requiresLicense && <small>{t.licenseNote}</small>}
+              </label>
+            )}
+            <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} onClick={() => setNfc((v) => !v)}>
+              <i>{nfc && <Check size={14} />}</i>
+              <span><b>+ {t.nfcTitle} — {START_PRICES.nfc} {t.currency}</b><small>{t.nfcText}</small></span>
+            </button>
+            <div className="start-total"><span>{t.total}</span><strong>{due} {t.currency}</strong></div>
+            {error && <div className="free-error">{error}</div>}
+            <div className="free-actions">
+              <button type="button" className="free-ghost" onClick={() => { setPhase("form"); setStep(0); }}><ArrowLeft size={18} /> {t.editCard}</button>
+              <button type="button" className={`free-btn ${plan === "specialist" && !categoryId ? "dim" : ""}`} onClick={() => {
+                if (plan === "specialist" && !categoryId) { setError(t.errors.category_required); return; }
+                setError(""); setPhase("pay");
+              }}>{t.toPay} <ArrowRight size={18} /></button>
+            </div>
+          </div>
+        ) : phase === "pay" ? (
+          <div className="free-panel start-pay" ref={panelRef}>
+            <h1>{t.payTitle}</h1>
+            <p className="free-hint">{t.payText}</p>
+            <div className="start-amount">
+              <span>{t.amount}</span>
+              <strong>{due} {t.currency}</strong>
+              <small>{planName(plan)} {price}{nfc ? ` + ${t.nfcShort} ${START_PRICES.nfc}` : ""}</small>
+            </div>
+            <div className="start-wallets">
+              {([["dc", t.walletDc, WALLETS.dc, t.openDc], ["alif", t.walletAlif, WALLETS.alif, t.openAlif]] as const).map(([app, label, number, open]) => (
+                <div key={app} className={`start-wallet ${app}`}>
+                  <span className="start-wallet-id"><small>{label}</small><b>{fmtWallet(number)}</b></span>
+                  <button type="button" className="start-wallet-copy" onClick={() => void copyWallet(number)}><Copy size={15} /> {t.copy}</button>
+                  {isMobile() && <a className="start-wallet-open" href={walletLink(app)} onClick={() => void copyWallet(number)} rel="noreferrer">{open} <ArrowRight size={15} /></a>}
+                </div>
+              ))}
+            </div>
+            {copiedNote ? <div className="start-copied"><Check size={15} /> {t.copied}</div> : !isMobile() && <p className="free-note">{t.desktopHint}</p>}
+            <form className="start-pay-form" onSubmit={(e) => void pay(e)}>
+              <label><span>{t.customer}</span><input className="free-input" required minLength={2} maxLength={100} value={payer.customerName} onChange={(e) => setPayer((p) => ({ ...p, customerName: e.target.value }))} /></label>
+              <label><span>{t.phoneLabel}</span><input className="free-input" required inputMode="tel" value={payer.phone} placeholder="+992" onChange={(e) => setPayer((p) => ({ ...p, phone: e.target.value }))} /></label>
+              <label><span>{t.payer}</span><input className="free-input" required minLength={2} maxLength={100} value={payer.payerName} placeholder={t.payerHint} onChange={(e) => setPayer((p) => ({ ...p, payerName: e.target.value }))} /></label>
+              <label className={`start-receipt ${receiptFile ? "on" : ""}`}>
+                <Upload size={22} />
+                <b>{receiptFile ? receiptFile.name : t.receipt}</b>
+                <small>{t.receiptHint}</small>
+                <input type="file" accept="image/png,image/jpeg,application/pdf" onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  e.target.value = "";
+                  if (file && file.size > 5 * 1024 * 1024) { setError(t.errors.receipt_size); setReceiptFile(null); return; }
+                  if (file && !["image/png", "image/jpeg", "application/pdf"].includes(file.type)) { setError(t.errors.receipt_type); setReceiptFile(null); return; }
+                  setError(""); setReceiptFile(file);
+                }} />
+              </label>
+              {error && <div className="free-error">{error}</div>}
+              <div className="free-actions">
+                <button type="button" className="free-ghost" onClick={() => { setError(""); setPhase("plans"); }}><ArrowLeft size={18} /> {t.back}</button>
+                <button type="submit" className={`free-btn ${receiptFile ? "" : "dim"}`} disabled={busy || !receiptFile}>{busy ? t.sending : t.submitPay} <ArrowRight size={18} /></button>
+              </div>
+            </form>
+          </div>
+        ) : phase === "sent" ? (
+          <div className="free-panel free-done" ref={panelRef}>
+            <div className="free-burst" aria-hidden>{Array.from({ length: 18 }).map((_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
+            <h1>{t.sentTitle}</h1>
+            <p>{t.sentText}</p>
+            {order && (
+              <div className="start-order">
+                <small>{t.orderNo}</small>
+                <b>{order.number}</b>
+                <span>{planName(order.plan)} {order.amount}{order.nfc ? ` + ${t.nfcShort} ${order.nfcAmount}` : ""} = {order.amount + order.nfcAmount} {t.currency}</span>
+              </div>
+            )}
+            <a className="free-btn start-wide" href="/dashboard">{t.openCabinet} <ArrowRight size={18} /></a>
+            <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
+              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="badge">{t.inviteBtn}</span>
+            </a>
+          </div>
+        ) : phase === "exists" ? (
+          <div className="free-panel free-done" ref={panelRef}>
+            <h1>{t.existsTitle}</h1>
+            <p>{t.existsText}</p>
+            <div className="start-exists-actions">
+              {cardSlug && <a className="free-btn" href={`/${cardSlug}`}>{t.openCard} <ArrowRight size={18} /></a>}
+              <a className="free-btn free-btn-soft" href="/dashboard">{t.openCabinet}</a>
+            </div>
+            <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
+              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="badge">{t.inviteBtn}</span>
+            </a>
           </div>
         ) : step < 0 ? (
           <div className="free-panel free-intro">
-            <span className="free-badge"><Sparkles size={15} /> {promoOn ? t.badge : t.badgeAfter}</span>
-            <h1>{promoOn ? t.heroTitle : t.heroTitleAfter}</h1>
+            <span className="free-badge"><Sparkles size={15} /> {t.badge}</span>
+            <h1>{t.heroTitle}</h1>
             <p>{t.heroText}</p>
-            {promoOn && <div className="free-gift">{t.gift}</div>}
             <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
           </div>
         ) : (
@@ -494,7 +786,8 @@ export default function FreeCardPage() {
                 <p className="free-note">{t.haveAccount} <a href="/login">{t.enter}</a></p>
                 <SocialAuthButtons
                   language={lang}
-                  only={["telegram"]}
+                  only={["google", "telegram"]}
+                  next="/start"
                   onError={setError}
                   onSignedIn={() => { setBusy(true); void finish().finally(() => setBusy(false)); }}
                 />

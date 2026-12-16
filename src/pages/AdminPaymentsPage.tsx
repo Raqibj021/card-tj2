@@ -124,7 +124,7 @@ export default function AdminPaymentsPage() {
             <summary className="record-payment-summary">
               <span className="record-payment-person"><strong>{item.customer?.fullName || item.payerName || "Без имени"}</strong><small>{item.orderNumber} · {item.email || item.customer?.phone || "Контакт не указан"}</small></span>
               <span className="record-payment-plan">{planNames[item.planCode] ?? item.planCode}<small>{item.organization}</small></span>
-              <span className="record-payment-amount"><strong>{Number(item.amount).toLocaleString("ru-RU")} с.</strong><time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString("ru-RU")}>{new Date(item.createdAt).toLocaleDateString("ru-RU")}</time></span>
+              <span className="record-payment-amount"><strong>{Number(item.nfcCard ? (item.total ?? Number(item.amount) + Number(item.nfcAmount ?? 0)) : item.amount).toLocaleString("ru-RU")} с.</strong><time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString("ru-RU")}>{new Date(item.createdAt).toLocaleDateString("ru-RU")}</time></span>
               <span className={`commerce-status ${item.status}`}>{statusNames[item.status] ?? item.status}</span>
               <ChevronDown className="record-chevron" size={17}/>
             </summary>
@@ -132,6 +132,8 @@ export default function AdminPaymentsPage() {
               <dl className="record-payment-meta">
                 <div><dt>Контакты</dt><dd>{[item.email, item.customer?.phone].filter(Boolean).join(" · ") || "Не указаны"}</dd></div>
                 <div><dt>Тариф</dt><dd>{planNames[item.planCode] ?? item.planCode}{item.organization ? ` · ${item.organization}` : ""}</dd></div>
+                {item.categoryName && <div><dt>Специальность</dt><dd>{item.categoryName}</dd></div>}
+                <div><dt>К оплате</dt><dd>{Number(item.amount).toLocaleString("ru-RU")} с.{item.nfcCard ? ` + NFC-карта ${Number(item.nfcAmount ?? 45).toLocaleString("ru-RU")} с. · Итого ${Number(item.total ?? Number(item.amount) + Number(item.nfcAmount ?? 45)).toLocaleString("ru-RU")} с.` : ""}</dd></div>
                 <div><dt>Дата заявки</dt><dd>{new Date(item.createdAt).toLocaleString("ru-RU")}</dd></div>
               </dl>
             <div className="commerce-payment-buttons"><button className="receipt" onClick={() => void openReceipt(item.receiptPath)}><ExternalLink size={16}/> Чек</button>

@@ -121,8 +121,8 @@ const pageCopy = {
     ctaLabel: "Ваш профиль может работать уже сегодня",
     ctaTitle: "Создайте свою цифровую визитку",
     ctaText: "Одна ссылка, персональный QR-код и все необходимые контакты — в профессиональном оформлении Vizora.",
-    ctaButton: "Создать бесплатно",
-    ctaGift: "Первые 50 личных пользователей получают год бесплатно и фирменную NFC-карту Vizora в подарок."
+    ctaButton: "Создать за 1 минуту",
+    ctaGift: "Личная — 20 сомони в год, Специалист в каталоге — 50 сомони, NFC-карта Vizora — 45 сомони."
   },
   tj: {
     seoTitle: "Дар бораи Vizora.tj — таърихи таъсиси платформа",
@@ -198,8 +198,8 @@ const pageCopy = {
     ctaLabel: "Профили шумо имрӯз ба кор оғоз карда метавонад",
     ctaTitle: "Варақаи рақамии худро созед",
     ctaText: "Як пайванд, QR-коди шахсӣ ва ҳамаи тамосҳои зарурӣ — бо ороиши касбии Vizora.",
-    ctaButton: "Ройгон сохтан",
-    ctaGift: "50 корбари шахсии аввал 1 сол ройгон ва корти фирмавии NFC-и Vizora-ро тӯҳфа мегиранд."
+    ctaButton: "Дар 1 дақиқа сохтан",
+    ctaGift: "Шахсӣ — 20 сомонӣ дар як сол, Мутахассис дар феҳрист — 50 сомонӣ, корти NFC-и Vizora — 45 сомонӣ."
   },
   en: {
     seoTitle: "About Vizora.tj — the story behind the digital identity platform",
@@ -275,8 +275,8 @@ const pageCopy = {
     ctaLabel: "Your profile can start working today",
     ctaTitle: "Create your digital business card",
     ctaText: "One link, a personal QR code and every important contact — presented professionally by Vizora.",
-    ctaButton: "Create for free",
-    ctaGift: "The first 50 personal users get 1 year free and a branded Vizora NFC card as a gift."
+    ctaButton: "Create in 1 minute",
+    ctaGift: "Personal — 20 somoni a year, Specialist in the directory — 50 somoni, Vizora NFC card — 45 somoni."
   }
 } as const;
 
@@ -593,7 +593,7 @@ export default function AboutPage() {
               <div className="about-cta-content">
                 <span><Sparkles size={16} />{text.ctaLabel}</span>
                 <h2>{text.ctaTitle}</h2><p>{text.ctaText}</p>
-                <Link to="/create" className="button about-cta-button">{text.ctaButton}<ArrowRight size={18} /></Link>
+                <Link to="/start" className="button about-cta-button">{text.ctaButton}<ArrowRight size={18} /></Link>
                 <small><SmartphoneNfc size={15} />{text.ctaGift}</small>
               </div>
               <div className="about-cta-brand"><BrandLogo light /><QRCodeImage value={publicSiteUrl("/create")} size={116} /></div>

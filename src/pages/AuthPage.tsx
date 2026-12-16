@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Eye, EyeOff, Gift, Globe2, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Globe2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
@@ -337,12 +337,6 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           <span className="section-label">VIZORA.TJ</span>
           <h1>{isRegister ? text.registerHero : text.loginHero}</h1>
           <p>{text.heroText}</p>
-          {isRegister && (
-            <div className="auth-gift">
-              <Gift size={22} />
-              <div><strong>{text.launch}</strong><span>{text.launchText}</span></div>
-            </div>
-          )}
         </div>
         <small>© {new Date().getFullYear()} Vizora.tj</small>
       </section>
