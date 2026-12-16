@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Gift, MapPin, Phone, Sparkles, Upload, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Sparkles, Upload, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
@@ -13,6 +13,7 @@ import { inviteRepository } from "../lib/inviteRepository";
 import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
+import { nfcCardDesigns } from "../lib/nfcCardCatalog";
 import { START_PRICES, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
@@ -69,7 +70,7 @@ export const copy = {
     planPersonal: "Шахсӣ", planPersonalText: "Визитка танҳо барои шумо: пайванд, QR-код ва NFC. Онро худатон ба мизоҷон ва шарикон мефиристед.",
     planSpecialist: "Мутахассис", planSpecialistText: "Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
     best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
-    nfcTitle: "Корти NFC бо номи шумо", nfcText: "Кортро ба телефон наздик кунед — визиткаи шумо кушода мешавад. Мо чоп карда месупорем.", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
+    nfcTitle: "Кортҳои NFC-и Vizora", nfcText: "45 сомонӣ барои як корт. Тарҳ ва шумораро интихоб кунед — мо чоп карда месупорем.", nfcPick: "Тарҳи кортро интихоб кунед", nfcChosen: "Интихоб шуд: {n} адад — {s} сомонӣ", nfcAdd: "Илова", nfcPcs: "адад", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
     payTitle: "Пардохт", payText: "Маблағро ба яке аз ҳамёнҳо гузаронед ва расидро бор кунед. Мо дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
     openDc: "Кушодани DC Next", openAlif: "Кушодани Alif", walletDc: "DC Next — ҳамён", walletAlif: "Alif — рақам", desktopHint: "Аз телефон гузаронед: барномаро кушоед, рақамро гузоред ва маблағро нависед.",
     customer: "Ному насаб", phoneLabel: "Телефон", payer: "Номи фиристандаи пул", payerHint: "Чӣ тавре ки дар расид навишта шудааст", receipt: "Бор кардани расид", receiptHint: "Скриншот ё PDF, то 5 МБ", submitPay: "Фиристодани расид",
@@ -77,7 +78,7 @@ export const copy = {
     inviteTitle: "Дӯстро даъват кунед — +2\u00a0моҳ", inviteText: "Агар дӯстатон бо пайванди шумо визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", inviteBtn: "Даъват кардан",
     existsTitle: "Шумо аллакай визитка доред", existsText: "Визиткаи шумо дар утоқи шахсӣ аст. Дар он ҷо метавонед онро тағйир диҳед ва ба мизоҷон фиристед.", openCard: "Кушодани визитка", rejected: "Пардохти қаблӣ қабул нашуд", nfcShort: "корти NFC",
     passwordPh: "Рамз — на камтар аз 8 аломат", accountNote: "Утоқи шахсӣ ва визитка якҷоя сохта мешаванд.", haveAccount: "Аллакай ҳисоб доред?", enter: "Ворид шавед", codeTitle: "Почтаро тасдиқ кунед", codeText: "Рамзи шашрақамаро фиристодем ба", codeConfirm: "Тасдиқ", codeResend: "Рамзро дубора фиристед", codeChange: "Почтаи дигар", doneAccount: "Утоқи шахсии шумо омода аст — визитка пас аз тасдиқ дар ҳамон ҷо пайдо мешавад.",
-    errors: { category_required: "Категорияро дар каталог интихоб кунед", receipt_type: "Танҳо JPG, PNG ё PDF", receipt_size: "Расид бояд то 5 МБ бошад", bad_customer: "Ном, телефон ва номи фиристандаро дуруст нависед", no_card: "Аввал визиткаро созед", bad_profession: "Касбро дурусттар нависед", unavailable: "Сервер муваққатан дастнорас аст. Каме дертар кӯшиш кунед", auth_required: "Аввал ворид шавед", bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
+    errors: { category_required: "Категорияро дар каталог интихоб кунед", nfc_empty: "Ақаллан як кортро интихоб кунед ё аломатро бардоред.", receipt_type: "Танҳо JPG, PNG ё PDF", receipt_size: "Расид бояд то 5 МБ бошад", bad_customer: "Ном, телефон ва номи фиристандаро дуруст нависед", no_card: "Аввал визиткаро созед", bad_profession: "Касбро дурусттар нависед", unavailable: "Сервер муваққатан дастнорас аст. Каме дертар кӯшиш кунед", auth_required: "Аввал ворид шавед", bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
   },
   ru: {
     badge: "Всего 1 минута", heroTitle: "Создайте цифровую визитку за 1 минуту",
@@ -105,7 +106,7 @@ export const copy = {
     planPersonal: "Личная", planPersonalText: "Визитка только для вас: ссылка, QR-код и NFC. Вы сами отправляете её клиентам и партнёрам.",
     planSpecialist: "Специалист", planSpecialistText: "Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
     best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
-    nfcTitle: "NFC-карта с вашим именем", nfcText: "Поднесли карту к телефону — открылась ваша визитка. Мы напечатаем и передадим.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
+    nfcTitle: "NFC-карты Vizora", nfcText: "45 сомони за карту. Выберите дизайн и количество — мы напечатаем и передадим.", nfcPick: "Выберите дизайн карты", nfcChosen: "Выбрано: {n} шт. — {s} сомони", nfcAdd: "Добавить", nfcPcs: "шт.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
     payTitle: "Оплата", payText: "Переведите сумму на один из кошельков и загрузите чек. Проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
     openDc: "Открыть DC Next", openAlif: "Открыть Alif", walletDc: "DC Next — кошелёк", walletAlif: "Alif — номер", desktopHint: "Переведите с телефона: откройте приложение, вставьте номер и укажите сумму.",
     customer: "Имя и фамилия", phoneLabel: "Телефон", payer: "Имя отправителя платежа", payerHint: "Как указано в чеке", receipt: "Загрузить чек", receiptHint: "Скриншот или PDF, до 5 МБ", submitPay: "Отправить чек",
@@ -113,7 +114,7 @@ export const copy = {
     inviteTitle: "Пригласите друга — +2\u00a0месяца", inviteText: "Если друг оплатит визитку по вашей ссылке, к вашему тарифу добавится 2 месяца.", inviteBtn: "Пригласить",
     existsTitle: "У вас уже есть визитка", existsText: "Ваша визитка — в личном кабинете. Там её можно изменить и отправить клиентам.", openCard: "Открыть визитку", rejected: "Прошлая оплата не принята", nfcShort: "NFC-карта",
     passwordPh: "Пароль — минимум 8 символов", accountNote: "Кабинет и визитка создаются одновременно.", haveAccount: "Уже есть аккаунт?", enter: "Войдите", codeTitle: "Подтвердите почту", codeText: "Шестизначный код отправлен на", codeConfirm: "Подтвердить", codeResend: "Отправить код ещё раз", codeChange: "Другая почта", doneAccount: "Личный кабинет уже готов — визитка появится в нём сразу после проверки.",
-    errors: { category_required: "Выберите категорию в каталоге", receipt_type: "Только JPG, PNG или PDF", receipt_size: "Чек — до 5 МБ", bad_customer: "Проверьте имя, телефон и имя отправителя", no_card: "Сначала создайте визитку", bad_profession: "Укажите профессию понятнее", unavailable: "Сервер временно недоступен. Попробуйте чуть позже", auth_required: "Сначала войдите", bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
+    errors: { category_required: "Выберите категорию в каталоге", nfc_empty: "Выберите хотя бы одну карту или снимите галочку.", receipt_type: "Только JPG, PNG или PDF", receipt_size: "Чек — до 5 МБ", bad_customer: "Проверьте имя, телефон и имя отправителя", no_card: "Сначала создайте визитку", bad_profession: "Укажите профессию понятнее", unavailable: "Сервер временно недоступен. Попробуйте чуть позже", auth_required: "Сначала войдите", bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
   },
   en: {
     badge: "Just 1 minute", heroTitle: "Create your digital business card in 1 minute",
@@ -141,7 +142,7 @@ export const copy = {
     planPersonal: "Personal", planPersonalText: "A card just for you: link, QR code and NFC. You send it to clients and partners yourself.",
     planSpecialist: "Specialist", planSpecialistText: "Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
     best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
-    nfcTitle: "NFC card with your name", nfcText: "Tap the card to a phone — your card opens. We print it and hand it over.", total: "Total", toPay: "To payment", editCard: "Edit",
+    nfcTitle: "Vizora NFC cards", nfcText: "45 somoni per card. Pick designs and quantities — we print them and hand them over.", nfcPick: "Pick a card design", nfcChosen: "Selected: {n} pcs — {s} somoni", nfcAdd: "Add", nfcPcs: "pcs", total: "Total", toPay: "To payment", editCard: "Edit",
     payTitle: "Payment", payText: "Send the amount to one of the wallets and upload the receipt. We review it within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
     openDc: "Open DC Next", openAlif: "Open Alif", walletDc: "DC Next — wallet", walletAlif: "Alif — number", desktopHint: "Pay from your phone: open the app, paste the number and enter the amount.",
     customer: "Full name", phoneLabel: "Phone", payer: "Payment sender’s name", payerHint: "As shown on the receipt", receipt: "Upload receipt", receiptHint: "Screenshot or PDF, up to 5 MB", submitPay: "Send receipt",
@@ -149,7 +150,7 @@ export const copy = {
     inviteTitle: "Invite a friend — +2\u00a0months", inviteText: "If a friend pays for a card through your link, 2 months are added to your plan.", inviteBtn: "Invite",
     existsTitle: "You already have a card", existsText: "Your card is in your account. You can edit it there and send it to clients.", openCard: "Open card", rejected: "Your previous payment was not accepted", nfcShort: "NFC card",
     passwordPh: "Password — at least 8 characters", accountNote: "The cabinet and the card are created together.", haveAccount: "Already have an account?", enter: "Sign in", codeTitle: "Confirm your email", codeText: "A six-digit code went to", codeConfirm: "Confirm", codeResend: "Send the code again", codeChange: "Use another email", doneAccount: "Your cabinet is ready — the card appears there as soon as it is approved.",
-    errors: { category_required: "Choose a directory category", receipt_type: "Only JPG, PNG or PDF", receipt_size: "The receipt must be under 5 MB", bad_customer: "Check the name, phone and sender name", no_card: "Create your card first", bad_profession: "Describe your profession more clearly", unavailable: "The server is unavailable. Try again shortly", auth_required: "Please sign in first", bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
+    errors: { category_required: "Choose a directory category", nfc_empty: "Pick at least one card or untick the box.", receipt_type: "Only JPG, PNG or PDF", receipt_size: "The receipt must be under 5 MB", bad_customer: "Check the name, phone and sender name", no_card: "Create your card first", bad_profession: "Describe your profession more clearly", unavailable: "The server is unavailable. Try again shortly", auth_required: "Please sign in first", bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
   }
 } as const;
 
@@ -219,6 +220,8 @@ export default function FreeCardPage() {
   // plans and payment
   const [plan, setPlan] = useState<StartPlan>("personal");
   const [nfc, setNfc] = useState(false);
+  /** NFC basket: design id → quantity (1..20) */
+  const [basket, setBasket] = useState<Record<string, number>>({});
   const [categories, setCategories] = useState<StartCategory[]>([]);
   const [categoryId, setCategoryId] = useState("");
   const [order, setOrder] = useState<StartOrder | null>(null);
@@ -232,7 +235,15 @@ export default function FreeCardPage() {
   const total = t.steps.length - (user ? 1 : 0);
   const design = freeCardDesigns[designIdx];
   const price = START_PRICES[plan];
-  const due = price + (nfc ? START_PRICES.nfc : 0);
+  const nfcQty = Object.values(basket).reduce((sum, n) => sum + n, 0);
+  const nfcSum = nfc ? nfcQty * START_PRICES.nfc : 0;
+  const due = price + nfcSum;
+  const setQty = (id: string, n: number) => setBasket((b) => {
+    const next = { ...b };
+    const q = Math.max(0, Math.min(20, n));
+    if (q) next[id] = q; else delete next[id];
+    return next;
+  });
   const category = categories.find((c) => c.id === categoryId);
 
   useEffect(() => {
@@ -500,7 +511,7 @@ export default function FreeCardPage() {
     try {
       const created = await startRepository.submitPayment({
         customerName: payer.customerName, phone: payer.phone, plan, payerName: payer.payerName,
-        receiptFile, withNfc: nfc, categoryId: plan === "specialist" ? categoryId : null
+        receiptFile, withNfc: nfc && nfcQty > 0, nfcItems: Object.entries(basket).map(([design, qty]) => ({ design, qty })), categoryId: plan === "specialist" ? categoryId : null
       });
       setOrder(created);
       setReceiptFile(null);
@@ -625,16 +636,52 @@ export default function FreeCardPage() {
                 {category?.requiresLicense && <small>{t.licenseNote}</small>}
               </label>
             )}
-            <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} onClick={() => setNfc((v) => !v)}>
+            <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} aria-expanded={nfc} onClick={() => { setNfc((v) => !v); setError(""); }}>
               <i>{nfc && <Check size={14} />}</i>
-              <span><b>+ {t.nfcTitle} — {START_PRICES.nfc} {t.currency}</b><small>{t.nfcText}</small></span>
+              <span><b>+ {t.nfcTitle}</b><small>{t.nfcText}</small></span>
+              <ChevronDown size={20} className="start-nfc-chevron" />
             </button>
+            {nfc && (
+              <div className="start-nfc-shop">
+                <small className="start-nfc-hint">{t.nfcPick}</small>
+                <div className="start-nfc-grid">
+                  {nfcCardDesigns.map((d) => {
+                    const q = basket[d.id] ?? 0;
+                    return (
+                      <div key={d.id} className={`start-nfc-item ${q ? "on" : ""}`}>
+                        <button type="button" className="start-nfc-pic" onClick={() => setQty(d.id, q + 1)} aria-label={`${t.nfcAdd}: ${d.title[lang]}`}>
+                          <img src={d.image} alt="" loading="lazy" />
+                          {q > 0 && <em>{q}</em>}
+                        </button>
+                        <span className="start-nfc-name">{d.title[lang]}</span>
+                        {q > 0 ? (
+                          <span className="start-nfc-qty">
+                            <button type="button" onClick={() => setQty(d.id, q - 1)} aria-label="−"><Minus size={15} /></button>
+                            <b>{q}</b>
+                            <button type="button" onClick={() => setQty(d.id, q + 1)} aria-label="+" disabled={q >= 20}><Plus size={15} /></button>
+                          </span>
+                        ) : (
+                          <button type="button" className="start-nfc-add" onClick={() => setQty(d.id, 1)}><Plus size={14} /> {t.nfcAdd}</button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {nfcQty > 0 && (
+                  <div className="start-nfc-sum">
+                    <span>{t.nfcChosen.replace("{n}", String(nfcQty)).replace("{s}", String(nfcQty * START_PRICES.nfc))}</span>
+                    <small>{Object.entries(basket).map(([id, n]) => `${nfcCardDesigns.find((d) => d.id === id)?.title[lang] ?? id} × ${n}`).join(" · ")}</small>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="start-total"><span>{t.total}</span><strong>{due} {t.currency}</strong></div>
             {error && <div className="free-error">{error}</div>}
             <div className="free-actions">
               <button type="button" className="free-ghost" onClick={() => { setPhase("form"); setStep(0); }}><ArrowLeft size={18} /> {t.editCard}</button>
               <button type="button" className={`free-btn ${plan === "specialist" && !categoryId ? "dim" : ""}`} onClick={() => {
                 if (plan === "specialist" && !categoryId) { setError(t.errors.category_required); return; }
+                if (nfc && nfcQty === 0) { setError(t.errors.nfc_empty); return; }
                 setError(""); setPhase("pay");
               }}>{t.toPay} <ArrowRight size={18} /></button>
             </div>
@@ -646,7 +693,7 @@ export default function FreeCardPage() {
             <div className="start-amount">
               <span>{t.amount}</span>
               <strong>{due} {t.currency}</strong>
-              <small>{planName(plan)} {price}{nfc ? ` + ${t.nfcShort} ${START_PRICES.nfc}` : ""}</small>
+              <small>{planName(plan)} {price}{nfcSum ? ` + ${t.nfcShort} ${nfcQty} ${t.nfcPcs} ${nfcSum}` : ""}</small>
             </div>
             <div className="start-wallets">
               {([["dc", t.walletDc, WALLETS.dc, t.openDc], ["alif", t.walletAlif, WALLETS.alif, t.openAlif]] as const).map(([app, label, number, open]) => (

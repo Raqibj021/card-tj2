@@ -1,3 +1,4 @@
+import { getNfcCardDesign } from "../lib/nfcCardCatalog";
 import { VisaSettingsPanel } from "../components/admin/VisaSettingsPanel";
 import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, Search, ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -133,6 +134,12 @@ export default function AdminPaymentsPage() {
                 <div><dt>Контакты</dt><dd>{[item.email, item.customer?.phone].filter(Boolean).join(" · ") || "Не указаны"}</dd></div>
                 <div><dt>Тариф</dt><dd>{planNames[item.planCode] ?? item.planCode}{item.organization ? ` · ${item.organization}` : ""}</dd></div>
                 {item.categoryName && <div><dt>Специальность</dt><dd>{item.categoryName}</dd></div>}
+                {item.nfcCard && item.nfcItems && item.nfcItems.length > 0 && (
+                  <div><dt>NFC-карты</dt><dd className="admin-nfc-items">{item.nfcItems.map((n) => {
+                    const d = getNfcCardDesign(n.design);
+                    return <span key={n.design}>{d && <img src={d.image} alt="" />}{d?.title.ru ?? n.design} × {n.qty}</span>;
+                  })}</dd></div>
+                )}
                 <div><dt>К оплате</dt><dd>{Number(item.amount).toLocaleString("ru-RU")} с.{item.nfcCard ? ` + NFC-карта ${Number(item.nfcAmount ?? 45).toLocaleString("ru-RU")} с. · Итого ${Number(item.total ?? Number(item.amount) + Number(item.nfcAmount ?? 45)).toLocaleString("ru-RU")} с.` : ""}</dd></div>
                 <div><dt>Дата заявки</dt><dd>{new Date(item.createdAt).toLocaleString("ru-RU")}</dd></div>
               </dl>

@@ -6,7 +6,7 @@ export type AdminPayment = {
   receiptPath: string; status: string; createdAt: string; reviewedAt?: string; activatedAt?: string;
   rejectionReason: string; adminNote: string; email: string; organization: string;
   /** set by the /start flow: an NFC card ordered with the plan */
-  nfcCard?: boolean; nfcAmount?: number; total?: number; categoryName?: string;
+  nfcCard?: boolean; nfcAmount?: number; nfcItems?: { design: string; qty: number }[]; total?: number; categoryName?: string;
   customer: { fullName?: string; phone?: string };
   cardId?: string; cardName?: string; cardSlug?: string; cardStatus?: string;
   documentPaths: string[]; verificationStatus?: string; requiresLicense?: boolean;
