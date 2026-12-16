@@ -66,7 +66,7 @@ export default function AdminPage() {
     <AdminShell compact
       title="Главная"
       description="Решения, которые ждут вас, и короткая сводка."
-      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}
+      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /><span className="admin-btn-label">Обновить</span></button>}
     >
       <div className="admin-records-workspace ah">
       {notice && <div className="admin-workspace-notice">{notice}</div>}

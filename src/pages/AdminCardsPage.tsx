@@ -122,8 +122,8 @@ export default function AdminCardsPage() {
 
   const stats = workspace?.stats ?? { total: 0, public: 0, private: 0, pending: 0, approved: 0, views: 0 };
   return (
-    <AdminShell compact title="Все визитки" description="Единый реестр открытых и закрытых визиток. Просмотр полных данных автоматически фиксируется в защищённом журнале."
-      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}>
+    <AdminShell compact title="Визитки" description="Все визитки. Просмотр данных записывается в журнал."
+      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /><span className="admin-btn-label">Обновить</span></button>}>
       <div className="admin-records-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
 

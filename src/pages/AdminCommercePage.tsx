@@ -119,9 +119,9 @@ export default function AdminCommercePage() {
   const contractPage = useRecordPage(contracts.filter(item => (status === "all" || item.status === status) && [item.contract_number,item.customer.fullName,item.customer.phone,...item.services].join(" ").toLocaleLowerCase().includes(query)).sort((a,b)=>b.created_at.localeCompare(a.created_at)), JSON.stringify([tab,search,status]));
   return (
     <AdminShell compact
-      title="Заказы и договоры"
-      description="Производство визиток, QR-табличек, NFC-карт и документы заказчиков."
-      actions={<button className="admin-toolbar-button" disabled={busy} onClick={() => void refresh()}><RefreshCw size={16} /> Обновить</button>}
+      title="Заказы"
+      description="Печать, NFC-карты и договоры."
+      actions={<button className="admin-toolbar-button" disabled={busy} onClick={() => void refresh()}><RefreshCw size={16} /><span className="admin-btn-label">Обновить</span></button>}
     >
       <section className="admin-subpage admin-records-workspace orders-workspace">
         <div className="admin-stats commerce-admin-stats">

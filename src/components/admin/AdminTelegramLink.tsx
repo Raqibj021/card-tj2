@@ -1,18 +1,20 @@
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, Copy, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { adminSupabase as supabase } from "../../lib/supabase";
 
-type Status = { linked: boolean; username?: string | null; linkedAt?: string };
+type Pending = { url: string; command: string; expiresAt: string };
+type Status = { linked: boolean; username?: string | null; linkedAt?: string; pending?: Pending | null };
 
 /**
  * New payments can come straight to the admin's Telegram (@vizora_tj_bot) with
  * the receipt and «Одобрить / Отклонить» buttons. This card links it.
+ * The link step survives a page refresh: while a code is open the card keeps waiting.
  */
 export default function AdminTelegramLink() {
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
-  const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const load = async () => {
     if (!supabase) return;
@@ -22,7 +24,9 @@ export default function AdminTelegramLink() {
 
   useEffect(() => { void load(); }, []);
 
-  // after the bot link opens, check back when the admin returns to this tab
+  const waiting = !!status && !status.linked && !!status.pending;
+
+  // while waiting, check every few seconds and when the admin comes back from Telegram
   useEffect(() => {
     if (!waiting) return;
     const onBack = () => { if (document.visibilityState === "visible") void load(); };
@@ -31,10 +35,13 @@ export default function AdminTelegramLink() {
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onBack); };
   }, [waiting]);
 
-  useEffect(() => { if (status?.linked) setWaiting(false); }, [status?.linked]);
+  const open = (url: string, tab: Window | null) => {
+    if (tab) tab.location.href = url; else window.location.href = url;
+  };
 
   const connect = async () => {
     if (!supabase || busy) return;
+    if (status?.pending) { open(status.pending.url, null); return; }
     setBusy(true); setError("");
     // phones open t.me straight in the Telegram app; on a computer a new tab keeps the admin open
     const phone = window.matchMedia("(pointer: coarse)").matches;
@@ -47,8 +54,15 @@ export default function AdminTelegramLink() {
       setError("Не удалось получить ссылку. Войдите в админку заново и попробуйте ещё раз.");
       return;
     }
-    setWaiting(true);
-    if (tab) tab.location.href = url; else window.location.href = url;
+    await load();
+    open(url, tab);
+  };
+
+  const copy = async () => {
+    if (!status?.pending) return;
+    try { await navigator.clipboard.writeText(status.pending.command); } catch { /* the command stays visible */ }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2500);
   };
 
   const unlink = async () => {
@@ -58,23 +72,35 @@ export default function AdminTelegramLink() {
   };
 
   if (!status) return null;
+
+  if (status.linked) {
+    return (
+      <section className="admin-tg-link is-linked">
+        <span className="admin-tg-icon"><CheckCircle2 size={18} /></span>
+        <div><b>Telegram подключён{status.username ? ` · @${status.username}` : ""}</b></div>
+        <button type="button" className="admin-tg-btn ghost" onClick={() => void unlink()}>Отключить</button>
+      </section>
+    );
+  }
+
   return (
-    <section className={`admin-tg-link${status.linked ? " is-linked" : ""}`}>
-      <span className="admin-tg-icon">{status.linked ? <CheckCircle2 size={20} /> : <Send size={19} />}</span>
+    <section className={`admin-tg-link${waiting ? " is-waiting" : ""}`}>
+      <span className="admin-tg-icon"><Send size={17} /></span>
       <div>
-        <b>{status.linked ? `Telegram подключён${status.username ? ` · @${status.username}` : ""}` : waiting ? "Нажмите «Start» в Telegram" : "Оплаты в Telegram"}</b>
+        <b>{waiting ? "Осталось нажать START в Telegram" : "Оплаты в Telegram"}</b>
         {error && <small className="admin-tg-error">{error}</small>}
-        <small>
-          {status.linked
-            ? `Новые оплаты приходят в @vizora_tj_bot${status.username ? ` (@${status.username})` : ""} с чеком и кнопками «Одобрить / Отклонить».`
-            : waiting
-              ? "Нажмите «Start» в открывшемся Telegram — подключение займёт пару секунд."
-              : "Получайте каждую новую оплату с фото чека и одобряйте одним нажатием — клиент сразу получит визитку."}
-        </small>
       </div>
-      {status.linked
-        ? <button type="button" className="admin-tg-btn ghost" onClick={() => void unlink()}>Отключить</button>
-        : <button type="button" className="admin-tg-btn" disabled={busy} onClick={() => void connect()}><Send size={15} /> {waiting ? "Открыть снова" : "Подключить"}</button>}
+      <button type="button" className="admin-tg-btn" disabled={busy} onClick={() => void connect()}>
+        <Send size={14} /> {waiting ? "Открыть" : "Подключить"}
+      </button>
+      {waiting && status.pending && (
+        <div className="admin-tg-steps">
+          <p>В чате бота нажмите <b>START</b> внизу. Если кнопки нет — отправьте боту эту команду:</p>
+          <button type="button" className="admin-tg-code" onClick={() => void copy()}>
+            <code>{status.pending.command}</code><span><Copy size={13} /> {copied ? "Скопировано" : "Копировать"}</span>
+          </button>
+        </div>
+      )}
     </section>
   );
 }

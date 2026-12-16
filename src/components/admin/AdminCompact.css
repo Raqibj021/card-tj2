@@ -1,0 +1,70 @@
+/* One compact layer for every admin section: short header, chip-sized numbers, scrolling tabs. */
+
+/* header: title and small buttons on one row */
+.admin-workspace .admin-workspace-header{display:flex!important;align-items:center!important;justify-content:space-between;gap:10px!important;min-height:0!important;padding:12px 0 10px!important}
+.admin-workspace .admin-workspace-header>div:first-child{min-width:0}
+.admin-workspace .admin-workspace-header h1{margin:0;font-size:20px!important;line-height:1.15!important;letter-spacing:-.01em}
+.admin-workspace .admin-workspace-header p{margin:2px 0 0!important;color:#6b7c92;font-size:12px!important;line-height:1.35!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-workspace .admin-workspace-header small{display:none}
+.admin-workspace .admin-workspace-actions{display:flex!important;flex:none;flex-wrap:nowrap!important;align-items:center;gap:6px!important;margin:0!important}
+.admin-workspace .admin-workspace-actions .admin-toolbar-button{min-height:34px!important;padding:0 11px!important;border-radius:10px!important;font-size:12px!important;gap:6px!important}
+.admin-workspace .admin-card-sound{display:flex;align-items:center}
+.admin-workspace .admin-open-site{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border-radius:10px;font-size:12px}
+
+/* number tiles: small chips */
+.admin-account-stats,.admin-card-kpis,.moderation-stats,.commerce-kpis,.support-kpis,.commerce-admin-stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important;gap:6px!important;margin-bottom:8px!important}
+.admin-account-stats>article,.admin-card-kpis>article,.moderation-stats>article,.commerce-kpis>article,.support-kpis>article,.commerce-admin-stats>article{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-height:0!important;height:auto!important;padding:9px 11px!important;border-radius:11px!important;box-shadow:none!important}
+.admin-account-stats>article>span,.admin-card-kpis>article>span,.moderation-stats>article>span,.commerce-admin-stats .admin-stat-icon{display:grid!important;place-items:center;flex:none;width:28px!important;height:28px!important;border-radius:8px!important}
+.admin-account-stats>article svg,.admin-card-kpis>article svg,.moderation-stats>article svg,.commerce-admin-stats svg{width:15px!important;height:15px!important}
+.admin-account-stats strong,.admin-card-kpis strong,.moderation-stats strong,.commerce-kpis strong,.support-kpis strong,.commerce-admin-stats strong{font-size:17px!important;line-height:1.1!important;margin:0!important}
+.admin-account-stats small,.admin-card-kpis small,.moderation-stats small,.commerce-kpis small,.support-kpis small,.commerce-admin-stats p{display:block;margin:0!important;font-size:10.5px!important;line-height:1.25!important;letter-spacing:0!important;text-transform:none!important;font-weight:700!important}
+.commerce-kpis>article,.support-kpis>article{flex-direction:column!important;align-items:flex-start!important;gap:1px!important}
+.commerce-kpis>article{display:flex!important}
+.commerce-kpis>article strong,.support-kpis>article strong{order:-1}
+.commerce-kpis>article span,.support-kpis>article span{font-size:10px!important;color:#8a9bb0}
+.commerce-admin-stats>article{flex-wrap:wrap}
+.commerce-admin-stats>article strong{order:-1}
+
+/* tabs: one scrolling row instead of wrapping blocks */
+.commerce-tabs,.support-tabs,.moderation-tabs,.admin-account-tabs,.inv-tabs{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.commerce-tabs::-webkit-scrollbar,.support-tabs::-webkit-scrollbar,.moderation-tabs::-webkit-scrollbar,.admin-account-tabs::-webkit-scrollbar,.inv-tabs::-webkit-scrollbar{display:none}
+.commerce-tabs>button,.support-tabs>button,.support-tabs>a,.moderation-tabs>button,.admin-account-tabs>button,.inv-tabs>button{flex:none!important;min-height:34px!important;padding:0 11px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap}
+
+/* search and filters */
+.admin-workspace .record-search input,.admin-workspace .workspace-filter-bar input,.admin-workspace select{min-height:38px!important;font-size:13px!important}
+.admin-workspace .workspace-filter-bar{gap:6px!important}
+.admin-disclosure>summary{padding-block:9px!important;font-size:12.5px!important}
+
+@media (max-width:720px){
+  .admin-workspace .admin-workspace-header p{display:none}
+  .admin-workspace .admin-btn-label{display:none}
+  .admin-workspace .admin-workspace-actions .admin-toolbar-button{width:36px;padding:0!important;justify-content:center}
+  .admin-workspace .admin-open-site{display:none}
+  .admin-account-stats,.admin-card-kpis,.moderation-stats,.commerce-kpis,.support-kpis,.commerce-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-account-stats>article>span,.admin-card-kpis>article>span,.moderation-stats>article>span,.commerce-admin-stats .admin-stat-icon{width:24px!important;height:24px!important}
+  .commerce-kpis>article span,.support-kpis>article span{display:none}
+}
+
+/* higher specificity than the older typography layer */
+.admin-workspace .admin-workspace-body .admin-account-stats article strong,.admin-workspace .admin-workspace-body .admin-card-kpis article strong,.admin-workspace .admin-workspace-body .moderation-stats article strong,.admin-workspace .admin-workspace-body .commerce-kpis article strong,.admin-workspace .admin-workspace-body .support-kpis article strong,.admin-workspace .admin-workspace-body .commerce-admin-stats article strong{font-size:17px!important;line-height:1.1!important}
+.admin-workspace .admin-workspace-body .admin-account-stats article small,.admin-workspace .admin-workspace-body .admin-card-kpis article small{font-size:10.5px!important}
+.admin-workspace .admin-account-stats,.admin-workspace .moderation-stats,.admin-workspace .admin-card-kpis{margin-top:0!important}
+
+/* nothing may push the page wider than the screen */
+.admin-workspace-body,.admin-records-workspace,.admin-records-workspace>*,.admin-subpage>*,.support-console>*,.commerce-console>*{min-width:0;max-width:100%}
+
+/* header buttons: square icons that never squeeze */
+.admin-workspace .admin-workspace-actions>*{flex:none}
+.admin-workspace .admin-card-sound>small{display:none}
+@media (max-width:720px){
+  .admin-workspace .admin-workspace-actions .admin-toolbar-button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+}
+.commerce-kpis>article,.support-kpis>article{grid-column:auto!important}
+
+/* archive rows: one line each */
+.inv-list li>button{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:9px 12px!important}
+.inv-list .inv-name b{font-size:13.5px!important}
+.inv-list .inv-name small{font-size:11.5px!important}
+.inv-list .inv-pill{grid-column:auto!important;justify-self:end;margin:0!important;font-size:10.5px!important}
+.inv-list time{display:none!important}
+.invites-workspace .inv-list .inv-ava,.invites-workspace .inv-list .inv-name,.invites-workspace .inv-list .inv-pill{grid-row:1!important;grid-column:auto!important}

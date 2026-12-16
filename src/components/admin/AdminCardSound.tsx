@@ -95,7 +95,7 @@ export default function AdminCardSound() {
     <button type="button" className="admin-toolbar-button" aria-pressed={enabled} disabled={busy} onClick={() => void toggle()}
       title="Звук о новых визитках работает, пока открыта админка. После перезагрузки включите его снова.">
       {enabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-      {enabled ? "Звук включён" : "Включить звук"}
+      <span className="admin-btn-label">{enabled ? "Звук включён" : "Включить звук"}</span>
     </button>
     {error && <small role="status">{error}</small>}
     {notice && <div className="admin-new-card-toast" role="status">

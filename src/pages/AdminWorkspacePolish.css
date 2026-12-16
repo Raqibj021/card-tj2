@@ -202,3 +202,11 @@
 .ah .admin-funnel header{grid-template-columns:auto minmax(0,1fr) auto!important}
 .ah .admin-funnel-days{grid-column:auto!important}
 .ah .admin-funnel-days button{padding:5px 8px;font-size:11px!important;line-height:1;min-height:0}
+.admin-tg-link.is-waiting{border-color:#fcd9a8;background:linear-gradient(115deg,#fff8ee,#fffcf7)}
+.admin-tg-link.is-waiting .admin-tg-icon{background:#f59e0b;box-shadow:0 6px 16px rgba(245,158,11,.28)}
+.admin-tg-steps{grid-column:1/-1;display:grid;gap:7px}
+.admin-tg-steps p{margin:0;color:#5a6d84;font-size:11.5px;line-height:1.45}
+.admin-tg-code{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px dashed #f3c27a;border-radius:9px;background:#fff;cursor:pointer;text-align:left}
+.admin-tg-code code{color:#0f2238;font-size:11px;font-weight:700;word-break:break-all}
+.admin-tg-code span{display:inline-flex;align-items:center;gap:4px;flex:none;color:#d97706;font-size:11px;font-weight:800}
+.admin-tg-link .admin-tg-steps b{display:inline;font-size:inherit}

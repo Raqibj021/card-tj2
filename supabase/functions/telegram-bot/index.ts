@@ -117,9 +117,11 @@ async function onMessage(m: Record<string, any>) {
   const chatId = Number(m.chat?.id);
   if (!chatId || m.chat?.type !== "private") return;
   const start = /^\/start(?:\s+(\S+))?/.exec(text);
-  if (start?.[1]?.startsWith("admin_")) {
+  // the admin link code also works when it is pasted or typed as an ordinary message
+  const adminCode = /admin_([a-f0-9]{16,64})/i.exec(text)?.[1];
+  if (adminCode) {
     const { data: ok } = await db().rpc("bot_link_admin", {
-      p_code: start[1].slice(6), p_chat: chatId, p_username: m.from?.username ?? ""
+      p_code: adminCode.toLowerCase(), p_chat: chatId, p_username: m.from?.username ?? ""
     });
     await tg("sendMessage", {
       chat_id: chatId,
