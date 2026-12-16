@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { renderEmail, type OutboxMessage } from "../_shared/emailTemplates.ts";
+import { renderEmail, renderTelegram, type OutboxMessage } from "../_shared/emailTemplates.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -79,6 +79,33 @@ async function deliverWithResend(
   return String(provider.id ?? "");
 }
 
+/** Accounts made with Telegram login have no mailbox: tg<id>@telegram.vizora.tj. They get the message from the bot. */
+const telegramChatId = (recipient: string) => /^tg(\d+)@telegram\.vizora\.tj$/i.exec(recipient)?.[1] ?? null;
+
+async function deliverWithTelegram(
+  botToken: string,
+  chatId: string,
+  post: { text: string; href: string; buttonLabel: string }
+) {
+  const buttonUrl = /^https:\/\//.test(post.href) ? post.href : null;
+  const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: post.text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      ...(buttonUrl ? { reply_markup: { inline_keyboard: [[{ text: post.buttonLabel, url: buttonUrl }]] } } : {})
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.ok !== true) {
+    throw new Error(`Telegram: ${String(result.description ?? `HTTP ${response.status}`)}`);
+  }
+  return `telegram-${String(result.result?.message_id ?? Date.now())}`;
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -135,6 +162,22 @@ Deno.serve(async (request) => {
       payload: (row.payload ?? {}) as Record<string, unknown>
     };
     try {
+      const chatId = telegramChatId(message.recipient);
+      if (chatId) {
+        const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
+        if (!botToken) throw new Error("TELEGRAM_BOT_TOKEN is not set");
+        const providerMessageId = await deliverWithTelegram(botToken, chatId, renderTelegram(message, siteUrl));
+        const { error } = await client.from("email_outbox").update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          locked_at: null,
+          last_error: null,
+          provider_message_id: providerMessageId
+        }).eq("id", row.id);
+        if (error) throw error;
+        sent += 1;
+        continue;
+      }
       const rendered = renderEmail(message, siteUrl);
       const delivery = {
         to: message.recipient,
