@@ -163,6 +163,8 @@ export const startRepository = {
     payerName: string;
     receiptFile: File;
     withNfc: boolean;
+    /** chosen NFC designs with quantities */
+    nfcItems?: { design: string; qty: number }[];
     categoryId: string | null;
   }): Promise<StartOrder> {
     if (!supabase) throw new Error("unavailable");
@@ -185,6 +187,7 @@ export const startRepository = {
       payment_sender_name: input.payerName.trim(),
       uploaded_receipt_path: receiptPath,
       with_nfc: input.withNfc,
+      nfc_items: input.withNfc ? (input.nfcItems ?? []) : null,
       category_id: input.plan === "specialist" ? input.categoryId : null
     });
     if (error) {
