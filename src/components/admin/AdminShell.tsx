@@ -1,7 +1,7 @@
 import {
+  Archive,
   Banknote,
   Building2,
-  Gift,
   ContactRound,
   Headphones,
   LayoutDashboard,
@@ -22,10 +22,10 @@ const navigation = [
   { to: "/admin", label: "Главная", icon: LayoutDashboard, end: true, count: "total" as const },
   { to: "/admin/accounts", label: "Аккаунты", icon: Building2, count: "accounts" as const },
   { to: "/admin/cards", label: "Визитки", icon: ContactRound, count: "cards" as const },
+  { to: "/admin/invites", label: "Архив заявок", icon: Archive, count: "invites" as const },
   { to: "/admin/moderation", label: "Проверки", icon: ShieldCheck, count: "moderation" as const },
   { to: "/admin/payments", label: "Заявки и оплаты", icon: Banknote, count: "payments" as const },
   { to: "/admin/commerce", label: "Заказы услуг", icon: ShoppingBag, count: "services" as const },
-  { to: "/admin/invites", label: "Архив заявок", icon: Gift, count: "invites" as const },
   { to: "/admin/support", label: "Поддержка", icon: Headphones, count: "support" as const }
 ];
 
