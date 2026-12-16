@@ -8739,3 +8739,7 @@ body,
 .auth-hint-social { color: var(--ink); font-weight: 700; }
 .payment-details > div > .payment-bank-logo { flex: none; display: grid; place-items: center; width: 58px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
 .payment-bank-logo img { display: block; max-width: 48px; max-height: 26px; width: auto; height: auto; }
+.payment-details > .payment-renewal { border-color: #86efac; background: linear-gradient(115deg, #f0fdf4, #f7fef9); }
+.payment-renewal small em { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #16a34a; color: #fff; font-style: normal; font-weight: 800; font-size: 11px; }
+.payment-renewal strong s { margin-right: 8px; color: #94a3b8; font-weight: 600; }
+.payment-renewal span > small:last-child { margin-top: 4px; color: #3f6b52; line-height: 1.45; }
