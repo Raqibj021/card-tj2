@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
+import CardSendPanel from "../components/admin/CardSendPanel";
 import CardGroupsPanel from "../components/admin/CardGroupsPanel";
 import {
   adminCardsRepository, type AdminCardDetails, type AdminCardSummary, type AdminCardUpdate, type AdminCardWorkspace
@@ -218,6 +219,7 @@ function CardDrawer({ card, editing, onEdit, onCancelEdit, onSave, onClose, onDe
         <Pencil size={17} /> Редактировать
       </button>
     </div>
+    {card.reviewStatus === "approved" && card.slug && <CardSendPanel card={card} />}
     {!["public","public_organization"].includes(card.visibility) && <div className="admin-private-warning"><ShieldCheck size={18} /><span><strong>Закрытая визитка</strong><small>Этот просмотр записан в журнал доступа.</small></span></div>}
     <div className="admin-drawer-grid">
       <span><small>Владелец</small><strong>{card.ownerName}</strong></span>

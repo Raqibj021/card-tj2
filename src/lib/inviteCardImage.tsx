@@ -13,12 +13,12 @@ import "../pages/FreeCardPage.css";
 
 type Lang = "tj" | "ru" | "en";
 const extra = {
-  tj: { ready: "Визиткаи шумо омода шуд", demo: "ФАЪОЛ НЕСТ", scan: "Барои гирифтан скан кунед", gift: "🎁 + корти NFC тӯҳфа", days: "3 рӯз нигоҳ дошта мешавад" },
-  ru: { ready: "Ваша визитка готова", demo: "НЕ АКТИВИРОВАНА", scan: "Сканируйте, чтобы забрать", gift: "🎁 + NFC-карта в подарок", days: "Хранится 3 дня" },
-  en: { ready: "Your card is ready", demo: "NOT ACTIVATED", scan: "Scan to claim it", gift: "🎁 + free NFC card", days: "Kept for 3 days" }
+  tj: { ready: "Визиткаи шумо омода шуд", demo: "ФАЪОЛ НЕСТ", scan: "Барои гирифтан скан кунед", gift: "🎁 + корти NFC тӯҳфа", days: "3 рӯз нигоҳ дошта мешавад", open: "Скан кунед — визитка кушода мешавад" },
+  ru: { ready: "Ваша визитка готова", demo: "НЕ АКТИВИРОВАНА", scan: "Сканируйте, чтобы забрать", gift: "🎁 + NFC-карта в подарок", days: "Хранится 3 дня", open: "Сканируйте — визитка откроется" },
+  en: { ready: "Your card is ready", demo: "NOT ACTIVATED", scan: "Scan to claim it", gift: "🎁 + free NFC card", days: "Kept for 3 days", open: "Scan to open the card" }
 };
 
-function Shot({ inv, qr, placesLeft }: { inv: CardInvite; qr: string; placesLeft: number | null }) {
+function Shot({ inv, qr, placesLeft, liveUrl }: { inv: CardInvite; qr: string; placesLeft: number | null; liveUrl?: string }) {
   const lang = (["tj", "ru", "en"].includes(inv.language) ? inv.language : "tj") as Lang;
   const t = copy[lang];
   const x = extra[lang];
@@ -57,9 +57,11 @@ function Shot({ inv, qr, placesLeft }: { inv: CardInvite; qr: string; placesLeft
           <div className="invite-shot-qr">
             <div className="invite-shot-qr-box">
               <img src={qr} alt="" />
-              <span>{x.demo}</span>
+              {!liveUrl && <span>{x.demo}</span>}
             </div>
-            <div><b>{x.scan}</b><small>{x.days}</small></div>
+            {liveUrl
+              ? <div><b>{x.open}</b><small>{liveUrl.replace(/^https?:\/\//, "")}</small></div>
+              : <div><b>{x.scan}</b><small>{x.days}</small></div>}
           </div>
         </div>
       </article>
@@ -68,14 +70,14 @@ function Shot({ inv, qr, placesLeft }: { inv: CardInvite; qr: string; placesLeft
 }
 
 /** Picture of the specialist's card exactly as on /free, with a not-yet-active QR that opens the claim page. */
-export async function renderInviteCardImage(inv: CardInvite, claimUrl: string, placesLeft: number | null) {
+export async function renderInviteCardImage(inv: CardInvite, claimUrl: string, placesLeft: number | null, live = false) {
   const qr = await QRCode.toDataURL(claimUrl, { margin: 1, width: 360, errorCorrectionLevel: "H", color: { dark: "#0b1220", light: "#ffffff" } });
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:-10000px;top:0;width:420px;pointer-events:none";
   document.body.appendChild(host);
   const root = createRoot(host);
   try {
-    flushSync(() => root.render(<Shot inv={inv} qr={qr} placesLeft={placesLeft} />));
+    flushSync(() => root.render(<Shot inv={inv} qr={qr} placesLeft={live ? null : placesLeft} liveUrl={live ? claimUrl : undefined} />));
     await document.fonts.ready;
     await Promise.all(Array.from(host.querySelectorAll("img")).map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
     const node = host.firstElementChild as HTMLElement;

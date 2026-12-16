@@ -519,3 +519,10 @@
 .cgp-group a{padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#122137;font-size:13px;font-weight:700;text-decoration:none}
 .cgp-group a small{color:#97a3b4;font-weight:600}
 .cgp-group button{height:34px;background:#fff;color:#b42323;border:1px solid #f3c7c7}
+.card-send{display:grid;gap:9px;margin:14px 0;padding:12px;border:1px solid #dfe8f3;border-radius:14px;background:#f8fbff}
+.card-send h3{margin:0!important;font-size:13px!important}
+.card-send .inv-shot{width:100%;max-width:300px;justify-self:center;border-radius:12px}
+.card-send-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.card-send-lang{display:flex;gap:3px;padding:3px;border-radius:9px;background:#eef2f7}
+.card-send-lang button{padding:5px 8px;border:0;border-radius:7px;background:transparent;color:#5a6d84;font:800 11px/1 inherit;cursor:pointer}
+.card-send-lang button.on{background:#fff;color:#0f2238;box-shadow:0 1px 3px rgba(15,34,56,.14)}
