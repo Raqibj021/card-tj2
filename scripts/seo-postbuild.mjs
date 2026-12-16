@@ -114,7 +114,13 @@ const navLinks = [
   ["/about", "О Vizora.tj"],
   ["/support", "Поддержка"]
 ];
-const staticContent = (h1, description, extraHtml = "") => [
+const bootSplash = [
+  `<div class="boot-splash" aria-hidden="true">`,
+  `<img class="boot-logo-light" src="/brand/vizora-logo-card-transparent.png" alt="" width="250" height="54" decoding="async" fetchpriority="high">`,
+  `<img class="boot-logo-dark" src="/brand/vizora-logo-white.png" alt="" width="250" height="54" decoding="async">`,
+  `</div>`
+].join("");
+const staticContent = (h1, description, extraHtml = "") => bootSplash + [
   `<div class="seo-static" style="max-width:720px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;line-height:1.5">`,
   `<p><a href="/">Vizora.tj</a></p>`,
   `<h1>${escapeHtml(h1)}</h1>`,

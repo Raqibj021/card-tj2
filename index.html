@@ -39,6 +39,26 @@
       })();
     </script>
     <style>.spa-redirect .seo-static { display: none; }</style>
+    <script>
+      // Same theme rule as the app, so the first screen is not a flash of the wrong colour.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("vizora.theme"); } catch (e) {}
+        if (t === "dark" || (t !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("boot-dark");
+        }
+      })();
+    </script>
+    <style>
+      /* Shown until the app starts: the logo, as on the loading screen. The page text stays in the HTML for search engines. */
+      .boot-splash { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #f0efe9; animation: boot-out .3s ease 8s forwards; }
+      .boot-splash img { width: min(250px, 64vw); height: auto; animation: boot-in .5s ease both; }
+      .boot-splash .boot-logo-dark, .boot-dark .boot-splash .boot-logo-light { display: none; }
+      .boot-dark .boot-splash { background: #07101f; }
+      .boot-dark .boot-splash .boot-logo-dark { display: block; }
+      @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+      @keyframes boot-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+    </style>
     <link rel="manifest" href="/vizora.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
   </head>
