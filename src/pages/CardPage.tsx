@@ -208,6 +208,8 @@ const specialistCopy = {
 export default function CardPage() {
   const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
+  // ?shot=1: the admin panel loads the card in a hidden frame to take its picture (no view is counted)
+  const shotMode = searchParams.get("shot") === "1";
   const { t, language, setLanguage, theme, toggleTheme } = useApp();
   const { user } = useAuth();
   const [toast, setToast] = useState("");
@@ -278,14 +280,32 @@ export default function CardPage() {
       const stored = localStorage.getItem("vizora.cardLanguage");
       if (stored === "ru" || stored === "tj" || stored === "en") chosen = stored;
     } catch { /* storage can be unavailable */ }
+    const shotLang = searchParams.get("lang");
+    if (shotMode && (shotLang === "ru" || shotLang === "tj" || shotLang === "en")) chosen = shotLang;
     setLanguage(chosen ?? card.language);
-    if (card.reviewStatus !== "approved") return;
+    if (card.reviewStatus !== "approved" || shotMode) return;
     const viewKey = `vizora.viewed.${card.id}`;
     if (!sessionStorage.getItem(viewKey)) {
       cardRepository.incrementViews(card.id);
       sessionStorage.setItem(viewKey, "1");
     }
   }, [card, setLanguage]);
+
+  useEffect(() => {
+    if (!shotMode || !card) return;
+    document.documentElement.classList.add("card-shot");
+    const w = window as unknown as { __vizoraShot?: () => Promise<string>; __vizoraShotReady?: boolean };
+    w.__vizoraShot = async () => {
+      await new Promise((r) => setTimeout(r, 700));
+      await document.fonts.ready;
+      await Promise.all(Array.from(document.images).map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
+      const { toJpeg } = await import("html-to-image");
+      const node = document.querySelector(".profile-page") as HTMLElement;
+      const bg = getComputedStyle(document.body).backgroundColor || "#06142e";
+      return toJpeg(node, { quality: 0.92, pixelRatio: 2.5, backgroundColor: bg, skipFonts: true });
+    };
+    w.__vizoraShotReady = true;
+  }, [shotMode, card]);
 
   useEffect(() => {
     if (!user || !card || card.reviewStatus !== "draft") return;
