@@ -106,8 +106,8 @@ export default function PaymentPage() {
                 <h1>{c.title}</h1>
                 <p className="form-intro">{c.intro}</p>
                 <div className="payment-details">
-                  {([["DC Bank", WALLETS.dc], ["Alif Bank", WALLETS.alif]] as const).map(([bank, number]) => (
-                    <div key={bank}><CreditCard size={21} /><span><small>{bank}</small><strong>{number}</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(number); setCopied(number); }}><Copy size={17} /> {copied === number ? c.copied : c.copy}</button></div>
+                  {([["DC Bank", WALLETS.dc, "/banks/dc-bank.svg"], ["Alif Bank", WALLETS.alif, "/banks/alif.svg"]] as const).map(([bank, number, logo]) => (
+                    <div key={bank}><span className="payment-bank-logo"><img src={logo} alt={bank} /></span><span><small>{bank}</small><strong>{number}</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(number); setCopied(number); }}><Copy size={17} /> {copied === number ? c.copied : c.copy}</button></div>
                   ))}
                   {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
                   <div><FileCheck2 size={21} /><span><small>{c.amount}</small><strong>{plan.amount} {c.currency}</strong></span></div>
