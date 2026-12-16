@@ -34,7 +34,7 @@ const message = (inv: CardInvite, token: string, left: number, slug = "") => {
   }
   const lines =
     inv.language === "ru"
-      ? [`${name}, здравствуйте! 🎉`, "", `Ваша бесплатная электронная визитка Vizora готова 👇`, claim, "", left > 0 ? `🎁 Зарегистрируйтесь сейчас — получите 1 год бесплатно и NFC-карту в подарок!` : "", `✅ Откройте ссылку и зарегистрируйтесь — визитка сразу появится в вашем кабинете, и вы сможете менять фото, контакты и смотреть статистику.`, `❗❗❗ ВИЗИТКА ХРАНИТСЯ 3 ДНЯ. Если за это время не зарегистрироваться, она удалится автоматически.`, `Команда Vizora 💙`]
+      ? [`${name}, здравствуйте! 🎉`, "", `Ваша электронная визитка Vizora готова 👇`, claim, "", left > 0 ? `🎁 Зарегистрируйтесь сейчас — получите 1 год бесплатно и NFC-карту в подарок!` : "", `✅ Откройте ссылку и зарегистрируйтесь — визитка сразу появится в вашем кабинете, и вы сможете менять фото, контакты и смотреть статистику.`, `❗❗❗ ВИЗИТКА ХРАНИТСЯ 3 ДНЯ. Если за это время не зарегистрироваться, она удалится автоматически.`, `Команда Vizora 💙`]
       : inv.language === "en"
         ? [`Hi ${name}! 🎉`, "", `Your free Vizora digital card is ready 👇`, claim, "", left > 0 ? `🎁 Sign up now to get 1 year free and an NFC card as a gift!` : "", `✅ Open the link and sign up — the card will appear in your account right away, and you can change the photo, contacts and see stats.`, `❗❗❗ THE CARD IS KEPT FOR 3 DAYS. If you don't sign up by then, it is deleted automatically.`, `Team Vizora 💙`]
         : [`${name}, ассалому алайкум! 🎉`, "", `Визиткаи электронии ройгони шумо дар Vizora омода шуд 👇`, claim, "", left > 0 ? `🎁 Ҳозир номнавис шавед — 1 сол ройгон ва корти NFC тӯҳфа мегиред!` : "", `✅ Пайвандро кушоед ва номнавис шавед — визитка дарҳол ба кабинети шумо мегузарад ва шумо метавонед акс, тамосҳоро иваз кунед ва оморро бинед.`, `❗❗❗ ВИЗИТКА 3 РӮЗ НИГОҲ ДОШТА МЕШАВАД. Агар дар ин муддат номнавис нашавед, он худкор нест мешавад.`, `Дастаи Vizora 💙`];
@@ -216,8 +216,8 @@ export default function AdminInvitesPage() {
 
   return (
     <AdminShell compact
-      title="Бесплатные визитки"
-      description={`Заявки с ${SITE}/free. Нажмите на имя, чтобы одобрить и отправить сообщение.`}
+      title="Акция запуска"
+      description="Участники стартовой акции (50 мест). Новые заявки теперь идут через «Оплаты». Нажмите на имя, чтобы открыть заявку и отправить сообщение."
       actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw className={busy === "refresh" ? "spin" : ""} size={16} /> Обновить</button>}
     >
       <div className="admin-subpage inv-page admin-records-workspace invites-workspace">
@@ -238,7 +238,7 @@ export default function AdminInvitesPage() {
 
         {notice && <div className="inv-notice"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Скрыть"><X size={14} /></button></div>}
 
-        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск бесплатных визиток" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя, телефон, профессия или город" /></label><span>Найдено: {list.length}</span></div>
+        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск участников акции" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя, телефон, профессия или город" /></label><span>Найдено: {list.length}</span></div>
         <div className="workspace-list-panel"><ul className="inv-list">
           {list.length === 0 && <li className="inv-empty">Ничего не найдено. Форма заявки: <b>{SITE}/free</b></li>}
           {invitePage.items.map((inv) => (
