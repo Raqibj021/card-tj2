@@ -1,4 +1,4 @@
-import { Ban, CheckCircle2, Copy, Download, ExternalLink, Gift, ImageUp, RefreshCw, Search, Send, Trash2, X } from "lucide-react";
+import { Archive, Ban, CheckCircle2, Copy, Download, ExternalLink, ImageUp, RefreshCw, Search, Send, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
@@ -36,8 +36,8 @@ const message = (inv: CardInvite, token: string, left: number, slug = "") => {
     inv.language === "ru"
       ? [`${name}, здравствуйте! 🎉`, "", `Ваша электронная визитка Vizora готова 👇`, claim, "", left > 0 ? `🎁 Зарегистрируйтесь сейчас — получите 1 год бесплатно и NFC-карту в подарок!` : "", `✅ Откройте ссылку и зарегистрируйтесь — визитка сразу появится в вашем кабинете, и вы сможете менять фото, контакты и смотреть статистику.`, `❗❗❗ ВИЗИТКА ХРАНИТСЯ 3 ДНЯ. Если за это время не зарегистрироваться, она удалится автоматически.`, `Команда Vizora 💙`]
       : inv.language === "en"
-        ? [`Hi ${name}! 🎉`, "", `Your free Vizora digital card is ready 👇`, claim, "", left > 0 ? `🎁 Sign up now to get 1 year free and an NFC card as a gift!` : "", `✅ Open the link and sign up — the card will appear in your account right away, and you can change the photo, contacts and see stats.`, `❗❗❗ THE CARD IS KEPT FOR 3 DAYS. If you don't sign up by then, it is deleted automatically.`, `Team Vizora 💙`]
-        : [`${name}, ассалому алайкум! 🎉`, "", `Визиткаи электронии ройгони шумо дар Vizora омода шуд 👇`, claim, "", left > 0 ? `🎁 Ҳозир номнавис шавед — 1 сол ройгон ва корти NFC тӯҳфа мегиред!` : "", `✅ Пайвандро кушоед ва номнавис шавед — визитка дарҳол ба кабинети шумо мегузарад ва шумо метавонед акс, тамосҳоро иваз кунед ва оморро бинед.`, `❗❗❗ ВИЗИТКА 3 РӮЗ НИГОҲ ДОШТА МЕШАВАД. Агар дар ин муддат номнавис нашавед, он худкор нест мешавад.`, `Дастаи Vizora 💙`];
+        ? [`Hi ${name}! 🎉`, "", `Your Vizora digital card is ready 👇`, claim, "", left > 0 ? `🎁 Sign up now to get 1 year free and an NFC card as a gift!` : "", `✅ Open the link and sign up — the card will appear in your account right away, and you can change the photo, contacts and see stats.`, `❗❗❗ THE CARD IS KEPT FOR 3 DAYS. If you don't sign up by then, it is deleted automatically.`, `Team Vizora 💙`]
+        : [`${name}, ассалому алайкум! 🎉`, "", `Визиткаи электронии шумо дар Vizora омода шуд 👇`, claim, "", left > 0 ? `🎁 Ҳозир номнавис шавед — 1 сол ройгон ва корти NFC тӯҳфа мегиред!` : "", `✅ Пайвандро кушоед ва номнавис шавед — визитка дарҳол ба кабинети шумо мегузарад ва шумо метавонед акс, тамосҳоро иваз кунед ва оморро бинед.`, `❗❗❗ ВИЗИТКА 3 РӮЗ НИГОҲ ДОШТА МЕШАВАД. Агар дар ин муддат номнавис нашавед, он худкор нест мешавад.`, `Дастаи Vizora 💙`];
   return lines.filter((l, i, arr) => l !== "" || (arr[i - 1] !== "" && i > 0)).join("\n");
 };
 
@@ -222,10 +222,10 @@ export default function AdminInvitesPage() {
     >
       <div className="admin-subpage inv-page admin-records-workspace invites-workspace">
         <div className="inv-kpis">
-          <span className="gift"><Gift size={14} /> Акция: <b>{promo.used}/{promo.limit}</b> · осталось <b>{left}</b></span>
+          <span className="gift"><Archive size={14} /> Всего в архиве: <b>{rows.length}</b></span>
           <span>Создано: <b>{made}</b></span>
           <span>Зарегистрировались: <b>{counts.claimed ?? 0}</b></span>
-          <span>По акции из free: <b>{Object.keys(promo.places).length}</b></span>
+          <span>Получили место: <b>{promo.used}/{promo.limit}</b></span>
         </div>
 
         <div className="inv-tabs">
