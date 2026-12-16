@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { startAutoUpdate } from "./lib/autoUpdate";
 import { BrowserRouter } from "react-router";
 import App from "./App";
 import { AppProvider } from "./context/AppContext";
@@ -29,3 +30,5 @@ createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+startAutoUpdate();
