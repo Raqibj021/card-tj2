@@ -10,15 +10,13 @@ import "./AdminWorkspacePolish.css";
 // 1) the winner, 2) «promo closed 50/50» with everyone. Pictures are drawn here, in the browser,
 // from the real card photos. Remove this page after the posts are published.
 const WINNERS: [number, ...string[]][] = [[1, "fathullo-fozilzoda"], [2, "miraliyon"], [3, "muhammad-davronovich"], [4, "dushanbe"], [5, "mansurov-muhammadi"], [6, "shomahmadzoda-abdullo"], [7, "mirzokhurshed-maksudov"], [8, "firdavs-norov"], [10, "sunnatullo-rakhmatov-mekhmonalievich"], [11, "dodkhudo-sharifzoda", "dodkhudo-sharifzoda-2"], [13, "asrorov-akmal"], [14, "rezka"], [15, "ikrom-babaev"], [16, "abdullozoda-abdullo"], [17, "muhammad-yusuf"], [18, "mukhtor-faiziev"], [19, "https-t-me-animevozok"], [20, "apt-32-2"], [21, "alisher-sharipov"], [22, "boev"], [23, "muhammad-dovud"], [24, "boboev-bakhtovar-ilhomjonovich"], [25, "khamrozoda-ardasher"], [26, "mahmarasul-qurbonov"], [27, "islom-mirzabaev"], [28, "umed-akhmedov"], [29, "umedjon-uzokov"], [30, "zafar-atlasov"], [31, "nasima-bahramova"], [32, "shukhrat-arzumamadov"], [33, "aleksandr-madibaev"], [34, "zuhurov-akbar"], [35, "fazliddin-kutbiddinov"], [36, "sabina-tukhtaeva"], [37, "pulotov-sievush"], [38, "hidoyatullo-ibrohimov"], [39, "salmon-sukhrobzoda"], [40, "nuraliev-firdavs"], [41, "sherzod-bakhriddinov"], [42, "dzhamshed-kholnazarov"], [43, "abdullo-umarov"], [44, "usmonchon-abdurahmonov"], [45, "dzhuraev-khaidar"], [46, "radzhabov-ilkhom"], [47, "farkhod-salimsho"], [48, "sanginmurod-gaforov"], [49, "abdukarim-zarifzoda"], [50, "ilyos-ibragimov"]];
-const POSTER_CSS = ".pz-p{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff;  background:radial-gradient(900px 700px at 88% -8%,var(--a1) 0%,transparent 62%),radial-gradient(800px 700px at -10% 108%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071a3d 0%,#050f26 55%,#040a1a 100%)}.pz-p:before{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 54px);mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 75%)}.pz-top{position:absolute;left:64px;right:64px;top:58px;display:flex;align-items:center;justify-content:space-between}.pz-top img{height:44px}.pz-pill{display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-weight:800;font-size:22px;letter-spacing:.06em}.pz-pill svg{width:28px;height:28px;color:var(--a2)}.pz-head{position:absolute;left:0;right:0;top:165px;text-align:center}.pz-head h1{font-size:74px;font-weight:800;letter-spacing:-.02em;line-height:1}.pz-head .pz-place{display:inline-flex;margin-top:22px;padding:10px 26px;border-radius:999px;background:linear-gradient(90deg,var(--a1),var(--a2));font-size:28px;font-weight:800;color:#04122b;letter-spacing:.02em}.pz-ph{position:absolute;left:50%;top:372px;width:400px;height:400px;margin-left:-200px;border-radius:50%;padding:10px;background:conic-gradient(from 210deg,var(--a2),#fff 25%,var(--a1) 50%,#3b82f6 75%,var(--a2));box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 120px color-mix(in srgb,var(--a1) 45%,transparent)}.pz-id-photo{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0b1834;border:8px solid #061331;display:grid;place-items:center}.pz-ph img{width:100%;height:100%;object-fit:cover}.pz-ph span{font-size:150px;font-weight:800;background:linear-gradient(135deg,#fff,var(--a2));-webkit-background-clip:text;color:transparent}.pz-badge{position:absolute;right:18px;bottom:22px;width:86px;height:86px;border-radius:50%;background:linear-gradient(135deg,#ffd76a,#f59e0b);border:7px solid #061331;display:grid;place-items:center;color:#3b2300}.pz-badge svg{width:40px;height:40px}.pz-who{position:absolute;left:70px;right:70px;top:808px;text-align:center}.pz-who h2{font-size:64px;font-weight:800;line-height:1.08;letter-spacing:-.015em}.pz-who p{margin-top:14px;font-size:31px;font-weight:600;color:var(--a2);line-height:1.25}.pz-bottom{position:absolute;left:64px;right:64px;bottom:60px;display:flex;align-items:center;gap:34px;padding:28px 30px;border-radius:30px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px)}.pz-nfc{flex:none;position:relative;width:250px;height:158px;border-radius:18px;transform:rotate(-7deg);background:linear-gradient(135deg,#0b2d6b 0%,var(--a1) 120%);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.22);overflow:hidden}.pz-nfc:after{content:\"\";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%)}.pz-nfc img{position:absolute;left:18px;top:18px;height:20px}.pz-nfc .pz-w{position:absolute;right:16px;top:14px;width:30px;height:30px;color:#fff;opacity:.9}.pz-nfc b{position:absolute;left:18px;right:18px;bottom:36px;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz-nfc small{position:absolute;left:18px;bottom:16px;font-size:12px;font-weight:700;letter-spacing:.12em;opacity:.75}.pz-txt{min-width:0}.pz-txt b{display:block;font-size:31px;font-weight:800;line-height:1.2}.pz-txt span{display:block;margin-top:12px;font-size:24px;font-weight:700;color:var(--a2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz-txt em{display:block;margin-top:6px;font-style:normal;font-size:22px;font-weight:700;color:rgba(255,255,255,.7)}";
-const CLOSED_CSS = ".pzc-p{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff;background:radial-gradient(900px 700px at 90% -10%,#2563eb 0%,transparent 60%),radial-gradient(800px 700px at -10% 110%,#14b8a6 0%,transparent 55%),linear-gradient(160deg,#071a3d,#040a1a)}.pzc-p:before{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 54px)}.pzc-top{position:absolute;left:64px;right:64px;top:58px;display:flex;align-items:center;justify-content:space-between}.pzc-top img{height:44px}.pzc-stamp{padding:12px 22px;border-radius:999px;border:2px solid #fbbf24;color:#fbbf24;font-weight:800;font-size:22px;letter-spacing:.1em}.pzc-head{position:absolute;left:64px;right:64px;top:160px}.pzc-head h1{font-size:80px;max-width:560px;font-weight:800;line-height:.98;letter-spacing:-.03em}.pzc-head h1 i{font-style:normal;background:linear-gradient(90deg,#7cc4ff,#5eead4);-webkit-background-clip:text;color:transparent}.pzc-head p{margin-top:24px;font-size:34px;font-weight:700;color:rgba(255,255,255,.82)}.pzc-big{position:absolute;right:64px;top:170px;text-align:right}.pzc-big b{display:block;font-size:136px;font-weight:800;line-height:.9;background:linear-gradient(180deg,#fff,#7cc4ff);-webkit-background-clip:text;color:transparent}.pzc-big small{font-size:26px;font-weight:800;color:#7cc4ff;letter-spacing:.06em}.pzc-grid{position:absolute;left:64px;right:64px;top:520px;display:grid;grid-template-columns:repeat(8,1fr);gap:14px}.pzc-grid div{aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid rgba(255,255,255,.18);background:linear-gradient(135deg,#1d4ed8,#14b8a6);display:grid;place-items:center;font-weight:800;font-size:30px}.pzc-grid img{width:100%;height:100%;object-fit:cover}.pzc-foot{position:absolute;left:64px;right:64px;bottom:60px;padding:30px 34px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.pzc-foot b{display:block;font-size:34px;font-weight:800}.pzc-foot span{display:block;margin-top:10px;font-size:26px;font-weight:600;color:rgba(255,255,255,.78)}.pzc-foot em{display:inline-block;margin-top:16px;padding:10px 22px;border-radius:14px;background:linear-gradient(90deg,#7cc4ff,#5eead4);color:#04122b;font-style:normal;font-weight:800;font-size:28px}";
+const CSS = ".vz{position:relative;overflow:hidden;color:#fff;font-family:Manrope,\"Segoe UI\",sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(700px 600px at 85% 8%,rgba(250,204,21,.22),transparent 60%),radial-gradient(900px 800px at 10% 95%,rgba(37,99,235,.55),transparent 62%),radial-gradient(600px 500px at 100% 100%,rgba(20,184,166,.35),transparent 60%),linear-gradient(165deg,#0a1f4d 0%,#061433 50%,#030a1c 100%)}.vz *{box-sizing:border-box;margin:0}.vz:before{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 60px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 60px);mask-image:radial-gradient(circle at 50% 45%,#000,transparent 75%)}.vz:after{content:\"\";position:absolute;inset:0;background-image:radial-gradient(circle,#fde68a 0 2px,transparent 3px),radial-gradient(circle,#93c5fd 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2.5px);background-size:230px 210px,310px 290px,170px 190px;background-position:30px 40px,120px 160px,70px 90px;opacity:.55}.vz>*{position:absolute;z-index:1}.vz .logo{left:64px;top:60px;height:46px}.vz .gift{right:64px;top:54px;display:flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;background:linear-gradient(90deg,#fde68a,#f59e0b);color:#3b2300;font-weight:800;font-size:22px;letter-spacing:.06em;box-shadow:0 10px 30px rgba(245,158,11,.35)}.vz .gift svg{width:26px;height:26px}.vz .kick{font-weight:800;letter-spacing:.32em;font-size:24px;color:#93c5fd}.vz .big{font-weight:800;letter-spacing:-.03em;line-height:.95;background:linear-gradient(180deg,#fff7d6 0%,#fde68a 40%,#f59e0b 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(245,158,11,.35))}.vz .place{display:inline-flex;align-items:center;gap:10px;padding:10px 24px;border-radius:14px;background:rgba(255,255,255,.1);border:1.5px solid rgba(253,230,138,.6);font-weight:800;font-size:28px;color:#fde68a}.vz .ph{border-radius:50%;padding:9px;background:conic-gradient(from 200deg,#fde68a,#f59e0b,#fff7d6,#60a5fa,#fde68a);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 100px rgba(250,204,21,.28)}.vz .ph>div{width:100%;height:100%;border-radius:50%;overflow:hidden;border:7px solid #061433;background:linear-gradient(135deg,#1d4ed8,#0f766e);display:grid;place-items:center}.vz .ph img{width:100%;height:100%;object-fit:cover}.vz .ph span{font-size:120px;font-weight:800;color:#fff}.vz .name{font-weight:800;line-height:1.05;letter-spacing:-.015em}.vz .pos{font-weight:600;color:#93c5fd;line-height:1.25}.vz .fan{width:600px;height:330px}.vz .fan img{position:absolute;width:420px;border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,255,255,.25)}.vz .fan img:nth-child(1){left:0;top:46px;transform:rotate(-14deg);filter:brightness(.8)}.vz .fan img:nth-child(2){right:0;top:46px;transform:rotate(14deg);filter:brightness(.8)}.vz .fan img:nth-child(3){left:90px;top:10px;transform:rotate(-2deg);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 60px rgba(96,165,250,.45),0 0 0 2px rgba(255,255,255,.4)}.vz .wave{position:absolute;right:40px;top:-20px;width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#60a5fa,#2563eb);display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,99,235,.6);z-index:2}.vz .wave svg{width:44px;height:44px}.vz .note{font-weight:800;line-height:1.2}.vz .note i{font-style:normal;color:#fde68a}.vz .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 26px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}.vz .foot b{font-size:26px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vz .foot span{font-size:24px;font-weight:700;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vz .grid{display:grid;gap:12px}.vz .grid div{aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid rgba(253,230,138,.55);background:linear-gradient(135deg,#1d4ed8,#14b8a6);display:grid;place-items:center;font-weight:800;font-size:24px}.vz .grid img{width:100%;height:100%;object-fit:cover}.vz .cta{display:inline-block;padding:16px 30px;border-radius:16px;background:linear-gradient(90deg,#fde68a,#f59e0b);color:#3b2300;font-weight:800;font-size:32px}/* winner · post 1080x1080 */.vz-post .w-kick{left:64px;top:150px}.vz-post .w-big{left:60px;top:190px;font-size:104px}.vz-post .w-place{left:64px;top:310px}.vz-post .w-ph{left:64px;top:400px;width:330px;height:330px}.vz-post .w-who{left:430px;top:440px;right:64px}.vz-post .w-who .name{font-size:52px}.vz-post .w-who .pos{margin-top:12px;font-size:28px}.vz-post .w-fan{left:440px;top:560px;transform:scale(.88);transform-origin:left top}.vz-post .w-note{left:64px;top:780px;width:360px;font-size:30px}.vz-post .w-foot{left:64px;right:64px;bottom:56px}/* winner · story 1080x1920 */.vz-story .logo{top:110px}.vz-story .gift{top:104px}.vz-story .w-kick{left:0;right:0;top:250px;text-align:center}.vz-story .w-big{left:0;right:0;top:300px;text-align:center;font-size:132px}.vz-story .w-place{left:50%;top:450px;transform:translateX(-50%)}.vz-story .w-ph{left:50%;top:560px;width:440px;height:440px;margin-left:-220px}.vz-story .w-who{left:70px;right:70px;top:1040px;text-align:center}.vz-story .w-who .name{font-size:66px}.vz-story .w-who .pos{margin-top:14px;font-size:32px}.vz-story .w-fan{left:50%;top:1260px;margin-left:-300px}.vz-story .w-note{left:70px;right:70px;top:1620px;text-align:center;font-size:36px}.vz-story .w-foot{left:64px;right:64px;bottom:120px}/* closed · post */.vz-post .c-big{left:60px;top:150px;font-size:80px}.vz-post .c-sub{left:64px;top:360px;font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}.vz-post .c-num{right:64px;top:150px;text-align:right}.vz-post .c-num b{display:block;font-size:128px;font-weight:800;line-height:.9;color:#fff}.vz-post .c-num small{font-size:24px;font-weight:800;letter-spacing:.12em;color:#fde68a}.vz-post .c-grid{left:64px;right:64px;top:430px;grid-template-columns:repeat(10,1fr)}.vz-post .c-fan{left:40px;bottom:40px;transform:scale(.62);transform-origin:left bottom}.vz-post .c-cta{right:64px;bottom:70px;width:520px;text-align:right}.vz-post .c-cta p{font-size:28px;font-weight:800;line-height:1.25;margin-bottom:20px}/* closed · story */.vz-story .c-big{left:0;right:0;top:250px;text-align:center;font-size:130px}.vz-story .c-num{left:0;right:0;top:540px;text-align:center}.vz-story .c-num b{display:block;font-size:190px;font-weight:800;line-height:.9;color:#fff}.vz-story .c-num small{font-size:30px;font-weight:800;letter-spacing:.14em;color:#fde68a}.vz-story .c-sub{left:0;right:0;top:800px;text-align:center;font-size:36px;font-weight:700;color:rgba(255,255,255,.85)}.vz-story .c-grid{left:70px;right:70px;top:880px;grid-template-columns:repeat(8,1fr)}.vz-story .c-grid div:nth-child(n+25),.vz-post .c-grid div:nth-child(n+31){display:none}.vz-story .c-fan{left:50%;top:1340px;margin-left:-300px;transform:scale(.85);transform-origin:center top}.vz-story .c-cta{left:70px;right:70px;bottom:120px;text-align:center}.vz-story .c-cta p{font-size:34px;font-weight:800;line-height:1.25;margin-bottom:22px}";
 const LOGO = "/brand/vizora-logo-white.png";
 
 type Lang = "ru" | "tj";
 type Person = { place: number; slug: string; name: string; pos: string; photo: string; lang: Lang; theme: string; igs: string[] };
 type Row = { slug: string; full_name: string | null; position: string | null; specialist_title: string | null; specialist_city: string | null; photo_path: string | null; contacts: Record<string, string> | null; language: string | null; theme: string | null };
 
-const COLORS: Record<string, [string, string]> = { teal: ["#14b8a6", "#5eead4"], blue: ["#2563eb", "#7cc4ff"], navy: ["#1e3a8a", "#93c5fd"], graphite: ["#475569", "#cbd5e1"], burgundy: ["#9f1239", "#fda4af"], violet: ["#7c3aed", "#c4b5fd"] };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 const handle = (v?: string) => {
@@ -36,12 +34,11 @@ const num = (n: number) => String(n).padStart(2, "0");
 type Fmt = "post" | "story";
 const SIZES: Record<Fmt, [number, number]> = { post: [1080, 1080], story: [1080, 1920] };
 
-// the design is 1080x1350; it is scaled into a square post or a 9:16 story on the same dark background
-async function draw(html: string, css: string, fmt: Fmt): Promise<Blob> {
-  const [W, H] = SIZES[fmt]; const k = Math.min(W / 1080, H / 1350);
+async function draw(html: string, fmt: Fmt): Promise<Blob> {
+  const [W, H] = SIZES[fmt];
   const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:0;top:0;opacity:0.01;pointer-events:none;z-index:-1;font-family:Manrope,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased";
-  host.innerHTML = `<style>${css}</style><div data-shot style="width:${W}px;height:${H}px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(900px 900px at 90% 0%,#123a7a,transparent 60%),radial-gradient(900px 900px at 0% 100%,#0e2f6e,transparent 60%),#050f26"><div style="width:1080px;height:1350px;flex:none;transform:scale(${k})">${html}</div></div>`;
+  host.style.cssText = "position:fixed;left:0;top:0;opacity:0.01;pointer-events:none;z-index:-1";
+  host.innerHTML = `<style>${CSS}</style><div data-shot class="vz vz-${fmt}" style="width:${W}px;height:${H}px">${html}</div>`;
   document.body.appendChild(host);
   try {
     await document.fonts.ready;
@@ -62,30 +59,32 @@ async function draw(html: string, css: string, fmt: Fmt): Promise<Blob> {
   } finally { host.remove(); }
 }
 
+const GIFT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;
+const WAVE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M9.5 6a10 10 0 0 1 0 12M13 4a14 14 0 0 1 0 16"/></svg>`;
+// the real NFC cards we give: two behind, the classic Vizora card in front
+const fan = (cls: string) => `<div class="fan ${cls}"><img src="/images/services/nfc/nfc-04.webp" alt=""><img src="/images/services/nfc/nfc-10.webp" alt=""><img src="/images/services/nfc/nfc-06.webp" alt=""><div class="wave">${WAVE_SVG}</div></div>`;
+const top = (gift: string) => `<img class="logo" src="${LOGO}" alt=""><div class="gift">${GIFT_SVG}${gift}</div>`;
+
 function winnerHtml(p: Person) {
   const t = p.lang === "tj"
-    ? { pill: "КОРТИ NFC ТӮҲФА", title: "Ғолиби аксия", place: `Ҷойи №${num(p.place)} аз 50`, gift: "Корти NFC-и Vizora тӯҳфа мегирад" }
-    : { pill: "NFC-КАРТА В ПОДАРОК", title: "Победитель акции", place: `Место №${num(p.place)} из 50`, gift: "Получает NFC-карту Vizora в подарок" };
-  const [a1, a2] = COLORS[p.theme] ?? COLORS.blue;
+    ? { gift: "ТӮҲФА", kick: "АКСИЯИ VIZORA", big: "ҒОЛИБ", place: `Ҷойи №${num(p.place)} аз 50`, note: `Корти NFC-и Vizora <i>тӯҳфа</i> мегирад` }
+    : { gift: "ПОДАРОК", kick: "АКЦИЯ VIZORA", big: "ПОБЕДИТЕЛЬ", place: `Место №${num(p.place)} из 50`, note: `Получает NFC-карту Vizora <i>в подарок</i>` };
   const photo = p.photo ? `<img src="${esc(p.photo)}" crossorigin="anonymous" alt="">` : `<span>${esc(initials(p.name))}</span>`;
-  return `<div class="pz-p" style="--a1:${a1};--a2:${a2}">
-  <div class="pz-top"><img src="${LOGO}" alt=""><div class="pz-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>${t.pill}</span></div></div>
-  <div class="pz-head"><h1>${t.title}</h1><div class="pz-place">${t.place}</div></div>
-  <div class="pz-ph"><div class="pz-id-photo">${photo}</div><div class="pz-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></div></div>
-  <div class="pz-who"><h2 data-fit="64,40">${esc(p.name)}</h2><p data-fit="31,22">${esc(p.pos)}</p></div>
-  <div class="pz-bottom"><div class="pz-nfc"><img src="${LOGO}" alt=""><svg class="pz-w" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M9.5 6a10 10 0 0 1 0 12M13 4a14 14 0 0 1 0 16"/></svg><b>${esc(p.name)}</b><small>NFC · VIZORA.TJ</small></div>
-  <div class="pz-txt"><b>${t.gift}</b><span>vizora.tj/${esc(p.slug)}</span><em>${p.igs.map((h) => "@" + esc(h)).join("  ")}</em></div></div></div>`;
+  return `${top(t.gift)}<div class="kick w-kick">${t.kick}</div><div class="big w-big">${t.big}</div><div class="place w-place">★ ${t.place}</div>
+  <div class="ph w-ph"><div>${photo}</div></div>
+  <div class="w-who"><div class="name" data-fit="${66},36">${esc(p.name)}</div><div class="pos" data-fit="32,22">${esc(p.pos)}</div></div>
+  ${fan("w-fan")}<div class="note w-note">${t.note}</div>
+  <div class="foot w-foot"><b>vizora.tj/${esc(p.slug)}</b><span>${p.igs.map((h) => "@" + esc(h)).join(" ")}</span></div>`;
 }
 
 function closedHtml(lang: Lang, people: Person[]) {
   const t = lang === "tj"
-    ? { stamp: "АНҶОМ ЁФТ", h: "Аксия<br><i>ба анҷом расид</i>", sub: "Ташаккур ба ҳар як иштирокчӣ!", seats: "ҶОЙ БАНД ШУД", f1: "Кортҳои NFC-и ғолибон аллакай дар чоп", f2: "Акнун ҳар кас метавонад визиткаи электронӣ гирад — дар 1 дақиқа" }
-    : { stamp: "ЗАВЕРШЕНО", h: "Акция<br><i>завершена</i>", sub: "Спасибо каждому участнику!", seats: "МЕСТ ЗАНЯТО", f1: "NFC-карты победителей уже в печати", f2: "Теперь электронную визитку может оформить каждый — за 1 минуту" };
-  const sorted = [...people.filter((p) => p.photo), ...people.filter((p) => !p.photo)].slice(0, 32);
-  const grid = sorted.map((p) => p.photo ? `<div><img src="${esc(p.photo)}" crossorigin="anonymous" alt=""></div>` : `<div>${esc(initials(p.name))}</div>`).join("");
-  return `<div class="pzc-p"><div class="pzc-top"><img src="${LOGO}" alt=""><div class="pzc-stamp">${t.stamp}</div></div>
-  <div class="pzc-head"><h1>${t.h}</h1><p>${t.sub}</p></div><div class="pzc-big"><b>50/50</b><small>${t.seats}</small></div>
-  <div class="pzc-grid">${grid}</div><div class="pzc-foot"><b>${t.f1}</b><span>${t.f2}</span><em>vizora.tj/start</em></div></div>`;
+    ? { gift: "50/50", big: "АКСИЯ<br>АНҶОМ ЁФТ", seats: "ҶОЙ БАНД ШУД", sub: "Ташаккур ба ҳар як иштирокчӣ! 💙", cta: "Кортҳои NFC дар чоп. Акнун визитка барои ҳама — дар 1 дақиқа" }
+    : { gift: "50/50", big: "АКЦИЯ<br>ЗАВЕРШЕНА", seats: "МЕСТ ЗАНЯТО", sub: "Спасибо каждому участнику! 💙", cta: "NFC-карты уже в печати. Теперь визитка для всех — за 1 минуту" };
+  const sorted = [...people.filter((p) => p.photo), ...people.filter((p) => !p.photo)];
+  const grid = sorted.slice(0, 49).map((p) => p.photo ? `<div><img src="${esc(p.photo)}" crossorigin="anonymous" alt=""></div>` : `<div>${esc(initials(p.name))}</div>`).join("");
+  return `${top(t.gift)}<div class="big c-big">${t.big}</div><div class="c-num"><b>50/50</b><small>${t.seats}</small></div><div class="c-sub">${t.sub}</div>
+  <div class="grid c-grid">${grid}</div>${fan("c-fan")}<div class="c-cta"><p>${t.cta}</p><span class="cta">vizora.tj/start</span></div>`;
 }
 
 function caption(p: Person) {
@@ -146,11 +145,11 @@ export default function AdminPromoPostsPage() {
       const key = `${p.lang}-${f}`;
       let closedFile = closed[key];
       if (!closedFile) {
-        closedFile = new File([await draw(closedHtml(p.lang, people), CLOSED_CSS, f)], `vizora-aksiya-50-${key}.jpg`, { type: "image/jpeg" });
+        closedFile = new File([await draw(closedHtml(p.lang, people), f)], `vizora-aksiya-50-${key}.jpg`, { type: "image/jpeg" });
         const cf = closedFile;
         setClosed((c) => ({ ...c, [key]: cf }));
       }
-      const winner = new File([await draw(winnerHtml(p), POSTER_CSS, f)], `vizora-${num(p.place)}-${p.slug}-${f}.jpg`, { type: "image/jpeg" });
+      const winner = new File([await draw(winnerHtml(p), f)], `vizora-${num(p.place)}-${p.slug}-${f}.jpg`, { type: "image/jpeg" });
       const files = [winner, closedFile];
       setShots({ slug: p.slug, files, urls: files.map((x) => URL.createObjectURL(x)) });
     } catch (e) {
@@ -158,8 +157,8 @@ export default function AdminPromoPostsPage() {
     }
   };
 
-  const markDone = (slug: string) => setDone((d) => {
-    const next = d.includes(slug) ? d : [...d, slug];
+  const toggleDone = (slug: string) => setDone((d) => {
+    const next = d.includes(slug) ? d.filter((x) => x !== slug) : [...d, slug];
     try { localStorage.setItem("vizora.promoPostsDone", JSON.stringify(next)); } catch { /* ignore */ }
     return next;
   });
@@ -171,7 +170,6 @@ export default function AdminPromoPostsPage() {
     try {
       if (navigator.canShare?.({ files: shots.files })) {
         await navigator.share({ files: shots.files });
-        markDone(open.slug);
         setNote("Текст скопирован. В Instagram вставьте его в подпись" + (open.igs.length ? `, нажмите «Отметить людей» → «Пригласить соавтора» и выберите ${open.igs.map((h) => "@" + h).join(", ")}.` : "."));
       } else {
         shots.files.forEach(download);
@@ -195,8 +193,8 @@ export default function AdminPromoPostsPage() {
             <li key={p.slug}><button type="button" onClick={() => void openPerson(p)} className={done.includes(p.slug) ? "is-done" : ""}>
               <span className="pp-ava">{p.photo ? <img src={p.photo} alt="" /> : initials(p.name)}</span>
               <span className="pp-name"><b>№{num(p.place)} · {p.name}</b><small>{p.igs.length ? p.igs.map((h) => "@" + h).join(" ") : "без Instagram"}</small></span>
-              {done.includes(p.slug) ? <em>✓</em> : <Instagram size={16} />}
-            </button></li>
+              <Instagram size={16} />
+            </button><button type="button" className={`pp-mark${done.includes(p.slug) ? " on" : ""}`} title="Отметить: опубликовано" onClick={() => toggleDone(p.slug)}>✓</button></li>
           ))}
         </ul>
       </div>
@@ -217,6 +215,7 @@ export default function AdminPromoPostsPage() {
               <button type="button" className="pp-ico" title="Копировать текст" onClick={() => void navigator.clipboard.writeText(caption(open)).then(() => setNote("Текст скопирован"))}><Copy size={15} /></button>
               <button type="button" className="pp-ico" title="Скачать фото" disabled={!shots} onClick={() => shots?.files.forEach(download)}><Download size={15} /></button>
             </div>
+            <label className="pp-done"><input type="checkbox" checked={done.includes(open.slug)} onChange={() => toggleDone(open.slug)} /> Опубликовано</label>
             {note && <p className="pp-note">{note}</p>}
           </div>
         </div>
