@@ -5,6 +5,7 @@ import BrandLogo from "../components/BrandLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
 import FreeCover from "../components/FreeCover";
+import StartTrust from "../components/StartTrust";
 import { freeCardDesigns } from "../lib/freeCardDesigns";
 import SocialAuthButtons from "../components/SocialAuthButtons";
 import { useAuth } from "../context/AuthContext";
@@ -776,6 +777,7 @@ export default function FreeCardPage() {
             <h1>{t.heroTitle}</h1>
             <p>{t.heroText}</p>
             <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
+            <StartTrust lang={lang} />
           </div>
         ) : (
           <div className="free-panel" key={step} ref={panelRef} onFocus={(e) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) setTyping(true); }} onBlur={() => setTyping(false)}>
