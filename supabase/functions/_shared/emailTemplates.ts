@@ -31,6 +31,14 @@ const common = {
   en: { hello: "Hello", action: "Open Vizora", note: "This is an automated service email. Please do not reply.", support: "If you need help, contact support@vizora.tj." }
 } satisfies Record<MailLanguage, Record<string, string>>;
 
+function plural(n: number, one: string, few: string, many: string) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b > 1 && b < 5) return few;
+  return many;
+}
+
 type Copy = { subject: string; heading: string; body: string; code?: string };
 
 function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
@@ -44,6 +52,10 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
   const expires = value(p, "expiresAt", value(p, "expiresHours"));
   const plan = value(p, "plan", value(p, "planCode"));
   const slug = value(p, "slug");
+  const discount = Number(value(p, "discount", "0")) || 0;
+  const views = Number(value(p, "views", "0")) || 0;
+  const saves = Number(value(p, "saves", "0")) || 0;
+  const contacts = Number(value(p, "contacts", "0")) || 0;
 
   const dictionary: Record<string, Record<MailLanguage, Copy>> = {
     card_approved: {
@@ -88,9 +100,14 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
       en: { subject: "Your Vizora account data changed", heading: "Profile updated", body: "Your profile information was changed. If this was not you, contact support immediately." }
     },
     plan_expiring: {
-      ru: { subject: "Срок тарифа Vizora заканчивается", heading: "Продлите тариф", body: `Срок действия тарифа заканчивается${expires ? ` ${expires}` : " в ближайшее время"}.` },
-      tj: { subject: "Муҳлати тарофаи Vizora ба охир мерасад", heading: "Тарофаро тамдид намоед", body: `Муҳлати тарофа${expires ? ` ${expires}` : " ба наздикӣ"} ба охир мерасад.` },
-      en: { subject: "Your Vizora plan is expiring", heading: "Renew your plan", body: `Your plan expires${expires ? ` on ${expires}` : " soon"}.` }
+      ru: { subject: "Срок тарифа Vizora заканчивается", heading: "Продлите тариф со скидкой", body: `Срок действия тарифа заканчивается${expires ? ` ${expires}` : " в ближайшее время"}.${discount ? `\n\nПродлите сейчас — скидка ${discount}% действует 30 дней до и после окончания срока. Визитка, ссылка и NFC-карта продолжат работать без перерыва.` : ""}` },
+      tj: { subject: "Муҳлати тарофаи Vizora ба охир мерасад", heading: "Тарофаро бо тахфиф тамдид кунед", body: `Муҳлати тарофа${expires ? ` ${expires}` : " ба наздикӣ"} ба охир мерасад.${discount ? `\n\nҲозир тамдид кунед — тахфифи ${discount}% 30 рӯз то ва пас аз анҷоми муҳлат амал мекунад. Визитка, истинод ва корти NFC бе танаффус кор мекунанд.` : ""}` },
+      en: { subject: "Your Vizora plan is expiring", heading: "Renew with a discount", body: `Your plan expires${expires ? ` on ${expires}` : " soon"}.${discount ? `\n\nRenew now — a ${discount}% discount applies 30 days before and after expiry. Your card, link and NFC card keep working without a break.` : ""}` }
+    },
+    weekly_report: {
+      ru: { subject: `Ваша визитка за неделю: ${views} ${plural(views, "просмотр", "просмотра", "просмотров")}`, heading: "Итоги недели на Vizora", body: `За последние 7 дней Вашу визитку${slug ? ` vizora.tj/${slug}` : ""} открыли ${views} ${plural(views, "раз", "раза", "раз")}.` + (saves ? `\nСохранили контакт: ${saves}.` : "") + (contacts ? `\nНаписали или позвонили: ${contacts}.` : "") + `\n\nЧем чаще Вы делитесь визиткой — в статусе WhatsApp, в шапке Instagram или NFC-картой при встрече, — тем больше новых клиентов.` },
+      tj: { subject: `Визиткаи Шумо дар як ҳафта: ${views} тамошо`, heading: "Натиҷаҳои ҳафта дар Vizora", body: `Дар 7 рӯзи охир визиткаи Шуморо${slug ? ` vizora.tj/${slug}` : ""} ${views} маротиба кушоданд.` + (saves ? `\nТамосро захира карданд: ${saves}.` : "") + (contacts ? `\nНавиштанд ё занг заданд: ${contacts}.` : "") + `\n\nҲар қадар зиёдтар визиткаро мубодила кунед — дар статуси WhatsApp, дар профили Instagram ё бо корти NFC ҳангоми вохӯрӣ, — ҳамон қадар мизоҷони нав зиёд мешаванд.` },
+      en: { subject: `Your card this week: ${views} views`, heading: "Your week on Vizora", body: `In the last 7 days your card${slug ? ` vizora.tj/${slug}` : ""} was opened ${views} times.` + (saves ? `\nContact saved: ${saves}.` : "") + (contacts ? `\nMessaged or called: ${contacts}.` : "") + `\n\nThe more you share it — in your WhatsApp status, Instagram bio or with an NFC card at meetings — the more new clients you get.` }
     },
     account_blocked: {
       ru: { subject: "Ограничение профиля Vizora", heading: "Профиль ограничен", body: note || "Профиль временно скрыт после проверки или жалобы. Подробности доступны в кабинете." },
@@ -121,15 +138,22 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
   };
 }
 
+function buttonFor(key: string, language: MailLanguage, fallback: string) {
+  const labels: Record<string, Record<MailLanguage, string>> = {
+    card_approved: { ru: "Открыть мою визитку", tj: "Кушодани визиткаи ман", en: "Open my card" },
+    weekly_report: { ru: "Смотреть статистику", tj: "Дидани омор", en: "See statistics" },
+    plan_expiring: { ru: "Продлить со скидкой", tj: "Тамдид бо тахфиф", en: "Renew with discount" }
+  };
+  return labels[key]?.[language] ?? fallback;
+}
+
 export function renderEmail(message: OutboxMessage, siteUrl: string): RenderedEmail {
   const language = languageOf(message.payload);
   const labels = common[language];
   const copy = copyFor(message, language);
   const name = value(message.payload, "fullName", value(message.payload, "name"));
   const actionUrl = value(message.payload, "actionUrl", "/dashboard");
-  const buttonLabel = message.template_key === "card_approved"
-    ? ({ ru: "Открыть мою визитку", tj: "Кушодани визиткаи ман", en: "Open my card" } as Record<MailLanguage, string>)[language]
-    : labels.action;
+  const buttonLabel = buttonFor(message.template_key, language, labels.action);
   const href = actionUrl.startsWith("http") ? actionUrl : `${siteUrl.replace(/\/$/, "")}${actionUrl}`;
   const greeting = name ? `${labels.hello}, ${name}!` : `${labels.hello}!`;
   const codeBlock = copy.code
@@ -147,9 +171,7 @@ export function renderTelegram(message: OutboxMessage, siteUrl: string) {
   const copy = copyFor(message, language);
   const actionUrl = value(message.payload, "actionUrl", "/dashboard");
   const href = actionUrl.startsWith("http") ? actionUrl : `${siteUrl.replace(/\/$/, "")}${actionUrl}`;
-  const buttonLabel = message.template_key === "card_approved"
-    ? ({ ru: "Открыть мою визитку", tj: "Кушодани визиткаи ман", en: "Open my card" } as Record<MailLanguage, string>)[language]
-    : labels.action;
+  const buttonLabel = buttonFor(message.template_key, language, labels.action);
   const body = [copy.body, copy.code].filter(Boolean).join("\n\n");
   // a template without its own heading falls back to "Vizora.tj"; the subject says more
   const heading = copy.heading === "Vizora.tj" && message.subject ? message.subject.replace(/ — Vizora\.tj$/, "") : copy.heading;

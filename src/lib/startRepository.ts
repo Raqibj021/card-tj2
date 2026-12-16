@@ -107,7 +107,25 @@ const asState = (raw: Record<string, unknown> | null): StartState => {
   };
 };
 
+const funnelSent = new Set<string>();
+const funnelSession = () => {
+  try {
+    let id = sessionStorage.getItem("vizora.funnel");
+    if (!id) { id = (crypto.randomUUID?.() ?? `${Date.now()}${Math.random()}`).replace(/[^a-z0-9]/gi, "").slice(0, 32); sessionStorage.setItem("vizora.funnel", id); }
+    return id;
+  } catch { return ""; }
+};
+
 export const startRepository = {
+  /** Anonymous funnel step for the admin's conversion view; once per browser session and step. */
+  track(step: "visit" | "started" | "form_done" | "code_sent" | "plans" | "pay" | "sent") {
+    if (!supabase || funnelSent.has(step)) return;
+    const session = funnelSession();
+    if (!session) return;
+    funnelSent.add(step);
+    void supabase.rpc("track_start_step", { session, step_name: step }).then(() => undefined, () => undefined);
+  },
+
   async state(): Promise<StartState | null> {
     if (!supabase) return null;
     const { data, error } = await supabase.rpc("start_state");

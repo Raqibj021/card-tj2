@@ -519,6 +519,7 @@ export default function FreeCardPage() {
       setOrder(created);
       setReceiptFile(null);
       setPhase("sent");
+      startRepository.track("sent");
     } catch (e) {
       const key = (e as Error).message as keyof typeof t.errors;
       setError(t.errors[key] ?? t.errors.unknown);
@@ -536,6 +537,15 @@ export default function FreeCardPage() {
     const timer = window.setTimeout(() => setResendLeft((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [resendLeft]);
+
+  useEffect(() => {
+    startRepository.track("visit");
+    if (step >= 0) startRepository.track("started");
+    if (step >= 0 && step === total - 1) startRepository.track("form_done");
+    if (pendingEmail) startRepository.track("code_sent");
+    if (phase === "plans") startRepository.track("plans");
+    if (phase === "pay") startRepository.track("pay");
+  }, [step, phase, pendingEmail, total]);
 
   const progress = phase === "sent" || phase === "exists" ? 100 : phase === "pay" ? 94 : phase === "plans" ? 86 : step < 0 ? 0 : Math.round(((step + 1) / total) * 80);
   const pageStyle = { "--c1": design.c1, "--c2": design.c2, "--acc": design.accent } as CSSProperties;

@@ -1,4 +1,5 @@
 import { PlanCountdown } from "../components/PlanCountdown";
+import WeekStats from "../components/WeekStats";
 import {
   BarChart3,
   Check,
@@ -251,6 +252,7 @@ export default function DashboardPage() {
             </Link>
           </div>
         )}
+        <WeekStats lang={language === "tj" ? "tj" : language === "en" ? "en" : "ru"} enabled={activeCards > 0} />
         <div className="dashboard-crm-banner">
           <div><MessageSquareText size={22} /><span><strong>{dashboardCopy.crm}</strong><small>{dashboardCopy.crmText}</small></span></div>
           <Link to="/dashboard/leads" className="button button-secondary">{dashboardCopy.openLeads}</Link>

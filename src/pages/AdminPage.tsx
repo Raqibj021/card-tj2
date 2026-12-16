@@ -20,6 +20,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { Link } from "react-router";
 import AdminShell from "../components/admin/AdminShell";
 import AdminTelegramLink from "../components/admin/AdminTelegramLink";
+import AdminFunnel from "../components/admin/AdminFunnel";
 import { adminRepository, type AdminSnapshot, type LaunchPreview } from "../lib/adminRepository";
 
 import "../components/admin/AdminRecords.css";
@@ -90,6 +91,8 @@ export default function AdminPage() {
         <Stat label="Просмотры" value={data.views} icon={Activity} detail="по всем профилям" />
         <Stat label="Доход" value={`${data.revenue.toLocaleString("ru-RU")} с.`} icon={Banknote} detail="подтверждённые оплаты" />
       </section>
+
+      <AdminFunnel />
 
       <div className="admin-command-layout">
         <section className="admin-command-panel">
