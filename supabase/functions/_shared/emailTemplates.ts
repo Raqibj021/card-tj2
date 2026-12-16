@@ -38,6 +38,7 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
   const name = value(p, "fullName", value(p, "name"));
   const code = value(p, "code");
   const note = value(p, "note", value(p, "message"));
+  const reason = value(p, "reason", note);
   const record = value(p, "number", value(p, "recordNumber"));
   const organization = value(p, "organization");
   const expires = value(p, "expiresAt", value(p, "expiresHours"));
@@ -59,6 +60,12 @@ function copyFor(message: OutboxMessage, language: MailLanguage): Copy {
       ru: { subject: "Подтверждение оплаты Vizora", heading: "Мы подтвердили Вашу оплату", body: `Платёж${record ? ` по заказу ${record}` : ""} успешно проверен.` },
       tj: { subject: "Тасдиқи пардохти Vizora", heading: "Пардохти Шумо тасдиқ шуд", body: `Пардохт${record ? ` аз рӯи фармоиши ${record}` : ""} бомуваффақият санҷида шуд.` },
       en: { subject: "Vizora payment confirmation", heading: "Your payment is confirmed", body: `The payment${record ? ` for order ${record}` : ""} has been verified.` }
+    },
+    payment_rejected: {
+      // the reject function sends the admin's text as "reason"
+      ru: { subject: "Оплата Vizora не подтверждена", heading: "Оплата не подтверждена", body: (reason ? `Причина: ${reason}\n\n` : "") + "Откройте кабинет и отправьте чек ещё раз — мы проверим его в течение 3 часов." },
+      tj: { subject: "Пардохти Vizora тасдиқ нашуд", heading: "Пардохт тасдиқ нашуд", body: (reason ? `Сабаб: ${reason}\n\n` : "") + "Утоқи шахсиро кушоед ва расидро бори дигар фиристед — мо онро дар давоми 3 соат месанҷем." },
+      en: { subject: "Vizora payment not confirmed", heading: "Payment not confirmed", body: (reason ? `Reason: ${reason}\n\n` : "") + "Open your dashboard and send the receipt again — we will check it within 3 hours." }
     },
     verification_result: {
       ru: { subject: "Результат проверки Vizora", heading: "Проверка завершена", body: note || "Результат проверки документов доступен в Вашем кабинете." },
@@ -131,4 +138,21 @@ export function renderEmail(message: OutboxMessage, siteUrl: string): RenderedEm
   const text = `${greeting}\n\n${copy.heading}\n${copy.body}${copy.code ? `\n\n${copy.code}` : ""}\n\n${href}\n\n${labels.note}\n${labels.support}`;
   const html = `<!doctype html><html lang="${language}"><body style="margin:0;background:#f2f6fb;padding:24px;font-family:Arial,sans-serif;color:#142033"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;overflow:hidden;border:1px solid #dce6f1;border-radius:22px;background:#fff"><tr><td style="background:#07182c;padding:25px 30px;color:#fff"><div style="font-size:23px;font-weight:800;letter-spacing:.04em">VIZORA<span style="color:#4f9cff">.TJ</span></div><div style="margin-top:5px;color:#9db3ce;font-size:12px">Digital identity platform</div></td></tr><tr><td style="padding:32px 30px"><p style="margin:0 0 20px;color:#53657a;font-size:15px">${escapeHtml(greeting)}</p><h1 style="margin:0;color:#101b2b;font-size:25px;line-height:1.25">${escapeHtml(copy.heading)}</h1><p style="margin:15px 0 0;color:#526276;font-size:15px;line-height:1.7">${escapeHtml(copy.body).replaceAll("\n", "<br>")}</p>${codeBlock}<a href="${escapeHtml(href)}" style="display:inline-block;margin-top:25px;border-radius:12px;background:#1478eb;padding:13px 20px;color:#fff;font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(buttonLabel)}</a></td></tr><tr><td style="border-top:1px solid #e6edf5;padding:21px 30px;color:#8290a2;font-size:11px;line-height:1.65">${escapeHtml(labels.note)}<br>${escapeHtml(labels.support)}</td></tr></table></td></tr></table></body></html>`;
   return { subject: message.subject || copy.subject, html, text };
+}
+
+/** The same message as a short Telegram post: heading, text and one button. */
+export function renderTelegram(message: OutboxMessage, siteUrl: string) {
+  const language = languageOf(message.payload);
+  const labels = common[language];
+  const copy = copyFor(message, language);
+  const actionUrl = value(message.payload, "actionUrl", "/dashboard");
+  const href = actionUrl.startsWith("http") ? actionUrl : `${siteUrl.replace(/\/$/, "")}${actionUrl}`;
+  const buttonLabel = message.template_key === "card_approved"
+    ? ({ ru: "Открыть мою визитку", tj: "Кушодани визиткаи ман", en: "Open my card" } as Record<MailLanguage, string>)[language]
+    : labels.action;
+  const body = [copy.body, copy.code].filter(Boolean).join("\n\n");
+  // a template without its own heading falls back to "Vizora.tj"; the subject says more
+  const heading = copy.heading === "Vizora.tj" && message.subject ? message.subject.replace(/ — Vizora\.tj$/, "") : copy.heading;
+  const text = `<b>${escapeHtml(heading)}</b>\n\n${escapeHtml(body)}`.slice(0, 3900);
+  return { text, href, buttonLabel };
 }
