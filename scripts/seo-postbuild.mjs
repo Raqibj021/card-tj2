@@ -72,10 +72,11 @@ const pages = [
     description: "Правила пользования платформой электронных визиток Vizora.tj: аккаунт, содержание визитки, тарифы и ответственность."
   },
   {
-    file: "free.html", h1: "Получите электронную визитку бесплатно", url: "/free",
-    title: "Бесплатная электронная визитка за минуту — Vizora.tj",
-    description: "Ответьте на несколько вопросов — и получите электронную визитку с персональной ссылкой и QR-кодом. Первым 50 специалистам NFC-карта в подарок."
+    file: "start.html", h1: "Создайте цифровую визитку за 1 минуту", url: "/start",
+    title: "Цифровая визитка за 1 минуту — Vizora.tj",
+    description: "Ответьте на несколько вопросов — и получите цифровую визитку со ссылкой, QR-кодом и NFC. Личная — 20 сомони в год, Специалист в каталоге — 50 сомони в год."
   },
+  { file: "free.html", url: "/free", title: "Цифровая визитка за 1 минуту — Vizora.tj", description: "Создайте цифровую визитку со ссылкой, QR-кодом и NFC за 1 минуту.", index: false },
   { file: "invite.html", url: "/invite", title: "Пригласите друзей — Vizora.tj", description: "Поделитесь Vizora.tj с коллегами и друзьями.", index: false },
   { file: "print-card.html", url: "/print-card", title: "Конструктор печатной визитки — Vizora.tj", description: "Соберите макет печатной визитки с QR-кодом на электронный профиль Vizora.", index: false },
   { file: "login.html", url: "/login", title: "Вход — Vizora.tj", description: "Вход в личный кабинет Vizora.tj.", index: false },
@@ -109,7 +110,7 @@ const navLinks = [
   ["/organizations", "Для организаций"],
   ["/services/", "Услуги"],
   ["/services/nfc-cards", "NFC-карты"],
-  ["/free", "Бесплатная визитка"],
+  ["/start", "Цифровая визитка за 1 минуту"],
   ["/about", "О Vizora.tj"],
   ["/support", "Поддержка"]
 ];

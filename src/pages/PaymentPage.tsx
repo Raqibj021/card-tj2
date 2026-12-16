@@ -6,6 +6,7 @@ import { paymentRepository, type PaymentRequest } from "../lib/paymentRepository
 import { useApp } from "../context/AppContext";
 import { siteSettings, formatCard, type VisaSettings } from "../lib/siteSettings";
 
+import { WALLETS } from "../lib/startRepository";
 export default function PaymentPage() {
   const { language } = useApp();
   const c = {
@@ -28,7 +29,7 @@ export default function PaymentPage() {
   const organizationId = params.get("organization") ?? undefined;
   const plan = plans[planKey] ?? plans.personal;
   const [created, setCreated] = useState<PaymentRequest | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
   const [visa, setVisa] = useState<VisaSettings | null>(null);
   const [visaCopied, setVisaCopied] = useState(false);
   useEffect(() => { void siteSettings.visa().then(setVisa).catch(() => setVisa(null)); }, []);
@@ -105,7 +106,9 @@ export default function PaymentPage() {
                 <h1>{c.title}</h1>
                 <p className="form-intro">{c.intro}</p>
                 <div className="payment-details">
-                  <div><CreditCard size={21} /><span><small>DC Bank / Alif Bank</small><strong>084785555</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText("084785555"); setCopied(true); }}><Copy size={17} /> {copied ? c.copied : c.copy}</button></div>
+                  {([["DC Bank", WALLETS.dc], ["Alif Bank", WALLETS.alif]] as const).map(([bank, number]) => (
+                    <div key={bank}><CreditCard size={21} /><span><small>{bank}</small><strong>{number}</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(number); setCopied(number); }}><Copy size={17} /> {copied === number ? c.copied : c.copy}</button></div>
+                  ))}
                   {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
                   <div><FileCheck2 size={21} /><span><small>{c.amount}</small><strong>{plan.amount} {c.currency}</strong></span></div>
                   <div><LockKeyhole size={21} /><span><small>{c.order}</small><strong>{language === "ru" ? "После отправки" : language === "tj" ? "Пас аз фиристодан" : "Assigned after submission"}</strong></span></div>

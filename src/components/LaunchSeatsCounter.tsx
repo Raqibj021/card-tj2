@@ -37,7 +37,8 @@ export default function LaunchSeatsCounter() {
     return () => cancelAnimationFrame(frame);
   }, [promo]);
 
-  if (!promo || promo.limit <= 0) return null;
+  // the launch places are all taken: the counter is retired
+  if (!promo || promo.limit <= 0 || promo.remaining <= 0) return null;
   const c = copy[language];
   const taken = Math.min(promo.limit, promo.limit - promo.remaining);
   const percent = Math.round((taken / promo.limit) * 100);

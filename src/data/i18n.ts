@@ -11,7 +11,7 @@ const ru = {
   heroText:
     "Контакты и соцсети в одном профиле. Поделитесь им через QR, NFC или ссылку.",
   cardsCreated: "визиток создано",
-  freeStart: "Бесплатный старт",
+  freeStart: "Визитка за 1 минуту",
   noInstall: "Без установки",
   benefitTitle: "Всё необходимое для сильного первого впечатления",
   benefitText:
@@ -72,7 +72,7 @@ const ru = {
     "Да. В демонстрационной версии изменения сохраняются в браузере через localStorage.",
   faqFour: "Работают ли QR-код и сохранение контакта?",
   faqFourText:
-    "Да. QR-код генерируется бесплатно, а кнопка сохранения открывает системное окно добавления контакта в формате vCard.",
+    "Да. QR-код создаётся автоматически, а кнопка сохранения открывает системное окно добавления контакта в формате vCard.",
   footerText:
     "Современные электронные визитки для людей и компаний Таджикистана.",
   product: "Продукт",
@@ -177,7 +177,7 @@ const tj: Record<CopyKey, string> = {
   heroText:
     "Тамосҳо ва шабакаҳои иҷтимоӣ дар як профил. Бо пайванд, QR-код ё NFC мубодила кунед.",
   cardsCreated: "корт сохта шудааст",
-  freeStart: "Оғози ройгон",
+  freeStart: "Визитка дар 1 дақиқа",
   noInstall: "Бе насб",
   benefitTitle: "Ҳама чиз барои таассуроти аввалини қавӣ",
   benefitText:
@@ -238,7 +238,7 @@ const tj: Record<CopyKey, string> = {
     "Бале. Дар версияи намоишӣ тағйирот дар браузер тавассути localStorage нигоҳ дошта мешавад.",
   faqFour: "QR-код ва нигоҳдории тамос кор мекунанд?",
   faqFourText:
-    "Бале. QR-код ройгон сохта мешавад ва тугмаи нигоҳдорӣ равзанаи системавии илова кардани тамосро дар формати vCard мекушояд.",
+    "Бале. QR-код худкор сохта мешавад ва тугмаи нигоҳдорӣ равзанаи системавии илова кардани тамосро дар формати vCard мекушояд.",
   footerText:
     "Кортҳои рақамии муосир барои шахсон ва ширкатҳои Тоҷикистон.",
   product: "Маҳсулот",
@@ -338,7 +338,7 @@ const en: Record<CopyKey, string> = {
   heroText:
     "Contacts and social links in one profile. Share it by link, QR code or NFC.",
   cardsCreated: "cards created",
-  freeStart: "Free to start",
+  freeStart: "Card in 1 minute",
   noInstall: "No installation",
   benefitTitle: "Everything for a strong first impression",
   benefitText:

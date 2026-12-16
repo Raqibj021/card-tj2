@@ -4,38 +4,38 @@ import { Link, useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
-import { promoRepository } from "../lib/promoRepository";
+import { referralLink, startRepository } from "../lib/startRepository";
+import { useAuth } from "../context/AuthContext";
 import { Flag, InstagramIcon, TelegramIcon } from "./FreeCardPage";
 import "./FreeCardPage.css";
 import "./InviteFriendsPage.css";
 
 type Lang = "tj" | "ru" | "en";
-const URL_FREE = "https://vizora.tj/free";
+/** Filled in per person: their own /start link carries ?ref=<their card>. */
+const URL_FREE = "{url}";
+const BASE_URL = "https://vizora.tj/start";
 
 
 const copy = {
   tj: {
+    refTitle: "Пайванди шахсии шумо — +2 моҳ", refText: "Агар дӯстатон бо ин пайванд визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", refStats: "Даъват шуд: {n} · Илова шуд: {m} моҳ",
     title: "Дӯстонатонро даъват кунед 🎁",
-    textAfter: "Бигзор онҳо ҳам визиткаи электронии худро созанд. Шабакаро интихоб кунед — паём ва акс тайёранд.",
-    text: "Бигзор онҳо ҳам визиткаи электронии ройгон гиранд. Шабакаро интихоб кунед — паём ва акс тайёранд.",
-    msgAfter: `✨ Салом! Визиткаи электронии худро дар Vizora созед — телефон, WhatsApp, Telegram ва Instagram дар як пайванд. Ҳамагӣ 1 дақиқа!\n\nБо QR-код ва корти NFC мизоҷон шуморо осон меёбанд 🔥\n\nБарои худ созед 👇\n${URL_FREE}`,
-    msg: `🎁 Салом! Визиткаи электронии РОЙГОН дар Vizora — телефон, WhatsApp, Telegram ва Instagram дар як пайванд. Ҳамагӣ 1 дақиқа!\n\n50 нафари аввал корти NFC тӯҳфа мегиранд 🔥\n\nБарои худ созед 👇\n${URL_FREE}`,
+    text: "Бигзор онҳо ҳам визиткаи электронии худро созанд. Шабакаро интихоб кунед — паём ва акс тайёранд.",
+    msg: `✨ Салом! Визиткаи электронии худро дар Vizora созед — телефон, WhatsApp, Telegram ва Instagram дар як пайванд. Ҳамагӣ 1 дақиқа!\n\nБо QR-код ва корти NFC мизоҷон шуморо осон меёбанд 🔥\n\nБарои худ созед 👇\n${URL_FREE}`,
     withPhoto: "Фиристодан бо акс", withPhotoSub: "Барномаро интихоб кунед", copy: "Нусхабардории матн", copied: "Нусхабардорӣ шуд!", igHint: "Матн нусхабардорӣ шуд — дар Instagram ба Direct ё Stories гузоред.", back: "Визиткаи худро созед", preview: "Паём"
   },
   ru: {
+    refTitle: "Ваша личная ссылка — +2 месяца", refText: "Если друг оплатит визитку по этой ссылке, к вашему тарифу добавится 2 месяца.", refStats: "Приглашено: {n} · Добавлено: {m} мес.",
     title: "Пригласите друзей 🎁",
-    textAfter: "Пусть тоже сделают свою электронную визитку. Выберите соцсеть — сообщение и фото уже готовы.",
-    text: "Пусть тоже получат бесплатную электронную визитку. Выберите соцсеть — сообщение и фото уже готовы.",
-    msgAfter: `✨ Привет! Сделай свою электронную визитку на Vizora — телефон, WhatsApp, Telegram и Instagram в одной ссылке. Всего 1 минута!\n\nС QR-кодом и NFC-картой клиенты легко тебя находят 🔥\n\nСделай себе 👇\n${URL_FREE}`,
-    msg: `🎁 Привет! БЕСПЛАТНАЯ электронная визитка на Vizora — телефон, WhatsApp, Telegram и Instagram в одной ссылке. Всего 1 минута!\n\nПервым 50 — NFC-карта в подарок 🔥\n\nСделай себе 👇\n${URL_FREE}`,
+    text: "Пусть тоже сделают свою электронную визитку. Выберите соцсеть — сообщение и фото уже готовы.",
+    msg: `✨ Привет! Сделай свою электронную визитку на Vizora — телефон, WhatsApp, Telegram и Instagram в одной ссылке. Всего 1 минута!\n\nС QR-кодом и NFC-картой клиенты легко тебя находят 🔥\n\nСделай себе 👇\n${URL_FREE}`,
     withPhoto: "Отправить с фото", withPhotoSub: "Выберите приложение", copy: "Скопировать текст", copied: "Скопировано!", igHint: "Текст скопирован — вставьте его в Direct или Stories в Instagram.", back: "Создать свою визитку", preview: "Сообщение"
   },
   en: {
+    refTitle: "Your personal link — +2 months", refText: "If a friend pays for a card through this link, 2 months are added to your plan.", refStats: "Invited: {n} · Added: {m} months",
     title: "Invite your friends 🎁",
-    textAfter: "Let them make their own digital card too. Pick a network — the message and photo are ready.",
-    text: "Let them get a free digital business card too. Pick a network — the message and photo are ready.",
-    msgAfter: `✨ Hi! Make your digital business card on Vizora — phone, WhatsApp, Telegram and Instagram in one link. Takes 1 minute!\n\nWith a QR code and an NFC card clients find you easily 🔥\n\nMake yours 👇\n${URL_FREE}`,
-    msg: `🎁 Hi! A FREE digital business card on Vizora — phone, WhatsApp, Telegram and Instagram in one link. Takes 1 minute!\n\nThe first 50 get an NFC card as a gift 🔥\n\nMake yours 👇\n${URL_FREE}`,
+    text: "Let them make their own digital card too. Pick a network — the message and photo are ready.",
+    msg: `✨ Hi! Make your digital business card on Vizora — phone, WhatsApp, Telegram and Instagram in one link. Takes 1 minute!\n\nWith a QR code and an NFC card clients find you easily 🔥\n\nMake yours 👇\n${URL_FREE}`,
     withPhoto: "Send with photo", withPhotoSub: "Choose an app", copy: "Copy text", copied: "Copied!", igHint: "Text copied — paste it into Instagram Direct or Stories.", back: "Create your own card", preview: "Message"
   }
 } as const;
@@ -50,11 +50,18 @@ export default function InviteFriendsPage() {
   const initial = (params.get("lang") ?? language) as string;
   const [lang, setLang] = useState<Lang>(initial === "ru" ? "ru" : initial === "en" ? "en" : "tj");
   const [notice, setNotice] = useState("");
-  const [promoOn, setPromoOn] = useState(true);
-  useEffect(() => { promoRepository.status().then((p) => setPromoOn(p.remaining > 0)).catch(() => undefined); }, []);
-  const IMAGE = promoOn ? "/og-free.jpg" : "/og-after.jpg";
+  const { user } = useAuth();
+  const [ref, setRef] = useState<{ slug: string; friends: number; months: number } | null>(null);
+  useEffect(() => {
+    if (!user) { setRef(null); return; }
+    void startRepository.state().then((s) => {
+      if (s?.card?.slug) setRef({ slug: s.card.slug, friends: s.referral.friends, months: s.referral.months });
+    });
+  }, [user]);
+  const IMAGE = "/og-after.jpg";
   const t = copy[lang];
-  const msg = promoOn ? t.msg : t.msgAfter;
+  const link = ref ? referralLink(ref.slug) : BASE_URL;
+  const msg = t.msg.replace(URL_FREE, link);
   const enc = encodeURIComponent(msg);
 
   const flash = (text: string) => { setNotice(text); window.setTimeout(() => setNotice(""), 3500); };
@@ -63,9 +70,9 @@ export default function InviteFriendsPage() {
   const shareWithPhoto = async () => {
     try {
       const blob = await (await fetch(IMAGE)).blob();
-      const file = new File([blob], "vizora-free.jpg", { type: blob.type || "image/jpeg" });
+      const file = new File([blob], "vizora.jpg", { type: blob.type || "image/jpeg" });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: msg }); return; }
-      if (navigator.share) { await navigator.share({ text: msg, url: URL_FREE }); return; }
+      if (navigator.share) { await navigator.share({ text: msg, url: link }); return; }
       await copyText();
     } catch (e) {
       if ((e as Error).name !== "AbortError") await copyText();
@@ -74,11 +81,11 @@ export default function InviteFriendsPage() {
 
   const nets: { key: string; label: string; icon: ReactNode; href?: string; onClick?: () => void }[] = [
     { key: "wa", label: "WhatsApp", icon: <WhatsAppIcon size={24} />, href: `https://wa.me/?text=${enc}` },
-    { key: "tg", label: "Telegram", icon: <TelegramIcon size={24} />, href: `https://t.me/share/url?url=${encodeURIComponent(URL_FREE)}&text=${encodeURIComponent(msg.replace(URL_FREE, "").trim())}` },
+    { key: "tg", label: "Telegram", icon: <TelegramIcon size={24} />, href: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg.replace(link, "").trim())}` },
     { key: "ig", label: "Instagram", icon: <InstagramIcon size={24} />, onClick: async () => { await navigator.clipboard.writeText(msg).catch(() => undefined); flash(t.igHint); window.open("https://www.instagram.com/direct/inbox/", "_blank"); } },
-    { key: "fb", label: "Facebook", icon: <FbIcon />, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(URL_FREE)}` },
+    { key: "fb", label: "Facebook", icon: <FbIcon />, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}` },
     { key: "vb", label: "Viber", icon: <ViberIcon />, href: `viber://forward?text=${enc}` },
-    { key: "ok", label: "Одноклассники", icon: <OkIcon />, href: `https://connect.ok.ru/offer?url=${encodeURIComponent(URL_FREE)}` }
+    { key: "ok", label: "Одноклассники", icon: <OkIcon />, href: `https://connect.ok.ru/offer?url=${encodeURIComponent(link)}` }
   ];
 
   const style = { "--c1": "#06142e", "--c2": "#123f86", "--acc": "#60a5fa" } as CSSProperties;
@@ -92,7 +99,15 @@ export default function InviteFriendsPage() {
       <section className="invite-wrap">
         <div className="free-panel invite-panel">
           <h1>{t.title}</h1>
-          <p>{promoOn ? t.text : t.textAfter}</p>
+          <p>{t.text}</p>
+          {ref && (
+            <div className="invite-ref">
+              <b>{t.refTitle}</b>
+              <span>{t.refText}</span>
+              <code>{link.replace("https://", "")}</code>
+              <small>{t.refStats.replace("{n}", String(ref.friends)).replace("{m}", String(ref.months))}</small>
+            </div>
+          )}
 
           <div className="invite-preview">
             <img src={IMAGE} alt="" />
@@ -112,7 +127,7 @@ export default function InviteFriendsPage() {
           <button type="button" className="invite-copy" onClick={() => void copyText()}>{notice === t.copied ? <Check size={16} /> : <Copy size={16} />} {t.copy}</button>
           {notice && <div className="invite-notice">{notice}</div>}
 
-          <Link className="invite-back" to="/free">{t.back} →</Link>
+          <Link className="invite-back" to="/start">{t.back} →</Link>
         </div>
       </section>
     </main>

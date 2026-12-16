@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Route, Routes, useLocation, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/layout/Header";
 import HomePage from "./pages/HomePage";
 import CreatePage from "./pages/CreatePage";
@@ -44,7 +44,6 @@ import ClaimCardPage from "./pages/ClaimCardPage";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 
 const AboutPage = lazy(() => import("./pages/AboutPage"));
-const PromoPage = lazy(() => import("./pages/PromoPage"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -60,8 +59,14 @@ const PAGE_PATHS = new Set([
   "/", "/directory", "/organizations", "/organization", "/payment", "/notifications",
   "/support", "/services", "/about", "/akciya", "/service-order", "/contract", "/print-card",
   "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard",
-  "/verification", "/free", "/invite", "/privacy", "/terms", "/admin"
+  "/verification", "/start", "/free", "/invite", "/privacy", "/terms", "/admin"
 ]);
+
+/** /free became /start; the query (ref, lang, src) travels along. */
+function FreeRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/start${location.search}`} replace />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -90,11 +95,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [modalCard, location.pathname]);
   useEffect(() => {
-    const key = location.pathname === "/free" ? "free" : location.pathname === "/invite" ? "invite" : "vizora";
+    const key = location.pathname === "/start" ? "free" : location.pathname === "/invite" ? "invite" : "vizora";
     document.querySelector('link[rel="manifest"]')?.setAttribute("href", `/${key}.webmanifest`);
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", `/icons/${key}-192.png`);
   }, [location.pathname]);
-  const standaloneAuth = ["/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
+  const standaloneAuth = ["/start", "/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
   const standaloneAdmin = location.pathname.startsWith("/admin");
 
   return (
@@ -128,14 +133,7 @@ export default function App() {
             </Suspense>
           }
         />
-        <Route
-          path="/akciya"
-          element={
-            <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" aria-label="Loading" />}>
-              <PromoPage />
-            </Suspense>
-          }
-        />
+        <Route path="/akciya" element={<FreeRedirect />} />
         <Route path="/service-order" element={<ProtectedRoute><ServiceOrderPage /></ProtectedRoute>} />
         <Route path="/contract" element={<ProtectedRoute><ContractPage /></ProtectedRoute>} />
         <Route path="/print-card" element={<PrintCardDesignerPage />} />
@@ -143,7 +141,9 @@ export default function App() {
         <Route path="/register" element={<UserAuthPage mode="register" />} />
         <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
         <Route path="/reset-password" element={<PasswordRecoveryPage reset />} />
-        <Route path="/free" element={<FreeCardPage />} />
+        <Route path="/start" element={<FreeCardPage />} />
+        {/* the old address keeps working: links in bios, ads and messages */}
+        <Route path="/free" element={<FreeRedirect />} />
         <Route path="/invite" element={<InviteFriendsPage />} />
         <Route path="/claim/:token" element={<ClaimCardPage />} />
         <Route path="/create" element={<CreatePage />} />

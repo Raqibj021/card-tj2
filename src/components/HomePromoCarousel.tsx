@@ -24,10 +24,10 @@ const slideCopy = {
       action: "Узнать больше"
     },
     {
-      eyebrow: "Главная акция запуска",
-      title: "Год бесплатно для первых 50 пользователей",
-      text: "И фирменная NFC-карта Vizora в подарок. Акция только для личных визиток — организации участвуют по корпоративным тарифам.",
-      action: "Получить бесплатно",
+      eyebrow: "Цифровая визитка за 1 минуту",
+      title: "Ссылка, QR-код и NFC — от 20 сомони в год",
+      text: "Ответьте на несколько вопросов — визитка готова. Специалист в каталоге — 50 сомони в год, NFC-карта — 45 сомони.",
+      action: "Создать за 1 минуту",
     }
   ],
   tj: [
@@ -50,10 +50,10 @@ const slideCopy = {
       action: "Маълумоти бештар"
     },
     {
-      eyebrow: "Иқдоми асосии оғоз",
-      title: "Як сол ройгон барои 50 корбари аввал",
-      text: "Ва корти фирмавии NFC-и Vizora ҳамчун тӯҳфа. Иқдом танҳо барои варақаҳои шахсӣ — ташкилотҳо аз рӯи тарофаҳои корпоративӣ хизмат мегиранд.",
-      action: "Ройгон гирифтан",
+      eyebrow: "Визиткаи рақамӣ дар 1 дақиқа",
+      title: "Пайванд, QR-код ва NFC — аз 20 сомонӣ дар як сол",
+      text: "Ба чанд савол ҷавоб диҳед — визитка тайёр. Мутахассис дар феҳрист — 50 сомонӣ дар як сол, корти NFC — 45 сомонӣ.",
+      action: "Дар 1 дақиқа сохтан",
     }
   ],
   en: [
@@ -76,10 +76,10 @@ const slideCopy = {
       action: "Learn more"
     },
     {
-      eyebrow: "Featured launch offer",
-      title: "One year free for the first 50 users",
-      text: "Plus a branded Vizora NFC card as a gift. Personal cards only — organizations use corporate plans.",
-      action: "Get it free",
+      eyebrow: "Digital card in 1 minute",
+      title: "Link, QR code and NFC — from 20 somoni a year",
+      text: "Answer a few questions and your card is ready. Specialist in the directory — 50 somoni a year, NFC card — 45 somoni.",
+      action: "Create in 1 minute",
     }
   ]
 } as const;
@@ -131,7 +131,7 @@ export default function HomePromoCarousel() {
                   <p>{slide.text}</p>
                 </div>
                 <Link
-                  to={index === 1 ? "/directory" : index === 2 ? "/services" : "/create"}
+                  to={index === 1 ? "/directory" : index === 2 ? "/services" : isOffer ? "/start" : "/create"}
                   className={isOffer ? "home-promo-action home-promo-action-offer" : "home-promo-action"}
                 >
                   {isOffer && <BadgeCheck size={17} />}
