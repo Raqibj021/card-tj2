@@ -19,6 +19,7 @@ import {
 import { useEffect, useState, type ComponentType } from "react";
 import { Link } from "react-router";
 import AdminShell from "../components/admin/AdminShell";
+import AdminTelegramLink from "../components/admin/AdminTelegramLink";
 import { adminRepository, type AdminSnapshot, type LaunchPreview } from "../lib/adminRepository";
 
 import "../components/admin/AdminRecords.css";
@@ -73,6 +74,7 @@ export default function AdminPage() {
     >
       <div className="admin-records-workspace dashboard-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
+      <AdminTelegramLink />
       <section className="admin-command-hero">
         <div>
           <span className={data.status === "live" ? "live" : ""}><ShieldCheck size={14} /> {data.status === "live" ? "ПЛАТФОРМА ЗАПУЩЕНА" : "РЕЖИМ ПОДГОТОВКИ"}</span>
