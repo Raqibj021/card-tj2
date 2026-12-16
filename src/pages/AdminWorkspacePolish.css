@@ -143,3 +143,19 @@
 .admin-tg-btn:disabled{opacity:.6}
 .admin-tg-btn.ghost{background:transparent;border:1px solid #c9d6e4;color:#4c5f77}
 @media (max-width:560px){.admin-tg-link{grid-template-columns:auto minmax(0,1fr)}.admin-tg-btn{grid-column:1/-1;justify-content:center}}
+.admin-funnel{display:grid;gap:12px;margin-top:14px;padding:14px;border:1px solid #dfe8f3;border-radius:14px;background:#fff}
+.admin-funnel header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.admin-funnel-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#6d5ce8;color:#fff;box-shadow:0 6px 16px rgba(109,92,232,.28)}
+.admin-funnel header b{display:block;color:#0f2238;font-size:13px;font-weight:800}
+.admin-funnel header small{display:block;margin-top:2px;color:#5a6d84;font-size:11px;line-height:1.45}
+.admin-funnel-days{display:flex;gap:4px;padding:3px;border-radius:10px;background:#f1f5fa}
+.admin-funnel-days button{padding:6px 10px;border:0;border-radius:8px;background:transparent;color:#5a6d84;font:800 11px/1 inherit;cursor:pointer}
+.admin-funnel-days button.on{background:#fff;color:#0f2238;box-shadow:0 1px 4px rgba(15,34,56,.12)}
+.admin-funnel ol{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.admin-funnel li{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 38px 36px;align-items:center;gap:10px;font-size:12px}
+.admin-funnel li span{color:#33465e;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-funnel li i{height:10px;border-radius:6px;background:#eef3f9;overflow:hidden}
+.admin-funnel li em{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#6d5ce8,#3b8bff)}
+.admin-funnel li b{color:#0f2238;font-weight:900;text-align:right}
+.admin-funnel li small{color:#8a9bb0;font-weight:700;text-align:right}
+@media (max-width:520px){.admin-funnel header{grid-template-columns:auto minmax(0,1fr)}.admin-funnel-days{grid-column:1/-1;justify-self:start}.admin-funnel li{grid-template-columns:minmax(0,110px) minmax(0,1fr) 32px 32px;gap:7px}}

@@ -8743,3 +8743,15 @@ body,
 .payment-renewal small em { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #16a34a; color: #fff; font-style: normal; font-weight: 800; font-size: 11px; }
 .payment-renewal strong s { margin-right: 8px; color: #94a3b8; font-weight: 600; }
 .payment-renewal span > small:last-child { margin-top: 4px; color: #3f6b52; line-height: 1.45; }
+
+/* dashboard: last 7 days */
+.week-stats { display: grid; gap: 12px; margin-bottom: 24px; border-radius: 17px; padding: 16px 18px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, rgba(79,156,255,.28), transparent 60%), #071f45; }
+.week-stats header { display: flex; align-items: center; gap: 9px; color: #66a9fb; }
+.week-stats header strong { color: #fff; font-size: 14px; }
+.week-stats p { margin: 0; color: #b8c9e6; font-size: 13px; line-height: 1.55; }
+.week-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.week-stats-grid div { display: grid; gap: 2px; border-radius: 13px; background: rgba(255,255,255,.06); padding: 11px 12px; }
+.week-stats-grid svg { color: #66a9fb; }
+.week-stats-grid b { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.week-stats-grid small { color: #b8c9e6; font-size: 11px; line-height: 1.3; }
+.week-stats em { color: #7f93b5; font-size: 11px; font-style: normal; }
