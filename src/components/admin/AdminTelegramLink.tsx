@@ -1,6 +1,6 @@
 import { CheckCircle2, Send } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { adminSupabase as supabase } from "../../lib/supabase";
 
 type Status = { linked: boolean; username?: string | null; linkedAt?: string };
 
@@ -12,6 +12,7 @@ export default function AdminTelegramLink() {
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  const [error, setError] = useState("");
 
   const load = async () => {
     if (!supabase) return;
@@ -34,14 +35,20 @@ export default function AdminTelegramLink() {
 
   const connect = async () => {
     if (!supabase || busy) return;
-    setBusy(true);
-    const tab = window.open("about:blank", "_blank");
-    const { data, error } = await supabase.rpc("admin_telegram_link");
+    setBusy(true); setError("");
+    // phones open t.me straight in the Telegram app; on a computer a new tab keeps the admin open
+    const phone = window.matchMedia("(pointer: coarse)").matches;
+    const tab = phone ? null : window.open("about:blank", "_blank");
+    const { data, error: rpcError } = await supabase.rpc("admin_telegram_link");
     setBusy(false);
     const url = (data as { url?: string } | null)?.url;
-    if (error || !url) { tab?.close(); return; }
-    if (tab) tab.location.href = url; else window.location.href = url;
+    if (rpcError || !url) {
+      tab?.close();
+      setError("Не удалось получить ссылку. Войдите в админку заново и попробуйте ещё раз.");
+      return;
+    }
     setWaiting(true);
+    if (tab) tab.location.href = url; else window.location.href = url;
   };
 
   const unlink = async () => {
@@ -55,7 +62,8 @@ export default function AdminTelegramLink() {
     <section className={`admin-tg-link${status.linked ? " is-linked" : ""}`}>
       <span className="admin-tg-icon">{status.linked ? <CheckCircle2 size={20} /> : <Send size={19} />}</span>
       <div>
-        <b>{status.linked ? "Telegram подключён" : "Оплаты в Telegram"}</b>
+        <b>{status.linked ? `Telegram подключён${status.username ? ` · @${status.username}` : ""}` : waiting ? "Нажмите «Start» в Telegram" : "Оплаты в Telegram"}</b>
+        {error && <small className="admin-tg-error">{error}</small>}
         <small>
           {status.linked
             ? `Новые оплаты приходят в @vizora_tj_bot${status.username ? ` (@${status.username})` : ""} с чеком и кнопками «Одобрить / Отклонить».`
