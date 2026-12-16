@@ -307,7 +307,10 @@ export default function CardPage() {
       const { toJpeg } = await import("html-to-image");
       const node = document.querySelector(".profile-page") as HTMLElement;
       const bg = getComputedStyle(document.body).backgroundColor || "#06142e";
-      return toJpeg(node, { quality: 0.92, pixelRatio: 2.5, backgroundColor: bg, skipFonts: true });
+      // cacheBust: a picture already shown by <img> may be cached without the CORS header the capture needs
+      const opts = { quality: 0.92, pixelRatio: 2.5, backgroundColor: bg, skipFonts: true, cacheBust: true, imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" };
+      try { return await toJpeg(node, opts); }
+      catch { return await toJpeg(node, { ...opts, pixelRatio: 1.6 }); }
     };
     w.__vizoraShotReady = true;
   }, [shotMode, card]);

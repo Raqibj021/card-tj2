@@ -14,12 +14,15 @@ export async function captureLiveCard(slug: string, lang: string, timeoutMs = 45
     while (Date.now() - started < timeoutMs) {
       const w = frame.contentWindow as ShotWindow | null;
       if (w?.__vizoraShotReady && w.__vizoraShot) {
-        const url = await w.__vizoraShot();
+        let url = "";
+        try { url = await w.__vizoraShot(); }
+        catch (e) { throw new Error(`снимок: ${e instanceof Error ? e.message : String(e)}`); }
+        if (!url || url.length < 1000) throw new Error("пустой снимок");
         return await (await fetch(url)).blob();
       }
       await new Promise((r) => setTimeout(r, 300));
     }
-    throw new Error("визитка не загрузилась");
+    throw new Error(frame.contentWindow ? "визитка не загрузилась вовремя" : "окно не открылось");
   } finally {
     frame.remove();
   }
