@@ -104,7 +104,7 @@ export default function AdminPaymentsPage() {
         <article><small>Активные тарифы</small><strong>{data.stats.activePlans}</strong><span>{data.stats.expiringPlans} скоро истекают</span></article>
         <article><small>Доход по тарифам</small><strong>{Number(data.stats.tariffRevenue).toLocaleString()} c.</strong><span>подтверждённые оплаты</span></article>
         <article><small>Заказы услуг</small><strong>{data.stats.serviceOrders}</strong><span>{Number(data.stats.serviceRevenue).toLocaleString()} c. оплачено</span></article>
-        <article><small>Стартовая акция</small><strong>{data.stats.promoClaimed}/{data.stats.promoLimit}</strong><span>бесплатных мест занято</span></article>
+        <article><small>Стартовая акция</small><strong>{data.stats.promoClaimed}/{data.stats.promoLimit}</strong><span>мест акции занято</span></article>
       </div>
 
       <div className="commerce-tabs">
