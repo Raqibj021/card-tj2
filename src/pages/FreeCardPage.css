@@ -332,3 +332,40 @@
 .start-wallet.dc .start-wallet-open{background:linear-gradient(135deg,#0456a2,#1a73d1)}
 .start-wallet.alif .start-wallet-open{background:linear-gradient(135deg,#00965a,#00af66)}
 .start-wallet.alif{border-left-color:#00af66}
+/* compact wallet card: [logo | number] then [copy | open] — same layout for both banks */
+.start-wallet{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;padding:12px}
+.start-wallet .start-wallet-id{min-width:0}
+.start-wallet .start-wallet-id b{font-size:20px;white-space:nowrap}
+.start-wallet-actions{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.start-wallet-actions.solo{grid-template-columns:1fr}
+.start-wallet .start-wallet-copy,.start-wallet .start-wallet-open{margin:0;min-height:44px;border-radius:12px;font-size:14px;white-space:nowrap}
+.start-wallet .start-wallet-copy{justify-content:center;padding:0 12px}
+.start-wallet .start-wallet-open{flex:none;flex-basis:auto;padding:0 10px;overflow:hidden;text-overflow:ellipsis}
+.start-bank-logo{width:58px;height:40px;border-radius:11px}
+.start-bank-logo img{max-width:48px;max-height:26px}
+/* phones: the payment step is about paying — the big card preview stays on the plans step */
+@media (max-width:880px){
+  .free-wrap.phase-pay .free-card-zone{display:none}
+}
+@media (max-width:400px){
+  .start-plan{padding:16px 14px 14px}
+  .start-plan-head{flex-wrap:wrap;gap:6px 10px}
+  .start-plan-head strong{font-size:20px}
+  .start-plan-head strong small{font-size:11px}
+  .start-wallet .start-wallet-copy,.start-wallet .start-wallet-open{font-size:13px}
+  .start-wallet .start-wallet-copy{padding:0 10px}
+  .start-total strong{font-size:24px}
+}
+.start-wallet .start-wallet-open svg,.start-wallet .start-wallet-copy svg{flex:none}
+.start-wallet .start-wallet-open{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* narrow phones: copy becomes a square icon button so "Open DC Next" fits on the same row */
+@media (max-width:400px){
+  .start-wallet-actions:not(.solo){grid-template-columns:46px minmax(0,1fr)}
+  .start-wallet-actions:not(.solo) .start-wallet-copy{width:46px;padding:0}
+  .start-wallet-actions:not(.solo) .start-wallet-copy span{display:none}
+  .start-wallet .start-wallet-open{font-size:14px}
+}
+.start-order span i{font-style:normal;white-space:nowrap;color:#fff;font-weight:900}
+.free-cta.start-ref{gap:12px}
+.free-cta.start-ref>span:nth-child(2){flex:1;min-width:0}
+.start-ref-go{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
