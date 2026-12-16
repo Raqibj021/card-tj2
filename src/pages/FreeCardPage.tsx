@@ -65,7 +65,7 @@ export const copy = {
     tgNick: "@ник", tgPhone: "Рақам", tgSame: "Telegram дар ҳамин рақам",
     consent: "Розӣ ҳастам, ки визиткаи ман дар сайти vizora.tj ҷойгир карда шавад",
     previewName: "Номи шумо", previewRole: "Касби шумо",
-    readyBadge: "Визитка тайёр аст", readyTitle: "Визиткаи шумо тайёр аст 🎉", readyText: "Танҳо фаъол кардан монд. Тарофаро интихоб кунед — пас аз санҷиш визитка барои ҳама кушода мешавад.",
+    readyBadge: "Визитка тайёр аст", readyTitle: "Визиткаи шумо тайёр\u00a0аст\u00a0🎉", readyText: "Танҳо фаъол кардан монд. Тарофаро интихоб кунед — пас аз санҷиш визитка барои ҳама кушода мешавад.",
     planPersonal: "Шахсӣ", planPersonalText: "Визитка танҳо барои шумо: пайванд, QR-код ва NFC. Онро худатон ба мизоҷон ва шарикон мефиристед.",
     planSpecialist: "Мутахассис", planSpecialistText: "Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
     best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
@@ -74,7 +74,7 @@ export const copy = {
     openDc: "Кушодани DC Next", openAlif: "Кушодани Alif", walletDc: "DC Next — ҳамён", walletAlif: "Alif — рақам", desktopHint: "Аз телефон гузаронед: барномаро кушоед, рақамро гузоред ва маблағро нависед.",
     customer: "Ному насаб", phoneLabel: "Телефон", payer: "Номи фиристандаи пул", payerHint: "Чӣ тавре ки дар расид навишта шудааст", receipt: "Бор кардани расид", receiptHint: "Скриншот ё PDF, то 5 МБ", submitPay: "Фиристодани расид",
     sentTitle: "Дархост фиристода шуд ✅", sentText: "Мо расид ва визиткаро дар давоми 3 соат месанҷем. Пас аз тасдиқ визитка фаъол мешавад ва ба почтаи шумо мактуб меояд.", orderNo: "Рақами дархост", openCabinet: "Кушодани утоқи шахсӣ",
-    inviteTitle: "Дӯстро даъват кунед — +2 моҳ", inviteText: "Агар дӯстатон бо пайванди шумо визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", inviteBtn: "Даъват кардан",
+    inviteTitle: "Дӯстро даъват кунед — +2\u00a0моҳ", inviteText: "Агар дӯстатон бо пайванди шумо визитка пардохт кунад, ба тарофаи шумо 2 моҳ илова мешавад.", inviteBtn: "Даъват кардан",
     existsTitle: "Шумо аллакай визитка доред", existsText: "Визиткаи шумо дар утоқи шахсӣ аст. Дар он ҷо метавонед онро тағйир диҳед ва ба мизоҷон фиристед.", openCard: "Кушодани визитка", rejected: "Пардохти қаблӣ қабул нашуд", nfcShort: "корти NFC",
     passwordPh: "Рамз — на камтар аз 8 аломат", accountNote: "Утоқи шахсӣ ва визитка якҷоя сохта мешаванд.", haveAccount: "Аллакай ҳисоб доред?", enter: "Ворид шавед", codeTitle: "Почтаро тасдиқ кунед", codeText: "Рамзи шашрақамаро фиристодем ба", codeConfirm: "Тасдиқ", codeResend: "Рамзро дубора фиристед", codeChange: "Почтаи дигар", doneAccount: "Утоқи шахсии шумо омода аст — визитка пас аз тасдиқ дар ҳамон ҷо пайдо мешавад.",
     errors: { category_required: "Категорияро дар каталог интихоб кунед", receipt_type: "Танҳо JPG, PNG ё PDF", receipt_size: "Расид бояд то 5 МБ бошад", bad_customer: "Ном, телефон ва номи фиристандаро дуруст нависед", no_card: "Аввал визиткаро созед", bad_profession: "Касбро дурусттар нависед", unavailable: "Сервер муваққатан дастнорас аст. Каме дертар кӯшиш кунед", auth_required: "Аввал ворид шавед", bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
@@ -101,7 +101,7 @@ export const copy = {
     tgNick: "@ник", tgPhone: "Номер", tgSame: "Telegram на этом же номере",
     consent: "Согласен(на) на размещение моей визитки на сайте vizora.tj",
     previewName: "Ваше имя", previewRole: "Ваша профессия",
-    readyBadge: "Визитка готова", readyTitle: "Ваша визитка готова 🎉", readyText: "Осталось активировать. Выберите тариф — после проверки визитка откроется для всех.",
+    readyBadge: "Визитка готова", readyTitle: "Ваша визитка готова\u00a0🎉", readyText: "Осталось активировать. Выберите тариф — после проверки визитка откроется для всех.",
     planPersonal: "Личная", planPersonalText: "Визитка только для вас: ссылка, QR-код и NFC. Вы сами отправляете её клиентам и партнёрам.",
     planSpecialist: "Специалист", planSpecialistText: "Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
     best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
@@ -110,7 +110,7 @@ export const copy = {
     openDc: "Открыть DC Next", openAlif: "Открыть Alif", walletDc: "DC Next — кошелёк", walletAlif: "Alif — номер", desktopHint: "Переведите с телефона: откройте приложение, вставьте номер и укажите сумму.",
     customer: "Имя и фамилия", phoneLabel: "Телефон", payer: "Имя отправителя платежа", payerHint: "Как указано в чеке", receipt: "Загрузить чек", receiptHint: "Скриншот или PDF, до 5 МБ", submitPay: "Отправить чек",
     sentTitle: "Заявка отправлена ✅", sentText: "Проверим чек и визитку в течение 3 часов. После одобрения визитка заработает, а на почту придёт письмо.", orderNo: "Номер заявки", openCabinet: "Открыть личный кабинет",
-    inviteTitle: "Пригласите друга — +2 месяца", inviteText: "Если друг оплатит визитку по вашей ссылке, к вашему тарифу добавится 2 месяца.", inviteBtn: "Пригласить",
+    inviteTitle: "Пригласите друга — +2\u00a0месяца", inviteText: "Если друг оплатит визитку по вашей ссылке, к вашему тарифу добавится 2 месяца.", inviteBtn: "Пригласить",
     existsTitle: "У вас уже есть визитка", existsText: "Ваша визитка — в личном кабинете. Там её можно изменить и отправить клиентам.", openCard: "Открыть визитку", rejected: "Прошлая оплата не принята", nfcShort: "NFC-карта",
     passwordPh: "Пароль — минимум 8 символов", accountNote: "Кабинет и визитка создаются одновременно.", haveAccount: "Уже есть аккаунт?", enter: "Войдите", codeTitle: "Подтвердите почту", codeText: "Шестизначный код отправлен на", codeConfirm: "Подтвердить", codeResend: "Отправить код ещё раз", codeChange: "Другая почта", doneAccount: "Личный кабинет уже готов — визитка появится в нём сразу после проверки.",
     errors: { category_required: "Выберите категорию в каталоге", receipt_type: "Только JPG, PNG или PDF", receipt_size: "Чек — до 5 МБ", bad_customer: "Проверьте имя, телефон и имя отправителя", no_card: "Сначала создайте визитку", bad_profession: "Укажите профессию понятнее", unavailable: "Сервер временно недоступен. Попробуйте чуть позже", auth_required: "Сначала войдите", bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
@@ -137,7 +137,7 @@ export const copy = {
     tgNick: "@username", tgPhone: "Number", tgSame: "Telegram on the same number",
     consent: "I agree to publish my card on vizora.tj",
     previewName: "Your name", previewRole: "Your profession",
-    readyBadge: "Card ready", readyTitle: "Your card is ready 🎉", readyText: "It only needs activating. Choose a plan — after review the card opens to everyone.",
+    readyBadge: "Card ready", readyTitle: "Your card is ready\u00a0🎉", readyText: "It only needs activating. Choose a plan — after review the card opens to everyone.",
     planPersonal: "Personal", planPersonalText: "A card just for you: link, QR code and NFC. You send it to clients and partners yourself.",
     planSpecialist: "Specialist", planSpecialistText: "Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
     best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
@@ -146,7 +146,7 @@ export const copy = {
     openDc: "Open DC Next", openAlif: "Open Alif", walletDc: "DC Next — wallet", walletAlif: "Alif — number", desktopHint: "Pay from your phone: open the app, paste the number and enter the amount.",
     customer: "Full name", phoneLabel: "Phone", payer: "Payment sender’s name", payerHint: "As shown on the receipt", receipt: "Upload receipt", receiptHint: "Screenshot or PDF, up to 5 MB", submitPay: "Send receipt",
     sentTitle: "Request sent ✅", sentText: "We review the receipt and the card within 3 hours. Once approved, the card goes live and you get an email.", orderNo: "Request number", openCabinet: "Open my account",
-    inviteTitle: "Invite a friend — +2 months", inviteText: "If a friend pays for a card through your link, 2 months are added to your plan.", inviteBtn: "Invite",
+    inviteTitle: "Invite a friend — +2\u00a0months", inviteText: "If a friend pays for a card through your link, 2 months are added to your plan.", inviteBtn: "Invite",
     existsTitle: "You already have a card", existsText: "Your card is in your account. You can edit it there and send it to clients.", openCard: "Open card", rejected: "Your previous payment was not accepted", nfcShort: "NFC card",
     passwordPh: "Password — at least 8 characters", accountNote: "The cabinet and the card are created together.", haveAccount: "Already have an account?", enter: "Sign in", codeTitle: "Confirm your email", codeText: "A six-digit code went to", codeConfirm: "Confirm", codeResend: "Send the code again", codeChange: "Use another email", doneAccount: "Your cabinet is ready — the card appears there as soon as it is approved.",
     errors: { category_required: "Choose a directory category", receipt_type: "Only JPG, PNG or PDF", receipt_size: "The receipt must be under 5 MB", bad_customer: "Check the name, phone and sender name", no_card: "Create your card first", bad_profession: "Describe your profession more clearly", unavailable: "The server is unavailable. Try again shortly", auth_required: "Please sign in first", bad_email: "Enter a real email address", bad_password: "The password needs at least 8 characters", email_taken: "That email is already registered — sign in instead", bad_code: "The code is wrong or has expired", bad_name: "Please enter your full first and last name", bad_phone: "The number must have 9 digits: 90 000 00 00", bad_whatsapp: "The WhatsApp number is invalid", too_many_requests: "A request from this number was already sent", consent_required: "Please tick the consent box", unknown: "Something went wrong. Try again or message us on WhatsApp" }
@@ -544,7 +544,7 @@ export default function FreeCardPage() {
 
       <div className="free-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
 
-      <section className={`free-wrap ${typing ? "typing" : ""}`}>
+      <section className={`free-wrap ${typing ? "typing" : ""} phase-${phase}`}>
         <div className="free-card-zone">
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
           <article className={`free-window ${done ? "done" : ""} ${typing ? "typing" : ""} ${step < 0 ? "intro" : ""}`}>
@@ -651,10 +651,12 @@ export default function FreeCardPage() {
             <div className="start-wallets">
               {([["dc", t.walletDc, WALLETS.dc, t.openDc], ["alif", t.walletAlif, WALLETS.alif, t.openAlif]] as const).map(([app, label, number, open]) => (
                 <div key={app} className={`start-wallet ${app}`}>
-                  <span className="start-bank-logo"><img src={app === "dc" ? "/banks/dc-bank.svg" : "/banks/alif.svg"} alt={app === "dc" ? "Dushanbe City Bank" : "Alif"} width={app === "dc" ? 74 : 74} height={app === "dc" ? 32 : 36} /></span>
+                  <span className="start-bank-logo"><img src={app === "dc" ? "/banks/dc-bank.svg" : "/banks/alif.svg"} alt={app === "dc" ? "Dushanbe City Bank" : "Alif"} width={74} height={app === "dc" ? 32 : 36} /></span>
                   <span className="start-wallet-id"><small>{label}</small><b>{fmtWallet(number)}</b></span>
-                  <button type="button" className="start-wallet-copy" onClick={() => void copyWallet(number)}><Copy size={15} /> {t.copy}</button>
-                  {isMobile() && <a className="start-wallet-open" href={walletLink(app)} onClick={() => void copyWallet(number)} rel="noreferrer">{open} <ArrowRight size={15} /></a>}
+                  <div className={`start-wallet-actions${isMobile() ? "" : " solo"}`}>
+                    <button type="button" className="start-wallet-copy" aria-label={`${t.copy} ${number}`} title={t.copy} onClick={() => void copyWallet(number)}><Copy size={16} /> <span>{t.copy}</span></button>
+                    {isMobile() && <a className="start-wallet-open" href={walletLink(app)} onClick={() => void copyWallet(number)} rel="noreferrer">{open} <ArrowRight size={15} /></a>}
+                  </div>
                 </div>
               ))}
             </div>
@@ -691,12 +693,12 @@ export default function FreeCardPage() {
               <div className="start-order">
                 <small>{t.orderNo}</small>
                 <b>{order.number}</b>
-                <span>{planName(order.plan)} {order.amount}{order.nfc ? ` + ${t.nfcShort} ${order.nfcAmount}` : ""} = {order.amount + order.nfcAmount} {t.currency}</span>
+                <span>{planName(order.plan)} {order.amount}{order.nfc ? ` + ${t.nfcShort} ${order.nfcAmount}` : ""} <i>=&nbsp;{order.amount + order.nfcAmount}&nbsp;{t.currency}</i></span>
               </div>
             )}
             <a className="free-btn start-wide" href="/dashboard">{t.openCabinet} <ArrowRight size={18} /></a>
             <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
-              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="badge">{t.inviteBtn}</span>
+              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="start-ref-go" aria-label={t.inviteBtn}><ArrowRight size={20} /></span>
             </a>
           </div>
         ) : phase === "exists" ? (
@@ -708,7 +710,7 @@ export default function FreeCardPage() {
               <a className="free-btn free-btn-soft" href="/dashboard">{t.openCabinet}</a>
             </div>
             <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
-              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="badge">{t.inviteBtn}</span>
+              <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="start-ref-go" aria-label={t.inviteBtn}><ArrowRight size={20} /></span>
             </a>
           </div>
         ) : step < 0 ? (
