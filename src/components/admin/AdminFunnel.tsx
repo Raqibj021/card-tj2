@@ -1,6 +1,6 @@
 import { Filter } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { adminSupabase as supabase } from "../../lib/supabase";
 
 const steps = [
   ["visit", "Открыли /start"],

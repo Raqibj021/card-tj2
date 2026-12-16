@@ -159,3 +159,46 @@
 .admin-funnel li b{color:#0f2238;font-weight:900;text-align:right}
 .admin-funnel li small{color:#8a9bb0;font-weight:700;text-align:right}
 @media (max-width:520px){.admin-funnel header{grid-template-columns:auto minmax(0,1fr)}.admin-funnel-days{grid-column:1/-1;justify-self:start}.admin-funnel li{grid-template-columns:minmax(0,110px) minmax(0,1fr) 32px 32px;gap:7px}}
+
+/* ---------- admin home: compact ---------- */
+.ah{display:grid;gap:10px}
+.ah-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ah-kpis article{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:7px;padding:10px 11px;border:1px solid #e3eaf3;border-radius:12px;background:#fff;min-width:0}
+.ah-kpis svg{grid-row:1/3;color:#3b82f6}
+.ah-kpis strong{color:#0f2238;font-size:17px;font-weight:900;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-kpis small{color:#6b7c92;font-size:10.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-block{border:1px solid #e3eaf3;border-radius:12px;background:#fff;overflow:hidden}
+.ah-block header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #eef2f7}
+.ah-block header b{color:#0f2238;font-size:13px;font-weight:800}
+.ah-block header em{color:#16a36a;font-size:11px;font-style:normal;font-weight:800}
+.ah-block header em.hot{min-width:22px;padding:2px 7px;border-radius:999px;background:#ef4444;color:#fff;text-align:center}
+.ah-actions{display:grid}
+.ah-actions a{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:42px;padding:0 12px;color:#8090a5;text-decoration:none;border-top:1px solid #f2f5f9}
+.ah-actions a:first-child{border-top:0}
+.ah-actions a strong{color:#5a6d84;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-actions a b{color:#a3b0c0;font-size:13px;font-weight:900}
+.ah-actions a.has strong{color:#0f2238}
+.ah-actions a.has b{min-width:22px;padding:2px 7px;border-radius:999px;background:#fff1e6;color:#d9570f;text-align:center;font-size:12px}
+.ah-actions a:active{background:#f6f9fc}
+.ah-ico{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef4fb;color:#3b82f6}
+.ah-ico.amber{background:#fff4e5;color:#d97706}.ah-ico.violet{background:#f1edff;color:#6d5ce8}.ah-ico.blue{background:#e9f3ff;color:#2563eb}.ah-ico.green{background:#e8f8f0;color:#16a36a}
+.ah-auto{display:flex;align-items:center;gap:6px;margin:0;color:#8090a5;font-size:11px;font-weight:600}
+.ah-auto svg{flex:none;color:#16a36a}
+.ah .admin-tg-link{margin-top:0;padding:9px 12px;gap:10px;border-radius:12px}
+.ah .admin-tg-icon{width:30px;height:30px;border-radius:9px}
+.ah .admin-tg-link small{display:none}
+.ah .admin-tg-btn{min-height:32px;padding:0 12px}
+.ah .admin-funnel{margin-top:0;padding:10px 12px;gap:9px;border-color:#e3eaf3;border-radius:12px}
+.ah .admin-funnel header{gap:10px}
+.ah .admin-funnel-icon{width:30px;height:30px;border-radius:9px}
+.ah .admin-funnel header small{display:none}
+.ah .admin-funnel ol{gap:5px}
+.ah .admin-funnel li{font-size:11.5px}
+@media (max-width:620px){.ah-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.admin-tg-link small.admin-tg-error,.ah .admin-tg-link small.admin-tg-error{display:block;color:#dc2626}
+.ah .admin-tg-link{grid-template-columns:auto minmax(0,1fr) auto!important}
+.ah .admin-tg-btn{grid-column:auto!important;min-height:32px;padding:0 12px;font-size:12px!important;line-height:1}
+.ah .admin-tg-link b{font-size:12.5px}
+.ah .admin-funnel header{grid-template-columns:auto minmax(0,1fr) auto!important}
+.ah .admin-funnel-days{grid-column:auto!important}
+.ah .admin-funnel-days button{padding:5px 8px;font-size:11px!important;line-height:1;min-height:0}
