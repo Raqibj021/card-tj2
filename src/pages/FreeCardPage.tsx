@@ -651,6 +651,7 @@ export default function FreeCardPage() {
             <div className="start-wallets">
               {([["dc", t.walletDc, WALLETS.dc, t.openDc], ["alif", t.walletAlif, WALLETS.alif, t.openAlif]] as const).map(([app, label, number, open]) => (
                 <div key={app} className={`start-wallet ${app}`}>
+                  <span className="start-bank-logo"><img src={app === "dc" ? "/banks/dc-bank.svg" : "/banks/alif.svg"} alt={app === "dc" ? "Dushanbe City Bank" : "Alif"} width={app === "dc" ? 74 : 74} height={app === "dc" ? 32 : 36} /></span>
                   <span className="start-wallet-id"><small>{label}</small><b>{fmtWallet(number)}</b></span>
                   <button type="button" className="start-wallet-copy" onClick={() => void copyWallet(number)}><Copy size={15} /> {t.copy}</button>
                   {isMobile() && <a className="start-wallet-open" href={walletLink(app)} onClick={() => void copyWallet(number)} rel="noreferrer">{open} <ArrowRight size={15} /></a>}

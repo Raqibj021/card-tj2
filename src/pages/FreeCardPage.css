@@ -322,3 +322,13 @@
 }
 .start-plans .free-actions .free-btn,.start-pay .free-actions .free-btn{white-space:nowrap}
 .start-plans .free-actions .free-ghost,.start-pay .free-actions .free-ghost{white-space:nowrap;font-size:15px}
+.start-bank-logo{flex:none;display:grid;place-items:center;width:64px;height:44px;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.start-bank-logo img{display:block;max-width:52px;max-height:28px;width:auto;height:auto}
+/* logo + number on the first row, copy + open on the second */
+.start-wallet .start-wallet-id{flex:1 1 150px}
+.start-wallet .start-wallet-copy{margin-left:0;min-height:46px}
+.start-wallet .start-wallet-open{flex:1 1 auto;flex-basis:auto}
+.start-wallet.dc{border-left-color:#0456a2}
+.start-wallet.dc .start-wallet-open{background:linear-gradient(135deg,#0456a2,#1a73d1)}
+.start-wallet.alif .start-wallet-open{background:linear-gradient(135deg,#00965a,#00af66)}
+.start-wallet.alif{border-left-color:#00af66}
