@@ -1,9 +1,11 @@
-import { Copy, Download, ImageUp, Send } from "lucide-react";
+import { Copy, Download, Image as ImageIcon, Loader2, Send, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { AdminCardDetails } from "../../lib/adminCardsRepository";
 import { renderInviteCardImage } from "../../lib/inviteCardImage";
+import { captureLiveCard } from "../../lib/liveCardShot";
+import { InstagramIcon, TelegramIcon } from "../../pages/FreeCardPage";
+import WhatsAppIcon from "../icons/WhatsAppIcon";
 import type { CardInvite } from "../../lib/inviteRepository";
-import "../../pages/AdminInvitesPage.css";
 
 const SITE = "https://vizora.tj";
 type Channel = "whatsapp" | "telegram" | "instagram";
@@ -37,6 +39,7 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
   const [shot, setShot] = useState<{ file: File; png: Blob; url: string } | null>(null);
   const [shotErr, setShotErr] = useState("");
   const [note, setNote] = useState("");
+  const [zoom, setZoom] = useState(false);
 
   const msg = lang2 === lang ? text : messageFor(card, lang2);
 
@@ -49,7 +52,7 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
           full_name: card.fullName, profession: card.specialistTitle || card.position, city: card.specialistCity || "",
           phone, whatsapp: phone, telegram, instagram, language: lang2, design: card.theme, photo_data: card.photo
         } as CardInvite;
-        const blob = await renderInviteCardImage(inv, link, null, true);
+        const blob = await captureLiveCard(card.slug, lang2).catch(() => renderInviteCardImage(inv, link, null, true));
         const file = new File([blob], `vizora-${card.slug}.jpg`, { type: "image/jpeg" });
         const bmp = await createImageBitmap(file);
         const canvas = document.createElement("canvas");
@@ -112,28 +115,34 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
     } catch { /* cancelled */ }
   };
 
+  const ok = channels.find((c) => c.key === channel)?.ok ?? false;
+  const icons = { whatsapp: <WhatsAppIcon size={16} />, telegram: <TelegramIcon size={16} />, instagram: <InstagramIcon size={16} /> };
+
   return (
     <section className="card-send">
-      <h3>Отправить визитку владельцу</h3>
-      {shot ? <img className="inv-shot" src={shot.url} alt="Фото визитки" /> : <div className="inv-shot inv-shot-wait">{shotErr ? `Не удалось сделать фото: ${shotErr}` : "Готовим фото визитки…"}</div>}
-      <div className="card-send-row">
-        <div className="inv-channels">
-          {channels.map((c) => <button key={c.key} type="button" disabled={!c.ok} className={`ch-${c.key}${channel === c.key ? " on" : ""}`} onClick={() => setChannel(c.key)}>{c.label}</button>)}
-        </div>
-        <div className="card-send-lang">
+      <div className="cs-top">
+        <button type="button" className="cs-thumb" disabled={!shot} onClick={() => setZoom(true)} title="Фото визитки">
+          {shot ? <img src={shot.url} alt="" /> : shotErr ? <ImageIcon size={18} /> : <Loader2 size={18} className="spin" />}
+        </button>
+        <div className="cs-title"><b>Отправить владельцу</b><small>{shot ? "Фото визитки готово" : shotErr ? "Фото не получилось" : "Готовим фото…"}</small></div>
+        <div className="cs-seg">
           {(["tj", "ru", "en"] as const).map((l) => <button key={l} type="button" className={lang2 === l ? "on" : ""} onClick={() => setLang2(l)}>{l.toUpperCase()}</button>)}
         </div>
       </div>
-      <div className="inv-row">
-        <button type="button" className="inv-btn primary" disabled={!shot || !channels.find((c) => c.key === channel)?.ok} onClick={() => void send(true)}><ImageUp size={16} /> С фото визитки</button>
-        <button type="button" className="inv-btn" disabled={!channels.find((c) => c.key === channel)?.ok} onClick={() => void send(false)}><Send size={16} /> Только текст</button>
+      <div className="cs-bar">
+        <div className="cs-seg cs-ch">
+          {channels.map((c) => <button key={c.key} type="button" title={c.label} disabled={!c.ok} className={`ch-${c.key}${channel === c.key ? " on" : ""}`} onClick={() => setChannel(c.key)}>{icons[c.key]}</button>)}
+        </div>
+        <button type="button" className="cs-send" disabled={!shot || !ok} onClick={() => void send(true)}><Send size={14} /> С фото</button>
+        <button type="button" className="cs-ico" title="Только текст" disabled={!ok} onClick={() => void send(false)}><Send size={15} /><i>T</i></button>
+        <button type="button" className="cs-ico" title="Копировать текст" onClick={() => void navigator.clipboard.writeText(msg).then(() => setNote("Текст скопирован"))}><Copy size={15} /></button>
+        <button type="button" className="cs-ico" title="Скачать фото" disabled={!shot} onClick={() => shot && download(shot.file)}><Download size={15} /></button>
+        <button type="button" className="cs-ico" title="Поделиться" disabled={!shot} onClick={() => void share()}><Share2 size={15} /></button>
       </div>
-      <div className="inv-row small">
-        <button type="button" className="inv-btn" onClick={() => void navigator.clipboard.writeText(msg).then(() => setNote("Текст скопирован"))}><Copy size={15} /> Текст</button>
-        <button type="button" className="inv-btn" disabled={!shot} onClick={() => shot && download(shot.file)}><Download size={15} /> Фото</button>
-        <button type="button" className="inv-btn" disabled={!shot} onClick={() => void share()}><Send size={15} /> Поделиться</button>
-      </div>
-      {note && <p className="inv-hint">{note}</p>}
+      {note && <p className="cs-note">{note}</p>}
+      {zoom && shot && (
+        <div className="cs-zoom" onClick={() => setZoom(false)} role="dialog" aria-label="Фото визитки"><img src={shot.url} alt="Фото визитки" /></div>
+      )}
     </section>
   );
 }

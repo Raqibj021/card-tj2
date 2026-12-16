@@ -712,3 +712,7 @@
   box-shadow: 0 10px 24px rgba(20,24,36,.18), inset 0 0 0 1px rgba(232,196,120,.45);
 }
 .profile-page.profile-creative .profile-main-card :is(.profile-save-button, .profile-nfc-button) svg { color: #e8c478 !important; }
+
+/* picture of the card taken for the admin (?shot=1): only the card itself */
+.card-shot .profile-toolbar,.card-shot .profile-footer,.card-shot .profile-powered,.card-shot .card-group-switch,.card-shot .toast,.card-shot .card-group-switch{display:none!important}
+.card-shot,.card-shot body{overflow:hidden}
