@@ -14,6 +14,7 @@ export interface CardRepository {
   save(draft: CardDraft, id?: string): Promise<DigitalCard>;
   remove(id: string): Promise<{ ok: boolean; message: string }>;
   incrementViews(id: string): void;
+  trackAction(id: string, kind: "save" | "call" | "whatsapp" | "telegram" | "share"): void;
   getPublicBySlug(slug: string): Promise<DigitalCard | undefined>;
   listRemote(): Promise<DigitalCard[]>;
   requestPublication(id: string): Promise<{ ok: boolean; message: string }>;
@@ -359,7 +360,18 @@ class LocalStorageCardRepository implements CardRepository {
           : card
       )
     );
-    if (supabase) void supabase.rpc("increment_card_views", { target_card_id: id });
+    // a Supabase query only runs once something awaits it — without .then() the view was never sent
+    if (supabase) void supabase.rpc("increment_card_views", { target_card_id: id }).then(() => undefined, () => undefined);
+  }
+
+  /** Counts what visitors do with a card (save, call, WhatsApp…), once per kind per visit. */
+  trackAction(id: string, kind: "save" | "call" | "whatsapp" | "telegram" | "share") {
+    try {
+      const key = `vizora.action.${id}.${kind}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch { /* storage can be unavailable */ }
+    if (supabase) void supabase.rpc("record_card_event", { target_card_id: id, event_kind: kind }).then(() => undefined, () => undefined);
   }
 
   async getPublicBySlug(slug: string) {

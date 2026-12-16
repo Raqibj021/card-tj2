@@ -417,6 +417,7 @@ export default function CardPage() {
 
   const saveContact = async (format: "google" | "file") => {
     if (savingContact || isLocked) return;
+    cardRepository.trackAction(card.id, "save");
     if (format === "google" && !contactClientId) {
       window.location.assign(googleContactUrl(card));
       return;
@@ -627,15 +628,15 @@ export default function CardPage() {
             </section>}
 
             <div className="profile-social-row profile-social-primary">
-              <a href={isLocked || !card.telegram ? undefined : socialUrl("telegram", card.telegram)} target={card.telegram ? "_blank" : undefined} rel="noreferrer" aria-label="Telegram" className={isLocked || !card.telegram ? "is-disabled" : undefined} onClick={!card.telegram ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><Send size={26} /></a>
-              <a href={isLocked || !card.whatsapp ? undefined : `https://wa.me/${sanitizePhone(card.whatsapp).replace("+", "")}`} target={card.whatsapp ? "_blank" : undefined} rel="noreferrer" aria-label="WhatsApp" className={isLocked || !card.whatsapp ? "is-disabled" : undefined} onClick={!card.whatsapp ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><WhatsAppIcon size={26} /></a>
+              <a href={isLocked || !card.telegram ? undefined : socialUrl("telegram", card.telegram)} target={card.telegram ? "_blank" : undefined} rel="noreferrer" aria-label="Telegram" className={isLocked || !card.telegram ? "is-disabled" : undefined} onClick={!card.telegram ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : () => cardRepository.trackAction(card.id, "telegram")}><Send size={26} /></a>
+              <a href={isLocked || !card.whatsapp ? undefined : `https://wa.me/${sanitizePhone(card.whatsapp).replace("+", "")}`} target={card.whatsapp ? "_blank" : undefined} rel="noreferrer" aria-label="WhatsApp" className={isLocked || !card.whatsapp ? "is-disabled" : undefined} onClick={!card.whatsapp ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : () => cardRepository.trackAction(card.id, "whatsapp")}><WhatsAppIcon size={26} /></a>
               <a href={isLocked || !card.instagram ? undefined : socialUrl("instagram", card.instagram)} target={card.instagram ? "_blank" : undefined} rel="noreferrer" aria-label="Instagram" className={isLocked || !card.instagram ? "is-disabled" : undefined} onClick={!card.instagram ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><Instagram size={26} /></a>
               <a href={isLocked || !card.facebook ? undefined : socialUrl("facebook", card.facebook)} target={card.facebook ? "_blank" : undefined} rel="noreferrer" aria-label="Facebook" className={isLocked || !card.facebook ? "is-disabled" : undefined} onClick={!card.facebook ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><Facebook size={26} /></a>
             </div>
 
             <div className="profile-contact-actions">
               {phoneNumbers.length > 0 && (phoneAction ? (
-                <a href={isLocked ? undefined : phoneAction} aria-label={t("call")} className="profile-contact-action"><Phone size={24} /><span>{t("call")}</span></a>
+                <a href={isLocked ? undefined : phoneAction} aria-label={t("call")} className="profile-contact-action" onClick={() => { if (!isLocked) cardRepository.trackAction(card.id, "call"); }}><Phone size={24} /><span>{t("call")}</span></a>
               ) : (
                 <button type="button" disabled={isLocked} onClick={() => setShowPhoneDialog(true)} className="profile-contact-action"><Phone size={24} /><span>{t("call")}</span><em>{phoneNumbers.length}</em></button>
               ))}
@@ -771,7 +772,7 @@ export default function CardPage() {
             <h2 id="phone-dialog-title">{labels.phoneNumbers}</h2>
             <div className="profile-dialog-options">
               {phoneNumbers.map((phone, index) => (
-                <a href={`tel:${sanitizePhone(phone)}`} key={phone} onClick={() => setShowPhoneDialog(false)}>
+                <a href={`tel:${sanitizePhone(phone)}`} key={phone} onClick={() => { cardRepository.trackAction(card.id, "call"); setShowPhoneDialog(false); }}>
                   <span><Phone size={22} /></span><div><small>{index === 0 ? t("phone") : t("secondPhone")}</small><strong>{phone}</strong></div>
                 </a>
               ))}
