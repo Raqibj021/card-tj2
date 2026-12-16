@@ -79,7 +79,7 @@ export default function AdminPage() {
           <h2>{attention ? `${attention} решений ожидают вас` : "Срочных решений нет"}</h2>
           <p>Система сама сохраняет заявки, ставит письма в очередь, считает показатели и готовит проверки.</p>
         </div>
-        <div className="admin-command-promo"><small>Стартовая акция</small><strong>{data.promotionClaimed} / {data.promotionLimit}</strong><span>мест акции занято</span></div>
+        <div className="admin-command-promo"><small>Оплаты на проверке</small><strong>{data.pendingPayments}</strong><span>ждут вашего решения</span></div>
       </section>
 
       <section className="admin-command-stats">
