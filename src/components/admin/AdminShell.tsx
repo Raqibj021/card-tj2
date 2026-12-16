@@ -6,6 +6,7 @@ import {
   Headphones,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Settings2,
   ShieldCheck,
   ShoppingBag
@@ -27,7 +28,8 @@ const navigation = [
   { to: "/admin/moderation", label: "Проверки", icon: ShieldCheck, count: "moderation" as const },
   { to: "/admin/payments", label: "Оплаты", icon: Banknote, count: "payments" as const },
   { to: "/admin/commerce", label: "Заказы", icon: ShoppingBag, count: "services" as const },
-  { to: "/admin/support", label: "Поддержка", icon: Headphones, count: "support" as const }
+  { to: "/admin/support", label: "Поддержка", icon: Headphones, count: "support" as const },
+  { to: "/admin/promo-posts", label: "Посты акции", icon: Megaphone }
 ];
 
 export default function AdminShell({

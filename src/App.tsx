@@ -24,6 +24,7 @@ import HelpWidget from "./components/HelpWidget";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PasswordRecoveryPage from "./pages/PasswordRecoveryPage";
 import ModerationPage from "./pages/ModerationPage";
+import AdminPromoPostsPage from "./pages/AdminPromoPostsPage";
 import VerificationPage from "./pages/VerificationPage";
 import OrganizationPublicPage from "./pages/OrganizationPublicPage";
 import OrganizationJoinPage from "./pages/OrganizationJoinPage";
@@ -156,6 +157,7 @@ export default function App() {
         <Route path="/admin/accounts" element={<AdminProtectedRoute><AdminAccountsPage /></AdminProtectedRoute>} />
         <Route path="/admin/cards" element={<AdminProtectedRoute><AdminCardsPage /></AdminProtectedRoute>} />
         <Route path="/admin/payments" element={<AdminProtectedRoute><AdminPaymentsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/promo-posts" element={<AdminProtectedRoute><AdminPromoPostsPage /></AdminProtectedRoute>} />
         <Route path="/admin/moderation" element={<AdminProtectedRoute><ModerationPage /></AdminProtectedRoute>} />
         <Route path="/admin/commerce" element={<AdminProtectedRoute><AdminCommercePage /></AdminProtectedRoute>} />
         <Route path="/admin/invites" element={<AdminProtectedRoute><AdminInvitesPage /></AdminProtectedRoute>} />
