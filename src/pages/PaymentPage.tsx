@@ -7,6 +7,7 @@ import { useApp } from "../context/AppContext";
 import { siteSettings, formatCard, type VisaSettings } from "../lib/siteSettings";
 
 import { WALLETS } from "../lib/startRepository";
+import { supabase } from "../lib/supabase";
 export default function PaymentPage() {
   const { language } = useApp();
   const c = {
@@ -33,6 +34,19 @@ export default function PaymentPage() {
   const [visa, setVisa] = useState<VisaSettings | null>(null);
   const [visaCopied, setVisaCopied] = useState(false);
   useEffect(() => { void siteSettings.visa().then(setVisa).catch(() => setVisa(null)); }, []);
+  /** Renewal in the last 30 days of a plan: 20% off (checked again on the server). */
+  const [renewal, setRenewal] = useState<{ eligible: boolean; plan?: string; price?: number; renewalPrice?: number; expiresAt?: string } | null>(null);
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.rpc("get_renewal_offer").then(({ data }) => setRenewal((data as typeof renewal) ?? null), () => setRenewal(null));
+  }, []);
+  const renewing = !!renewal?.eligible && renewal.plan === planKey && !organizationId;
+  const amountDue = renewing ? Number(renewal?.renewalPrice ?? plan.amount) : plan.amount;
+  const rn = {
+    ru: { badge: "Продление −20%", text: (d: string) => `Ваш тариф действует до ${d}. Продлите сейчас со скидкой — год добавится к текущему сроку.` },
+    tj: { badge: "Тамдид −20%", text: (d: string) => `Тарофаи шумо то ${d} эътибор дорад. Ҳозир бо тахфиф тамдид кунед — як сол ба муҳлати ҷорӣ илова мешавад.` },
+    en: { badge: "Renewal −20%", text: (d: string) => `Your plan runs until ${d}. Renew now with a discount — a year is added to the current term.` }
+  }[language];
   const vt = { ru: { title: "Оплата из-за рубежа — карта Visa", hint: "Переведите сумму в сомони или эквивалент в вашей валюте по курсу банка и загрузите чек ниже.", holder: "Получатель" }, tj: { title: "Пардохт аз хориҷа — корти Visa", hint: "Маблағро бо сомонӣ ё муодили он бо асъори худ гузаронед ва расидро дар поён бор кунед.", holder: "Гиранда" }, en: { title: "Paying from abroad — Visa card", hint: "Send the amount in somoni or the equivalent in your currency at your bank's rate, then upload the receipt below.", holder: "Recipient" } }[language];
   const [receiptName, setReceiptName] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -110,7 +124,7 @@ export default function PaymentPage() {
                     <div key={bank}><span className="payment-bank-logo"><img src={logo} alt={bank} /></span><span><small>{bank}</small><strong>{number}</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(number); setCopied(number); }}><Copy size={17} /> {copied === number ? c.copied : c.copy}</button></div>
                   ))}
                   {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
-                  <div><FileCheck2 size={21} /><span><small>{c.amount}</small><strong>{plan.amount} {c.currency}</strong></span></div>
+                  <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
                   <div><LockKeyhole size={21} /><span><small>{c.order}</small><strong>{language === "ru" ? "После отправки" : language === "tj" ? "Пас аз фиристодан" : "Assigned after submission"}</strong></span></div>
                 </div>
                 <form className="platform-form mt-7" onSubmit={submit}>
@@ -118,7 +132,7 @@ export default function PaymentPage() {
                     <label><span>{c.customer}</span><input name="customerName" required minLength={2} maxLength={100} pattern="[\p{L}\p{M} .'-]{2,100}" /></label>
                     <label><span>{c.phone}</span><input name="phone" type="tel" inputMode="tel" required placeholder="+992" pattern="\+?[0-9 ()-]{9,20}" /></label>
                     <label><span>{c.payer}</span><input name="payerName" required minLength={2} maxLength={100} pattern="[\p{L}\p{M} .'-]{2,100}" /></label>
-                    <label><span>{c.selected}</span><input value={`${plan.name} — ${plan.amount} ${c.currency}`} readOnly /></label>
+                    <label><span>{c.selected}</span><input value={`${plan.name} — ${amountDue} ${c.currency}${renewing ? ` (${rn.badge})` : ""}`} readOnly /></label>
                   </div>
                   <label className="receipt-upload">
                     <Upload size={23} />

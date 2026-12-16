@@ -5,6 +5,8 @@ import { createUuid } from "./id";
 
 export type StartPlan = "personal" | "specialist";
 export const START_PRICES = { personal: 20, specialist: 50, nfc: 45 } as const;
+/** NFC card price by quantity — same rule as public.nfc_unit_price on the server. */
+export const nfcUnitPrice = (qty: number) => (qty >= 5 ? 38 : qty >= 3 ? 40 : 45);
 /** Where the money goes. Shown with copy buttons on the payment step. */
 export const WALLETS = { dc: "084785555", alif: "929213537" } as const;
 

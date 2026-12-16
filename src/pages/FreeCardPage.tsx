@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Sparkles, Upload, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
@@ -14,7 +14,7 @@ import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
 import { nfcCardDesigns } from "../lib/nfcCardCatalog";
-import { START_PRICES, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
+import { START_PRICES, nfcUnitPrice, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
 type Lang = "tj" | "ru" | "en";
@@ -70,7 +70,7 @@ export const copy = {
     planPersonal: "Шахсӣ", planPersonalText: "Визитка танҳо барои шумо: пайванд, QR-код ва NFC. Онро худатон ба мизоҷон ва шарикон мефиристед.",
     planSpecialist: "Мутахассис", planSpecialistText: "Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
     best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
-    nfcTitle: "Кортҳои NFC-и Vizora", nfcText: "45 сомонӣ барои як корт. Тарҳ ва шумораро интихоб кунед — мо чоп карда месупорем.", nfcPick: "Тарҳи кортро интихоб кунед", nfcChosen: "Интихоб шуд: {n} адад — {s} сомонӣ", nfcAdd: "Илова", nfcPcs: "адад", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
+    companyTitle: "Барои ширкат", companyText: "Визиткаҳо барои ҳамаи кормандон бо як тарҳ — нархи махсус", nfcTitle: "Кортҳои NFC-и Vizora", nfcText: "Тарҳ ва шумораро интихоб кунед — мо чоп карда месупорем.", nfcTiers: ["1–2 адад · 45 с.", "3–4 адад · 40 с.", "5+ адад · 38 с."], nfcEach: "барои як корт", nfcPick: "Тарҳи кортро интихоб кунед", nfcChosen: "Интихоб шуд: {n} адад — {s} сомонӣ", nfcAdd: "Илова", nfcPcs: "адад", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
     payTitle: "Пардохт", payText: "Маблағро ба яке аз ҳамёнҳо гузаронед ва расидро бор кунед. Мо дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
     openDc: "Кушодани DC Next", openAlif: "Кушодани Alif", walletDc: "DC Next — ҳамён", walletAlif: "Alif — рақам", desktopHint: "Аз телефон гузаронед: барномаро кушоед, рақамро гузоред ва маблағро нависед.",
     customer: "Ному насаб", phoneLabel: "Телефон", payer: "Номи фиристандаи пул", payerHint: "Чӣ тавре ки дар расид навишта шудааст", receipt: "Бор кардани расид", receiptHint: "Скриншот ё PDF, то 5 МБ", submitPay: "Фиристодани расид",
@@ -106,7 +106,7 @@ export const copy = {
     planPersonal: "Личная", planPersonalText: "Визитка только для вас: ссылка, QR-код и NFC. Вы сами отправляете её клиентам и партнёрам.",
     planSpecialist: "Специалист", planSpecialistText: "Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
     best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
-    nfcTitle: "NFC-карты Vizora", nfcText: "45 сомони за карту. Выберите дизайн и количество — мы напечатаем и передадим.", nfcPick: "Выберите дизайн карты", nfcChosen: "Выбрано: {n} шт. — {s} сомони", nfcAdd: "Добавить", nfcPcs: "шт.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
+    companyTitle: "Для компании", companyText: "Визитки всем сотрудникам в едином стиле — особая цена", nfcTitle: "NFC-карты Vizora", nfcText: "Выберите дизайн и количество — мы напечатаем и передадим.", nfcTiers: ["1–2 шт · 45 с.", "3–4 шт · 40 с.", "5+ шт · 38 с."], nfcEach: "за карту", nfcPick: "Выберите дизайн карты", nfcChosen: "Выбрано: {n} шт. — {s} сомони", nfcAdd: "Добавить", nfcPcs: "шт.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
     payTitle: "Оплата", payText: "Переведите сумму на один из кошельков и загрузите чек. Проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
     openDc: "Открыть DC Next", openAlif: "Открыть Alif", walletDc: "DC Next — кошелёк", walletAlif: "Alif — номер", desktopHint: "Переведите с телефона: откройте приложение, вставьте номер и укажите сумму.",
     customer: "Имя и фамилия", phoneLabel: "Телефон", payer: "Имя отправителя платежа", payerHint: "Как указано в чеке", receipt: "Загрузить чек", receiptHint: "Скриншот или PDF, до 5 МБ", submitPay: "Отправить чек",
@@ -142,7 +142,7 @@ export const copy = {
     planPersonal: "Personal", planPersonalText: "A card just for you: link, QR code and NFC. You send it to clients and partners yourself.",
     planSpecialist: "Specialist", planSpecialistText: "Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
     best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
-    nfcTitle: "Vizora NFC cards", nfcText: "45 somoni per card. Pick designs and quantities — we print them and hand them over.", nfcPick: "Pick a card design", nfcChosen: "Selected: {n} pcs — {s} somoni", nfcAdd: "Add", nfcPcs: "pcs", total: "Total", toPay: "To payment", editCard: "Edit",
+    companyTitle: "For a company", companyText: "Cards for every employee in one style — special price", nfcTitle: "Vizora NFC cards", nfcText: "Pick designs and quantities — we print them and hand them over.", nfcTiers: ["1–2 pcs · 45 s.", "3–4 pcs · 40 s.", "5+ pcs · 38 s."], nfcEach: "per card", nfcPick: "Pick a card design", nfcChosen: "Selected: {n} pcs — {s} somoni", nfcAdd: "Add", nfcPcs: "pcs", total: "Total", toPay: "To payment", editCard: "Edit",
     payTitle: "Payment", payText: "Send the amount to one of the wallets and upload the receipt. We review it within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
     openDc: "Open DC Next", openAlif: "Open Alif", walletDc: "DC Next — wallet", walletAlif: "Alif — number", desktopHint: "Pay from your phone: open the app, paste the number and enter the amount.",
     customer: "Full name", phoneLabel: "Phone", payer: "Payment sender’s name", payerHint: "As shown on the receipt", receipt: "Upload receipt", receiptHint: "Screenshot or PDF, up to 5 MB", submitPay: "Send receipt",
@@ -236,7 +236,9 @@ export default function FreeCardPage() {
   const design = freeCardDesigns[designIdx];
   const price = START_PRICES[plan];
   const nfcQty = Object.values(basket).reduce((sum, n) => sum + n, 0);
-  const nfcSum = nfc ? nfcQty * START_PRICES.nfc : 0;
+  const nfcUnit = nfcUnitPrice(nfcQty);
+  const nfcSum = nfc ? nfcQty * nfcUnit : 0;
+  const nfcSaved = nfcQty * START_PRICES.nfc - nfcQty * nfcUnit;
   const due = price + nfcSum;
   const setQty = (id: string, n: number) => setBasket((b) => {
     const next = { ...b };
@@ -636,6 +638,9 @@ export default function FreeCardPage() {
                 {category?.requiresLicense && <small>{t.licenseNote}</small>}
               </label>
             )}
+            <Link className="start-company" to="/organizations">
+              <span><b>{t.companyTitle}</b><small>{t.companyText}</small></span><ArrowRight size={16} />
+            </Link>
             <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} aria-expanded={nfc} onClick={() => { setNfc((v) => !v); setError(""); }}>
               <i>{nfc && <Check size={14} />}</i>
               <span><b>+ {t.nfcTitle}</b><small>{t.nfcText}</small></span>
@@ -643,6 +648,11 @@ export default function FreeCardPage() {
             </button>
             {nfc && (
               <div className="start-nfc-shop">
+                <div className="start-nfc-tiers" aria-label="Цены">
+                  {t.nfcTiers.map((tier, i) => (
+                    <span key={tier} className={(i === 0 && nfcQty > 0 && nfcQty < 3) || (i === 1 && nfcQty >= 3 && nfcQty < 5) || (i === 2 && nfcQty >= 5) ? "on" : ""}>{tier}</span>
+                  ))}
+                </div>
                 <small className="start-nfc-hint">{t.nfcPick}</small>
                 <div className="start-nfc-grid">
                   {nfcCardDesigns.map((d) => {
@@ -669,7 +679,7 @@ export default function FreeCardPage() {
                 </div>
                 {nfcQty > 0 && (
                   <div className="start-nfc-sum">
-                    <span>{t.nfcChosen.replace("{n}", String(nfcQty)).replace("{s}", String(nfcQty * START_PRICES.nfc))}</span>
+                    <span>{t.nfcChosen.replace("{n}", String(nfcQty)).replace("{s}", String(nfcQty * nfcUnit))}{nfcSaved > 0 && <em className="start-nfc-save">−{nfcSaved} {t.currency}</em>}</span>
                     <small>{Object.entries(basket).map(([id, n]) => `${nfcCardDesigns.find((d) => d.id === id)?.title[lang] ?? id} × ${n}`).join(" · ")}</small>
                   </div>
                 )}
