@@ -298,7 +298,12 @@ export default function CardPage() {
     w.__vizoraShot = async () => {
       await new Promise((r) => setTimeout(r, 700));
       await document.fonts.ready;
-      await Promise.all(Array.from(document.images).map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
+      // lazy pictures in a hidden frame may never start loading: ask for them now, and never wait forever
+      document.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+      await Promise.race([
+        Promise.all(Array.from(document.images).map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })))),
+        new Promise((r) => setTimeout(r, 8000))
+      ]);
       const { toJpeg } = await import("html-to-image");
       const node = document.querySelector(".profile-page") as HTMLElement;
       const bg = getComputedStyle(document.body).backgroundColor || "#06142e";

@@ -134,7 +134,6 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
           {channels.map((c) => <button key={c.key} type="button" title={c.label} disabled={!c.ok} className={`ch-${c.key}${channel === c.key ? " on" : ""}`} onClick={() => setChannel(c.key)}>{icons[c.key]}</button>)}
         </div>
         <button type="button" className="cs-send" disabled={!shot || !ok} onClick={() => void send(true)}><Send size={14} /> С фото</button>
-        <button type="button" className="cs-ico" title="Только текст" disabled={!ok} onClick={() => void send(false)}><Send size={15} /><i>T</i></button>
         <button type="button" className="cs-ico" title="Копировать текст" onClick={() => void navigator.clipboard.writeText(msg).then(() => setNote("Текст скопирован"))}><Copy size={15} /></button>
         <button type="button" className="cs-ico" title="Скачать фото" disabled={!shot} onClick={() => shot && download(shot.file)}><Download size={15} /></button>
         <button type="button" className="cs-ico" title="Поделиться" disabled={!shot} onClick={() => void share()}><Share2 size={15} /></button>
