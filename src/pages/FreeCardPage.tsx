@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Sparkles, Upload, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Share2, Sparkles, Upload, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import BrandLogo from "../components/BrandLogo";
@@ -50,7 +50,7 @@ export const copy = {
     heroText: "Тарҳро интихоб кунед ва ба чанд савол ҷавоб диҳед — визиткаи шумо бо пайванд, QR-код ва NFC тайёр мешавад.",
     start: "Оғоз кардан", next: "Давом", back: "Бозгашт", skip: "Гузарондан", send: "Сохтани визитка", sending: "Фиристода мешавад…",
     swipe: "Тарҳро варақ занед",
-    photo: "Акс илова кунед", photoChange: "Акси дигар", photoRemove: "Нест кардан", save: "Нигоҳ доштани тамос", call: "Занг", kicker: "ВИЗИТКАИ ЭЛЕКТРОНӢ", 
+    photo: "Акс илова кунед", photoChange: "Акси дигар", photoRemove: "Нест кардан", save: "Нигоҳ доштани тамос", call: "Занг", shareCard: "Мубодила", kicker: "ВИЗИТКАИ ЭЛЕКТРОНӢ", 
     steps: [
       { q: "Шиносоӣ кунем! Номи шумо чист?", hint: "Ном ва насаб, тавре ки дар визитка бошад", ph: "Масалан: Фарҳод Каримов" },
       { q: "Акси худро илова кунед 📷", hint: "Визитка бо акс бештар бовар ба вуҷуд меорад. Ихтиёрӣ", ph: "" },
@@ -86,7 +86,7 @@ export const copy = {
     heroText: "Выберите дизайн и ответьте на пару вопросов — визитка со ссылкой, QR-кодом и NFC будет готова.",
     start: "Начать", next: "Дальше", back: "Назад", skip: "Пропустить", send: "Создать визитку", sending: "Отправляем…",
     swipe: "Листайте дизайн",
-    photo: "Добавить фото", photoChange: "Сменить фото", photoRemove: "Убрать", save: "Сохранить контакт", call: "Позвонить", kicker: "ЦИФРОВАЯ ВИЗИТКА", 
+    photo: "Добавить фото", photoChange: "Сменить фото", photoRemove: "Убрать", save: "Сохранить контакт", call: "Позвонить", shareCard: "Поделиться", kicker: "ЦИФРОВАЯ ВИЗИТКА", 
     steps: [
       { q: "Давайте знакомиться! Как вас зовут?", hint: "Имя и фамилия, как на визитке", ph: "Например: Фарход Каримов" },
       { q: "Добавьте своё фото 📷", hint: "Визитке с фото доверяют больше. Необязательно", ph: "" },
@@ -122,7 +122,7 @@ export const copy = {
     heroText: "Pick a design and answer a few questions — your card with a link, QR code and NFC will be ready.",
     start: "Get started", next: "Next", back: "Back", skip: "Skip", send: "Create my card", sending: "Sending…",
     swipe: "Swipe designs",
-    photo: "Add photo", photoChange: "Change photo", photoRemove: "Remove", save: "Save contact", call: "Call", kicker: "DIGITAL CARD", 
+    photo: "Add photo", photoChange: "Change photo", photoRemove: "Remove", save: "Save contact", call: "Call", shareCard: "Share", kicker: "DIGITAL CARD", 
     steps: [
       { q: "Nice to meet you! What's your name?", hint: "First and last name, as on the card", ph: "e.g. Farhod Karimov" },
       { q: "Add your photo 📷", hint: "People trust cards with a photo more. Optional", ph: "" },
@@ -600,7 +600,7 @@ export default function FreeCardPage() {
               </div>
               <div className="free-acts">
                 <span className={digits(form.phone).length ? "on" : ""}><Phone size={16} />{t.call}</span>
-                <span className={form.city ? "on" : ""}><MapPin size={16} />{form.city || "—"}</span>
+                <span className="on"><Share2 size={16} />{t.shareCard}</span>
               </div>
               <div className="free-save"><UserPlus size={17} /> {t.save}</div>
             </div>
