@@ -112,6 +112,11 @@ export default function InviteFriendsPage() {
             </div>
           )}
 
+          <figure className="invite-preview">
+            <img src={IMAGE} alt="" />
+            <figcaption><small>{t.preview}</small><span>{msg}</span></figcaption>
+          </figure>
+
           <button type="button" className="free-btn invite-main" onClick={() => void shareWithPhoto()}>
             <Share2 size={20} /> <span><b>{t.withPhoto}</b><small>{t.withPhotoSub}</small></span>
           </button>
