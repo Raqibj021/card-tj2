@@ -1,4 +1,4 @@
-import { ArrowUpRight, QrCode, Smartphone, UserCheck } from "lucide-react";
+import { QrCode, Smartphone, UserCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -9,7 +9,7 @@ type Showcase = { cards: number; specialists: number; views: number; examples: E
 const copy = {
   ru: {
     cards: "визиток уже работают", specialists: "специалистов в каталоге", views: "просмотров визиток",
-    live: "Уже на Vizora", liveHint: "Настоящие визитки — нажмите, чтобы открыть",
+    live: "Уже на Vizora", liveHint: "Специалисты, которые уже пользуются Vizora",
     how: "Как это работает",
     steps: [
       { t: "Создаёте за минуту", d: "Имя, фото, профессия и контакты — без дизайнера." },
@@ -20,7 +20,7 @@ const copy = {
   },
   tj: {
     cards: "визитка аллакай кор мекунад", specialists: "мутахассис дар феҳрист", views: "тамошои визиткаҳо",
-    live: "Аллакай дар Vizora", liveHint: "Визиткаҳои воқеӣ — барои кушодан пахш кунед",
+    live: "Аллакай дар Vizora", liveHint: "Мутахассисоне, ки аллакай аз Vizora истифода мебаранд",
     how: "Чӣ тавр кор мекунад",
     steps: [
       { t: "Дар 1 дақиқа месозед", d: "Ном, акс, касб ва тамосҳо — бе дизайнер." },
@@ -31,7 +31,7 @@ const copy = {
   },
   en: {
     cards: "cards already live", specialists: "specialists in the directory", views: "card views",
-    live: "Already on Vizora", liveHint: "Real cards — tap to open",
+    live: "Already on Vizora", liveHint: "Specialists already using Vizora",
     how: "How it works",
     steps: [
       { t: "Create it in a minute", d: "Name, photo, profession and contacts — no designer needed." },
@@ -93,12 +93,11 @@ export default function StartTrust({ lang }: { lang: Lang }) {
           <small>{t.liveHint}</small>
           <div className="start-live-row">
             {data.examples.map((e) => (
-              <a key={e.slug} href={`/${e.slug}`} target="_blank" rel="noreferrer" className="start-live-card">
+              <div key={e.slug} className="start-live-card">
                 <span className="start-live-photo">{e.photo ? <img src={e.photo} alt="" loading="lazy" /> : initials(e.name)}</span>
                 <b>{e.name}</b>
                 <small>{cleanTitle(e.title)}</small>
-                <ArrowUpRight size={14} />
-              </a>
+              </div>
             ))}
           </div>
         </div>
