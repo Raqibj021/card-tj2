@@ -106,6 +106,53 @@ async function deliverWithTelegram(
   return `telegram-${String(result.result?.message_id ?? Date.now())}`;
 }
 
+/** A new payment for an admin who linked Telegram: the receipt itself, the details and decision buttons. */
+async function deliverPaymentAlert(
+  botToken: string,
+  chatId: string,
+  // deno-lint-ignore no-explicit-any
+  client: any,
+  message: OutboxMessage
+) {
+  const p = message.payload;
+  const orderId = String(p.orderId ?? "");
+  const lines = String(p.message ?? "").split(" · ").filter(Boolean);
+  const caption = [`💳 <b>${escapeTg(String(p.title ?? "Новая оплата"))}</b>`, "", ...lines.map(escapeTg)].join("\n").slice(0, 1000);
+  const reply_markup = {
+    inline_keyboard: [[
+      { text: "✅ Одобрить", callback_data: `ap:${orderId}` },
+      { text: "✖️ Отклонить", callback_data: `rj:${orderId}` }
+    ], [{ text: "Открыть в админке", url: "https://vizora.tj/admin/payments" }]]
+  };
+  const receiptPath = String(p.receiptPath ?? "");
+  let receiptUrl = "";
+  if (receiptPath) {
+    const { data } = await client.storage.from("payment-receipts").createSignedUrl(receiptPath, 600);
+    receiptUrl = data?.signedUrl ?? "";
+  }
+  const isPdf = /\.pdf$/i.test(receiptPath);
+  const method = receiptUrl ? (isPdf ? "sendDocument" : "sendPhoto") : "sendMessage";
+  const body: Record<string, unknown> = { chat_id: chatId, parse_mode: "HTML", reply_markup };
+  if (method === "sendMessage") body.text = caption;
+  else { body[isPdf ? "document" : "photo"] = receiptUrl; body.caption = caption; }
+  let response = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body)
+  });
+  let result = await response.json().catch(() => ({}));
+  if ((!response.ok || result.ok !== true) && method !== "sendMessage") {
+    // the photo could not be fetched by Telegram: send the details anyway
+    response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, parse_mode: "HTML", reply_markup, text: caption })
+    });
+    result = await response.json().catch(() => ({}));
+  }
+  if (!response.ok || result.ok !== true) throw new Error(`Telegram: ${String(result.description ?? `HTTP ${response.status}`)}`);
+  return `telegram-${String(result.result?.message_id ?? Date.now())}`;
+}
+
+const escapeTg = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -166,7 +213,9 @@ Deno.serve(async (request) => {
       if (chatId) {
         const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
         if (!botToken) throw new Error("TELEGRAM_BOT_TOKEN is not set");
-        const providerMessageId = await deliverWithTelegram(botToken, chatId, renderTelegram(message, siteUrl));
+        const providerMessageId = message.template_key === "admin_new_payment"
+          ? await deliverPaymentAlert(botToken, chatId, client, message)
+          : await deliverWithTelegram(botToken, chatId, renderTelegram(message, siteUrl));
         const { error } = await client.from("email_outbox").update({
           status: "sent",
           sent_at: new Date().toISOString(),
