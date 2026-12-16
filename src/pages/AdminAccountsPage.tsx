@@ -116,9 +116,9 @@ export default function AdminAccountsPage() {
 
   return (
     <AdminShell compact
-      title="Пользователи и организации"
-      description="Контроль аккаунтов, корпоративных структур, сотрудников и связанных визиток. Система автоматически отмечает подозрительные совпадения."
-      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /> Обновить</button>}
+      title="Аккаунты"
+      description="Пользователи, организации и совпадения."
+      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={16} /><span className="admin-btn-label">Обновить</span></button>}
     >
       <div className="admin-records-workspace accounts-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}

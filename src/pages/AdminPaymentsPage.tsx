@@ -94,8 +94,8 @@ export default function AdminPaymentsPage() {
     catch (error) { setNotice(error instanceof Error ? error.message : "Документ не найден"); }
   };
 
-  return <AdminShell compact title="Заявки, оплаты и публикация" description="Чек, визитка и документы собраны в одной заявке. Одно решение активирует тариф и публикует визитку."
-    actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw size={16}/> Обновить</button>}>
+  return <AdminShell compact title="Оплаты" description="Одно решение активирует тариф и публикует визитку."
+    actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw size={16}/><span className="admin-btn-label">Обновить</span></button>}>
     <div className="admin-subpage commerce-console admin-records-workspace">
       {notice && <div className="commerce-alert">{notice}<button onClick={() => setNotice("")}><X size={16}/></button></div>}
 

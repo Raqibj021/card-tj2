@@ -71,8 +71,8 @@ export default function ModerationPage() {
   const reports = useRecordPage([...workspace.reports].filter(c=>matches(c.cardName,c.reason,c.details,c.reporter)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),reset);
   const history = useRecordPage([...workspace.audit].filter(c=>matches(actionLabel(c.action),c.action,JSON.stringify(c.details))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),reset);
   return (
-    <AdminShell compact title="Проверки и безопасность" description="Автоматические сигналы собираются в очередь. Окончательное решение принимает только главный администратор."
-      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={17} /> Обновить</button>}>
+    <AdminShell compact title="Проверки" description="Визитки, документы и жалобы на проверку."
+      actions={<button className="admin-toolbar-button" onClick={() => void refresh()} disabled={loading}><RefreshCw className={loading ? "spin" : ""} size={17} /><span className="admin-btn-label">Обновить</span></button>}>
       <div className="admin-records-workspace moderation-workspace">
       {notice && <div className="admin-workspace-notice">{notice}</div>}
       <section className="moderation-stats">

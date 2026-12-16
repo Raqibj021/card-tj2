@@ -16,6 +16,7 @@ import BrandLogo from "../BrandLogo";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { adminCountsChangedEvent, adminNotificationRepository, emptyAdminNavCounts } from "../../lib/adminNotificationRepository";
 import "./AdminTypography.css";
+import "./AdminCompact.css";
 import AdminCardSound from "./AdminCardSound";
 
 const navigation = [
@@ -24,8 +25,8 @@ const navigation = [
   { to: "/admin/cards", label: "Визитки", icon: ContactRound, count: "cards" as const },
   { to: "/admin/invites", label: "Архив заявок", icon: Archive, count: "invites" as const },
   { to: "/admin/moderation", label: "Проверки", icon: ShieldCheck, count: "moderation" as const },
-  { to: "/admin/payments", label: "Заявки и оплаты", icon: Banknote, count: "payments" as const },
-  { to: "/admin/commerce", label: "Заказы услуг", icon: ShoppingBag, count: "services" as const },
+  { to: "/admin/payments", label: "Оплаты", icon: Banknote, count: "payments" as const },
+  { to: "/admin/commerce", label: "Заказы", icon: ShoppingBag, count: "services" as const },
   { to: "/admin/support", label: "Поддержка", icon: Headphones, count: "support" as const }
 ];
 
@@ -95,8 +96,8 @@ export default function AdminShell({
           <button type="button" onClick={() => void signOut()}><LogOut size={20} /><span>Выйти</span></button>
         </div>
         <header className="admin-workspace-header">
-          <div><small>VIZORA ADMINISTRATION</small><h1>{title}</h1><p>{description}</p></div>
-          <div className="admin-workspace-actions">{actions}<AdminCardSound /><Link to="/" target="_blank">Открыть сайт</Link></div>
+          <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
+          <div className="admin-workspace-actions">{actions}<AdminCardSound /><Link to="/" target="_blank" className="admin-open-site">Открыть сайт</Link></div>
         </header>
         {children}
       </section>
