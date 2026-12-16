@@ -216,8 +216,8 @@ export default function AdminInvitesPage() {
 
   return (
     <AdminShell compact
-      title="Акция запуска"
-      description="Участники стартовой акции (50 мест). Новые заявки теперь идут через «Оплаты». Нажмите на имя, чтобы открыть заявку и отправить сообщение."
+      title="Архив заявок"
+      description="Заявки, поданные до перехода на платные тарифы. Новые клиенты оформляют визитку и оплату сами — они в разделе «Оплаты». Нажмите на имя, чтобы открыть заявку."
       actions={<button className="admin-toolbar-button" disabled={busy === "refresh"} onClick={() => void refresh()}><RefreshCw className={busy === "refresh" ? "spin" : ""} size={16} /> Обновить</button>}
     >
       <div className="admin-subpage inv-page admin-records-workspace invites-workspace">
@@ -238,7 +238,7 @@ export default function AdminInvitesPage() {
 
         {notice && <div className="inv-notice"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Скрыть"><X size={14} /></button></div>}
 
-        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск участников акции" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя, телефон, профессия или город" /></label><span>Найдено: {list.length}</span></div>
+        <div className="workspace-filter-bar"><label className="record-search"><Search size={16}/><input aria-label="Поиск в архиве заявок" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя, телефон, профессия или город" /></label><span>Найдено: {list.length}</span></div>
         <div className="workspace-list-panel"><ul className="inv-list">
           {list.length === 0 && <li className="inv-empty">Ничего не найдено. Форма заявки: <b>{SITE}/free</b></li>}
           {invitePage.items.map((inv) => (

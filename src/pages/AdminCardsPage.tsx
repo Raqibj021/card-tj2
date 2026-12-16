@@ -104,6 +104,7 @@ export default function AdminCardsPage() {
       rejected: "Данные визитки не прошли проверку. Уточните информацию и отправьте заявку повторно."
     };
     if (decision === "approved" && !window.confirm(`Одобрить визитку «${card.fullName || card.slug}» и активировать QR-код?`)) return;
+    if (decision === "rejected" && !window.confirm(`Отклонить и полностью удалить визитку «${card.fullName || card.slug}»? Пользователь получит причину отказа. Восстановить визитку будет нельзя.`)) return;
     const note = decision === "approved" ? "" : window.prompt(prompts[decision], defaults[decision])?.trim() ?? "";
     if (decision !== "approved" && note.length < 3) {
       setNotice("Для исправления или отклонения обязательно укажите причину.");
@@ -113,7 +114,7 @@ export default function AdminCardsPage() {
       await adminCardsRepository.review(card.id, decision, note);
       setDetails(null);
       await refresh();
-      setNotice(decision === "approved" ? "Визитка одобрена. QR-код активирован." : "Решение сохранено и отправлено пользователю.");
+      setNotice(decision === "approved" ? "Визитка одобрена. QR-код активирован." : decision === "rejected" ? "Визитка отклонена и удалена. Причина отправлена пользователю." : "Решение сохранено и отправлено пользователю.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Не удалось сохранить решение.");
     }
@@ -142,7 +143,7 @@ export default function AdminCardsPage() {
           </select>
           <select aria-label="Статус визиток" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="all">Любой статус</option><option value="draft">Черновики</option><option value="pending">На проверке</option>
-            <option value="approved">Одобренные</option><option value="changes_requested">Нужны изменения</option><option value="rejected">Отклонённые</option><option value="suspended">Приостановленные</option>
+            <option value="approved">Одобренные</option><option value="changes_requested">Нужны изменения</option><option value="suspended">Приостановленные</option>
           </select>
         </header>
         <div className="admin-card-list">
@@ -251,7 +252,7 @@ function CardDrawer({ card, editing, onEdit, onCancelEdit, onSave, onClose, onDe
           <RotateCcw size={17} /> Вернуть на исправление
         </button>
         <button type="button" className="admin-review-button is-reject" onClick={() => onReview("rejected")}>
-          <XCircle size={17} /> Отклонить
+          <XCircle size={17} /> Отклонить и удалить
         </button>
       </section>
     )}
