@@ -65,3 +65,21 @@
 .invite-foot .invite-copy,.invite-foot .invite-back{white-space:nowrap}
 .invite-ref-link button{width:42px;justify-content:center;padding:0}
 .invite-ref-link code{font-size:12.5px;padding:9px 10px}
+
+/* ---- full screen: the panel fills the phone, the preview takes the free space ---- */
+.invite-page{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-bottom:0}
+.invite-page .free-top{flex:none}
+.invite-wrap{flex:1;min-height:0;display:flex;padding:4px 12px 12px}
+.invite-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.invite-panel>*{flex:none}
+.invite-preview{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0;padding:8px;gap:8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);overflow:hidden;grid-template-columns:none}
+.invite-preview img{flex:0 1 auto;width:100%;height:auto;min-height:0;max-height:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px}
+.invite-preview figcaption{flex:1 1 0;min-height:0;overflow:hidden;padding:0 4px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.invite-preview figcaption small{display:block;margin-bottom:3px;color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.invite-preview figcaption span{display:block;white-space:pre-wrap;font-size:13px;line-height:1.4;color:rgba(246,248,255,.88)}
+.invite-main{min-height:58px}
+.invite-net{padding:13px 0}
+.invite-net svg{width:30px;height:30px}
+/* very short screens: drop the preview rather than scroll */
+@media (max-height:600px){.invite-preview{display:none}}
+.invite-page .free-top{width:100%;box-sizing:border-box;align-self:stretch}
