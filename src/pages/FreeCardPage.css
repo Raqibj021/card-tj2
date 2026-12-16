@@ -465,3 +465,9 @@
 .start-live-photo img{width:100%;height:100%;object-fit:cover}
 .start-live-card b{width:100%;font-size:12.5px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .start-live-card small{width:100%;color:#a6b4d6;font-size:11px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* fallback picture with a working QR: full-colour code and a link that stays inside the frame */
+.invite-shot-qr.is-live .invite-shot-qr-box{padding:6px}
+.invite-shot-qr.is-live .invite-shot-qr-box img{opacity:1;filter:none}
+.invite-shot-qr.is-live div:last-child{min-width:0}
+.invite-shot-qr.is-live small{overflow-wrap:anywhere}

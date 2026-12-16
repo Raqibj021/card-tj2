@@ -54,7 +54,7 @@ function Shot({ inv, qr, placesLeft, liveUrl }: { inv: CardInvite; qr: string; p
             <span className={inv.city ? "on" : ""}><MapPin size={16} />{inv.city || "—"}</span>
           </div>
           <div className="free-save"><UserPlus size={17} /> {t.save}</div>
-          <div className="invite-shot-qr">
+          <div className={`invite-shot-qr${liveUrl ? " is-live" : ""}`}>
             <div className="invite-shot-qr-box">
               <img src={qr} alt="" />
               {!liveUrl && <span>{x.demo}</span>}

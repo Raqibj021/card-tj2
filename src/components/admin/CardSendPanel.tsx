@@ -40,6 +40,7 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
   const [shotErr, setShotErr] = useState("");
   const [note, setNote] = useState("");
   const [zoom, setZoom] = useState(false);
+  const [shortReason, setShortReason] = useState("");
 
   const msg = lang2 === lang ? text : messageFor(card, lang2);
 
@@ -52,7 +53,12 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
           full_name: card.fullName, profession: card.specialistTitle || card.position, city: card.specialistCity || "",
           phone, whatsapp: phone, telegram, instagram, language: lang2, design: card.theme, photo_data: card.photo
         } as CardInvite;
-        const blob = await captureLiveCard(card.slug, lang2).catch(() => renderInviteCardImage(inv, link, null, true));
+        let short = "";
+        const blob = await captureLiveCard(card.slug, lang2).catch((e: unknown) => {
+          short = e instanceof Error ? e.message : String(e);
+          return renderInviteCardImage(inv, link, null, true);
+        });
+        if (alive) setShortReason(short);
         const file = new File([blob], `vizora-${card.slug}.jpg`, { type: "image/jpeg" });
         const bmp = await createImageBitmap(file);
         const canvas = document.createElement("canvas");
@@ -124,7 +130,7 @@ export default function CardSendPanel({ card }: { card: AdminCardDetails }) {
         <button type="button" className="cs-thumb" disabled={!shot} onClick={() => setZoom(true)} title="Фото визитки">
           {shot ? <img src={shot.url} alt="" /> : shotErr ? <ImageIcon size={18} /> : <Loader2 size={18} className="spin" />}
         </button>
-        <div className="cs-title"><b>Отправить владельцу</b><small>{shot ? "Фото визитки готово" : shotErr ? "Фото не получилось" : "Готовим фото…"}</small></div>
+        <div className="cs-title"><b>Отправить владельцу</b><small title={shortReason}>{shot ? (shortReason ? `Короткое фото (${shortReason})` : "Фото визитки готово") : shotErr ? "Фото не получилось" : "Готовим фото… до 30 сек"}</small></div>
         <div className="cs-seg">
           {(["tj", "ru", "en"] as const).map((l) => <button key={l} type="button" className={lang2 === l ? "on" : ""} onClick={() => setLang2(l)}>{l.toUpperCase()}</button>)}
         </div>
