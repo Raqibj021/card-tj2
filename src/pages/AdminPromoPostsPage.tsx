@@ -2,6 +2,7 @@ import { Copy, Download, Instagram, Loader2, Megaphone, RefreshCw, Send, X } fro
 import { toJpeg } from "html-to-image";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
+import { makePromoVideo } from "../lib/promoVideo";
 import { adminSupabase as supabase } from "../lib/supabase";
 import "../components/admin/AdminRecords.css";
 import "./AdminWorkspacePolish.css";
@@ -113,6 +114,21 @@ export default function AdminPromoPostsPage() {
   const [shots, setShots] = useState<{ slug: string; files: File[]; urls: string[] } | null>(null);
   const [closed, setClosed] = useState<Partial<Record<string, File>>>({});
   const [fmt, setFmt] = useState<Fmt>("post");
+  const [vLang, setVLang] = useState<Lang>("ru");
+  const [video, setVideo] = useState<{ file: File; url: string } | null>(null);
+  const [vProgress, setVProgress] = useState<number | null>(null);
+  const makeVideo = async () => {
+    setVideo(null); setVProgress(0);
+    try {
+      const file = await makePromoVideo(people, vLang, setVProgress);
+      setVideo({ file, url: URL.createObjectURL(file) });
+    } catch (e) { setError(`Видео: ${e instanceof Error ? e.message : String(e)}`); }
+    finally { setVProgress(null); }
+  };
+  const shareVideo = async () => {
+    if (!video) return;
+    try { if (navigator.canShare?.({ files: [video.file] })) await navigator.share({ files: [video.file] }); else download(video.file); } catch { /* closed */ }
+  };
   const [note, setNote] = useState("");
   const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("vizora.promoPostsDone") || "[]"); } catch { return []; } });
 
@@ -186,6 +202,15 @@ export default function AdminPromoPostsPage() {
       actions={<button className="admin-toolbar-button" onClick={() => window.location.reload()}><RefreshCw size={16} /><span className="admin-btn-label">Обновить</span></button>}>
       <div className="admin-records-workspace pp-page">
         <p className="pp-hint"><Megaphone size={14} /> Нажмите на человека: появятся 2 фото (победитель + «Акция завершена 50/50») и готовый текст. Опубликовано: {done.length} из {people.length} · с Instagram: {withIg}</p>
+        <div className="pp-video">
+          <b>🎬 Видео 9:16 — для Stories и Reels</b>
+          <div className="pp-fmt">{(["ru", "tj"] as const).map((l) => <button key={l} type="button" className={vLang === l ? "on" : ""} onClick={() => setVLang(l)}>{l.toUpperCase()}</button>)}</div>
+          <button type="button" className="pp-main" disabled={!people.length || vProgress !== null} onClick={() => void makeVideo()}>
+            {vProgress !== null ? <><Loader2 size={15} className="spin" /> Записываем… {Math.round(vProgress * 100)}%</> : "Сделать видео (14 сек)"}
+          </button>
+          {vProgress !== null && <small>Не закрывайте и не сворачивайте страницу, пока идёт запись.</small>}
+          {video && <><video src={video.url} controls playsInline muted /><div className="pp-actions"><button type="button" className="pp-main" onClick={() => void shareVideo()}><Send size={15} /> Поделиться в Instagram</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(video.file)}><Download size={15} /></button></div><small>Без звука — музыку добавьте в Instagram.</small></>}
+        </div>
         {loading && <p className="pp-hint"><Loader2 size={14} className="spin" /> Загружаем…</p>}
         {error && <p className="pp-hint pp-err">{error}</p>}
         <ul className="pp-list">
