@@ -135,12 +135,12 @@ export async function makePromoVideo(people: P[], lang: Lang, onProgress?: (p: n
 
 type Winner = { place: number; name: string; pos: string; photo: string; slug: string; igs: string[] };
 const WT = {
-  ru: { kick: "АКЦИЯ VIZORA", big: "ПОБЕДИТЕЛЬ", place: (n: string) => `★ Место №${n} из 50`, gift: "Получает NFC-карту Vizora", gift2: "в подарок 🎁", wish: "Желаем новых клиентов, процветания и успехов!", team: "— команда Vizora" },
-  tj: { kick: "АКСИЯИ VIZORA", big: "ҒОЛИБ", place: (n: string) => `★ Ҷойи №${n} аз 50`, gift: "Корти NFC-и Vizora", gift2: "тӯҳфа мегирад 🎁", wish: "Мизоҷони нав, барор ва комёбӣ таманно дорем!", team: "— дастаи Vizora" }
+  ru: { kick: "АКЦИЯ VIZORA", big: "ПОБЕДИТЕЛЬ", place: (n: string) => `★ Место №${n} из 50`, gift: "Получает NFC-карту Vizora", gift2: "в подарок 🎁", wish: "", team: "— команда Vizora" },
+  tj: { kick: "АКСИЯИ VIZORA", big: "ҒОЛИБ", place: (n: string) => `★ Ҷойи №${n} аз 50`, gift: "Корти NFC-и Vizora", gift2: "тӯҳфа мегирад 🎁", wish: "", team: "— дастаи Vizora" }
 };
 
 export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: number) => void): Promise<File> {
-  const t = WT[lang], D = 11;
+  const t = { ...WT[lang], wish: wishFor(lang, w.place) }, D = 11;
   const [logo, c1, c2, c3, photo] = await Promise.all(["/brand/vizora-logo-white.png", "/images/services/nfc/nfc-04.webp", "/images/services/nfc/nfc-10.webp", "/images/services/nfc/nfc-06.webp", w.photo].map((u) => (u ? load(u) : Promise.resolve(null))));
   await document.fonts.ready;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -230,4 +230,24 @@ async function record(cv: HTMLCanvasElement, frame: (s: number) => void, dur: nu
   await done;
   const type = mime.split(";")[0];
   return new File([new Blob(chunks, { type })], `${name}.${type.includes("mp4") ? "mp4" : "webm"}`, { type });
+}
+
+// different wishes for different winners (picked by place)
+export const WISHES = {
+  ru: ["Желаем новых клиентов, процветания и успехов!", "Пусть каждый контакт приносит новые возможности!", "Желаем роста, вдохновения и больших побед!", "Пусть ваше дело растёт, а клиенты возвращаются!", "Желаем уверенных шагов и ярких достижений!", "Пусть удача сопутствует во всех начинаниях!", "Желаем надёжных партнёров и выгодных сделок!", "Пусть ваш профессионализм ценят всё больше людей!", "Желаем новых высот и смелых идей!", "Пусть каждый день приносит хорошие новости!", "Желаем благополучия, роста и признания!", "Пусть ваш бизнес процветает и вдохновляет других!"],
+  tj: ["Мизоҷони нав, барор ва комёбӣ таманно дорем!", "Бигзор ҳар як тамос имкониятҳои нав орад!", "Рушд, илҳом ва ғалабаҳои калон таманно дорем!", "Бигзор кори шумо равнақ ёбад ва мизоҷон баргарданд!", "Қадамҳои устувор ва дастовардҳои дурахшон таманно дорем!", "Бигзор бахт дар ҳама корҳо ёр бошад!", "Шарикони боэътимод ва аҳдҳои судманд таманно дорем!", "Бигзор маҳорати шуморо боз ҳам бештар қадр кунанд!", "Қуллаҳои нав ва ғояҳои ҷасурона таманно дорем!", "Бигзор ҳар рӯз хабарҳои хуш орад!", "Осоиштагӣ, рушд ва эътироф таманно дорем!", "Бигзор тиҷорати шумо равнақ ёбад ва дигаронро илҳом бахшад!"]
+};
+export const wishFor = (lang: Lang, place: number) => WISHES[lang][(place * 7) % WISHES[lang].length];
+
+// a neutral portrait silhouette instead of initials when a card has no picture
+const FEMALE = /(ова|ева|ина|ая|ova|eva|ina|aya)$/i;
+const FEMALE_NAMES = /^(nasima|sabina|madina|мадина|насима|сабина|зарина|zarina|нигина|nigina|фарангис|parvina|парвина|малика|malika|шаҳло|шахло|дилноза|гулнора)$/i;
+export function silhouette(name: string) {
+  const words = name.trim().split(/\s+/);
+  const female = words.some((w) => FEMALE.test(w) || FEMALE_NAMES.test(w));
+  const body = female
+    ? '<path d="M100 38c-24 0-40 18-40 44 0 20 6 36 4 52 12-8 18-10 36-10s24 2 36 10c-2-16 4-32 4-52 0-26-16-44-40-44z" fill="#93b4e6"/><circle cx="100" cy="82" r="30" fill="#c9daf5"/><path d="M38 200c4-40 30-60 62-60s58 20 62 60z" fill="#c9daf5"/>'
+    : '<path d="M64 76c0-24 16-38 36-38s36 14 36 38c-6-10-18-14-36-14s-30 4-36 14z" fill="#93b4e6"/><circle cx="100" cy="82" r="32" fill="#c9daf5"/><path d="M32 200c4-44 32-66 68-66s64 22 68 66z" fill="#c9daf5"/>';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/>${body}</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

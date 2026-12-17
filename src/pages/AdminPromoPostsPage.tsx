@@ -2,7 +2,7 @@ import { Copy, Download, Instagram, Loader2, Megaphone, RefreshCw, Send, X } fro
 import { toJpeg } from "html-to-image";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
-import { makePromoVideo, makeWinnerVideo } from "../lib/promoVideo";
+import { makePromoVideo, makeWinnerVideo, silhouette, wishFor } from "../lib/promoVideo";
 import { adminSupabase as supabase } from "../lib/supabase";
 import "../components/admin/AdminRecords.css";
 import "./AdminWorkspacePolish.css";
@@ -68,8 +68,8 @@ const top = (gift: string) => `<img class="logo" src="${LOGO}" alt=""><div class
 
 function winnerHtml(p: Person) {
   const t = p.lang === "tj"
-    ? { gift: "ТӮҲФА", kick: "АКСИЯИ VIZORA", big: "ҒОЛИБ", place: `Ҷойи №${num(p.place)} аз 50`, note: `Корти NFC-и Vizora <i>тӯҳфа</i> мегирад`, wish: "Ба Шумо мизоҷони нав, барор ва комёбӣ таманно дорем! — дастаи Vizora" }
-    : { gift: "ПОДАРОК", kick: "АКЦИЯ VIZORA", big: "ПОБЕДИТЕЛЬ", place: `Место №${num(p.place)} из 50`, note: `Получает NFC-карту Vizora <i>в подарок</i>`, wish: "Желаем Вам новых клиентов, процветания и успехов! — команда Vizora" };
+    ? { gift: "ТӮҲФА", kick: "АКСИЯИ VIZORA", big: "ҒОЛИБ", place: `Ҷойи №${num(p.place)} аз 50`, note: `Корти NFC-и Vizora <i>тӯҳфа</i> мегирад`, wish: `${wishFor("tj", p.place)} — дастаи Vizora` }
+    : { gift: "ПОДАРОК", kick: "АКЦИЯ VIZORA", big: "ПОБЕДИТЕЛЬ", place: `Место №${num(p.place)} из 50`, note: `Получает NFC-карту Vizora <i>в подарок</i>`, wish: `${wishFor("ru", p.place)} — команда Vizora` };
   const photo = p.photo ? `<img src="${esc(p.photo)}" crossorigin="anonymous" alt="">` : `<span>${esc(initials(p.name))}</span>`;
   return `${top(t.gift)}<div class="kick w-kick">${t.kick}</div><div class="big w-big">${t.big}</div><div class="place w-place">★ ${t.place}</div>
   <div class="ph w-ph"><div>${photo}</div></div>
@@ -159,7 +159,7 @@ export default function AdminPromoPostsPage() {
         const { data: files } = await supabase.storage.from("card-assets").list(folder);
         const f = (files ?? []).find((x) => /\.(webp|png|jpe?g)$/i.test(x.name));
         if (f) p.photo = supabase.storage.from("card-assets").getPublicUrl(`${folder}/${f.name}`).data.publicUrl;
-      })).then(() => setPeople([...list]));
+      })).then(() => { list.forEach((p) => { if (!p.photo) p.photo = silhouette(p.name); }); setPeople([...list]); });
     });
   }, []);
 
