@@ -226,7 +226,7 @@ export default function AdminPromoPostsPage() {
             {vProgress !== null ? <><Loader2 size={15} className="spin" /> Записываем… {Math.round(vProgress * 100)}%</> : "Сделать видео (14 сек)"}
           </button>
           {vProgress !== null && <small>Не закрывайте и не сворачивайте страницу, пока идёт запись.</small>}
-          {video && <><video src={video.url} controls playsInline muted /><div className="pp-actions"><button type="button" className="pp-main" onClick={() => void shareVideo()}><Send size={15} /> Поделиться в Instagram</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(video.file)}><Download size={15} /></button></div><small>Без звука — музыку добавьте в Instagram.</small></>}
+          {video && <><video src={video.url} controls playsInline muted /><small>{video.file.type} · {(video.file.size / 1048576).toFixed(1)} МБ</small><div className="pp-actions"><button type="button" className="pp-main" onClick={() => void shareVideo()}><Send size={15} /> Поделиться в Instagram</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(video.file)}><Download size={15} /></button></div><small>Без звука — музыку добавьте в Instagram.</small></>}
         </div>
         {loading && <p className="pp-hint"><Loader2 size={14} className="spin" /> Загружаем…</p>}
         {error && <p className="pp-hint pp-err">{error}</p>}
@@ -251,7 +251,7 @@ export default function AdminPromoPostsPage() {
             {fmt === "story" ? (
               <div className="pp-video">
                 {wVideo ? <video src={wVideo.url} controls playsInline muted autoPlay loop /> : <div className="pp-wait"><Loader2 size={20} className="spin" /> Записываем видео… {Math.round((wProg ?? 0) * 100)}% — не сворачивайте страницу</div>}
-                {wVideo && <div className="pp-actions"><button type="button" className="pp-main" onClick={async () => { await navigator.clipboard.writeText(caption(open)).catch(() => undefined); try { if (navigator.canShare?.({ files: [wVideo.file] })) await navigator.share({ files: [wVideo.file] }); else download(wVideo.file); } catch { /* closed */ } }}><Send size={15} /> Поделиться</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(wVideo.file)}><Download size={15} /></button></div>}
+                {wVideo && <small>{wVideo.file.type} · {(wVideo.file.size / 1048576).toFixed(1)} МБ</small>}{wVideo && <div className="pp-actions"><button type="button" className="pp-main" onClick={async () => { await navigator.clipboard.writeText(caption(open)).catch(() => undefined); try { if (navigator.canShare?.({ files: [wVideo.file] })) await navigator.share({ files: [wVideo.file] }); else download(wVideo.file); } catch { /* closed */ } }}><Send size={15} /> Поделиться</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(wVideo.file)}><Download size={15} /></button></div>}
               </div>
             ) : (
             <div className={`pp-shots ${fmt}`}>
