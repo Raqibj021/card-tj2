@@ -70,7 +70,6 @@ export async function makePromoVideo(people: P[], lang: Lang, onProgress?: (p: n
     // 1) title (0–4s), then it moves up and becomes smaller
     const up = ease((s - 3.6) / 0.8);
     const ty = 610 - up * 250, ts = 1 - up * 0.42;
-    text(t.kick, W / 2, ty - 210 * ts, font(800, 34 * ts), "#93c5fd", ease((s - 0.3) / 0.6) * (1 - up));
     const k1 = back((s - 0.5) / 0.7), k2 = back((s - 0.8) / 0.7);
     if (k1 > 0) { g.save(); g.translate(W / 2, ty - 90 * ts); g.scale(k1 * ts, k1 * ts); text(t.a, 0, 0, font(800, 150), gold(-130, 0)); g.restore(); }
     if (k2 > 0) { g.save(); g.translate(W / 2, ty + 60 * ts); g.scale(k2 * ts, k2 * ts); text(t.b, 0, 0, font(800, lang === "tj" ? 120 : 132), gold(-110, 0)); g.restore(); }
@@ -154,7 +153,6 @@ export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: nu
     g.globalAlpha = 1;
     if (logo) { g.globalAlpha = ease(s / 0.6); g.drawImage(logo, W / 2 - 150, 110, 300, (300 * logo.height) / logo.width); g.globalAlpha = 1; }
     // title
-    text(t.kick, W / 2, 300, font(800, 34), "#93c5fd", ease((s - 0.3) / 0.5));
     const kb = back((s - 0.4) / 0.7);
     if (kb > 0) { g.save(); g.translate(W / 2, 420); g.scale(kb, kb); text(t.big, 0, 0, fitFont(t.big, 800, 140, 960), gold(-120, 0)); g.restore(); }
     // place pill
@@ -200,7 +198,7 @@ export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: nu
 
 async function record(cv: HTMLCanvasElement, frame: (s: number) => void, dur: number, onProgress: ((p: number) => void) | undefined, name: string): Promise<File> {
   const FPS = 30, total = Math.round(dur * FPS);
-  const cfg: VideoEncoderConfig = { codec: "avc1.640028", width: W, height: H, bitrate: 8_000_000, framerate: FPS };
+  const cfg: VideoEncoderConfig = { codec: "avc1.42E032", width: W, height: H, bitrate: 8_000_000, bitrateMode: "constant", framerate: FPS, latencyMode: "quality", avc: { format: "avc" } };
   if (typeof VideoEncoder !== "undefined" && (await VideoEncoder.isConfigSupported(cfg).catch(() => ({ supported: false }))).supported) {
     const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory" });
     let failed: unknown = null;
@@ -208,14 +206,14 @@ async function record(cv: HTMLCanvasElement, frame: (s: number) => void, dur: nu
     enc.configure(cfg);
     for (let i = 0; i < total; i++) {
       frame(i / FPS);
-      const vf = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+      const vf = new VideoFrame(cv, { alpha: "discard", timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
       enc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
       if (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 0));
       if (i % 10 === 0) { onProgress?.(i / total); await new Promise((r) => setTimeout(r, 0)); }
       if (failed) throw failed;
     }
     await enc.flush(); muxer.finalize(); onProgress?.(1);
-    return new File([muxer.target.buffer], `${name}.mp4`, { type: "video/mp4" });
+    return new File([muxer.target.buffer], `${name}.mp4`, { type: "video/mp4" }); // way: encoder
   }
   const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8_000_000 });
