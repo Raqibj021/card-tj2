@@ -1,3 +1,4 @@
+import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 // 9:16 animated video «promo closed, 50 winners, NFC cards are coming», drawn on a canvas in the
 // admin's browser from the real card photos and recorded with MediaRecorder (mp4 where supported).
 type P = { name: string; photo: string };
@@ -111,25 +112,7 @@ export async function makePromoVideo(people: P[], lang: Lang, onProgress?: (p: n
     }
   };
 
-  const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
-  const stream = cv.captureStream(30);
-  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
-  const chunks: Blob[] = [];
-  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-  const done = new Promise<void>((r) => { rec.onstop = () => r(); });
-  frame(0); rec.start(250);
-  const t0 = performance.now();
-  await new Promise<void>((resolve) => {
-    const tick = () => {
-      const s = (performance.now() - t0) / 1000;
-      frame(Math.min(s, DUR)); onProgress?.(Math.min(1, s / DUR));
-      if (s >= DUR) { rec.stop(); resolve(); } else requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  await done;
-  const ext = mime.includes("mp4") ? "mp4" : "webm";
-  return new File([new Blob(chunks, { type: mime.split(";")[0] })], `vizora-aksiya-zavershena-${lang}.${ext}`, { type: mime.split(";")[0] });
+  return record(cv, frame, DUR, onProgress, `vizora-aksiya-zavershena-${lang}`);
 }
 
 
@@ -216,6 +199,24 @@ export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: nu
 }
 
 async function record(cv: HTMLCanvasElement, frame: (s: number) => void, dur: number, onProgress: ((p: number) => void) | undefined, name: string): Promise<File> {
+  const FPS = 30, total = Math.round(dur * FPS);
+  const cfg: VideoEncoderConfig = { codec: "avc1.640028", width: W, height: H, bitrate: 8_000_000, framerate: FPS };
+  if (typeof VideoEncoder !== "undefined" && (await VideoEncoder.isConfigSupported(cfg).catch(() => ({ supported: false }))).supported) {
+    const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory" });
+    let failed: unknown = null;
+    const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failed = e; } });
+    enc.configure(cfg);
+    for (let i = 0; i < total; i++) {
+      frame(i / FPS);
+      const vf = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
+      if (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 0));
+      if (i % 10 === 0) { onProgress?.(i / total); await new Promise((r) => setTimeout(r, 0)); }
+      if (failed) throw failed;
+    }
+    await enc.flush(); muxer.finalize(); onProgress?.(1);
+    return new File([muxer.target.buffer], `${name}.mp4`, { type: "video/mp4" });
+  }
   const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8_000_000 });
   const chunks: Blob[] = [];
