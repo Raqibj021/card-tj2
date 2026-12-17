@@ -2,7 +2,7 @@ import { Copy, Download, Instagram, Loader2, Megaphone, RefreshCw, Send, X } fro
 import { toJpeg } from "html-to-image";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
-import { makePromoVideo } from "../lib/promoVideo";
+import { makePromoVideo, makeWinnerVideo } from "../lib/promoVideo";
 import { adminSupabase as supabase } from "../lib/supabase";
 import "../components/admin/AdminRecords.css";
 import "./AdminWorkspacePolish.css";
@@ -16,7 +16,7 @@ const LOGO = "/brand/vizora-logo-white.png";
 
 type Lang = "ru" | "tj";
 type Person = { place: number; slug: string; name: string; pos: string; photo: string; lang: Lang; theme: string; igs: string[] };
-type Row = { slug: string; full_name: string | null; position: string | null; specialist_title: string | null; specialist_city: string | null; photo_path: string | null; contacts: Record<string, string> | null; language: string | null; theme: string | null };
+type Row = { id: string; owner_id: string; slug: string; full_name: string | null; position: string | null; specialist_title: string | null; specialist_city: string | null; photo_path: string | null; contacts: Record<string, string> | null; language: string | null; theme: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
@@ -135,7 +135,7 @@ export default function AdminPromoPostsPage() {
   useEffect(() => {
     if (!supabase) return;
     const slugs = WINNERS.flatMap(([, ...s]) => s);
-    void supabase.from("cards").select("slug,full_name,position,specialist_title,specialist_city,photo_path,contacts,language,theme").in("slug", slugs).then(({ data, error: e }) => {
+    void supabase.from("cards").select("id,owner_id,slug,full_name,position,specialist_title,specialist_city,photo_path,contacts,language,theme").in("slug", slugs).then(({ data, error: e }) => {
       setLoading(false);
       if (e) { setError(e.message); return; }
       const rows = (data ?? []) as Row[];
@@ -152,11 +152,28 @@ export default function AdminPromoPostsPage() {
         });
       }
       setPeople(list);
+      // cards without photo_path: take any picture that was uploaded into the card's own folder (a logo)
+      void Promise.all(list.filter((p) => !p.photo).map(async (p) => {
+        const r = rows.find((x) => x.slug === p.slug); if (!r || !supabase) return;
+        const folder = `${r.owner_id}/${r.id}`;
+        const { data: files } = await supabase.storage.from("card-assets").list(folder);
+        const f = (files ?? []).find((x) => /\.(webp|png|jpe?g)$/i.test(x.name));
+        if (f) p.photo = supabase.storage.from("card-assets").getPublicUrl(`${folder}/${f.name}`).data.publicUrl;
+      })).then(() => setPeople([...list]));
     });
   }, []);
 
+  const [wVideo, setWVideo] = useState<{ file: File; url: string } | null>(null);
+  const [wProg, setWProg] = useState<number | null>(null);
   const openPerson = async (p: Person, f: Fmt = fmt) => {
-    setOpen(p); setShots(null); setNote("");
+    setOpen(p); setShots(null); setNote(""); setWVideo(null);
+    if (f === "story") {
+      setWProg(0);
+      try { const file = await makeWinnerVideo(p, p.lang, setWProg); setWVideo({ file, url: URL.createObjectURL(file) }); }
+      catch (e) { setNote(`Видео: ${e instanceof Error ? e.message : String(e)}`); }
+      finally { setWProg(null); }
+      return;
+    }
     try {
       const key = `${p.lang}-${f}`;
       let closedFile = closed[key];
@@ -229,11 +246,18 @@ export default function AdminPromoPostsPage() {
             <button type="button" className="pp-close" onClick={() => setOpen(null)} aria-label="Закрыть"><X size={18} /></button>
             <b className="pp-title">№{num(open.place)} · {open.name}</b>
             <div className="pp-fmt">
-              {(["post", "story"] as const).map((f) => <button key={f} type="button" className={fmt === f ? "on" : ""} onClick={() => { setFmt(f); void openPerson(open, f); }}>{f === "post" ? "Пост 1:1" : "Stories 9:16"}</button>)}
+              {(["post", "story"] as const).map((f) => <button key={f} type="button" className={fmt === f ? "on" : ""} onClick={() => { setFmt(f); void openPerson(open, f); }}>{f === "post" ? "Пост 1:1 · фото" : "Stories/Reels · видео"}</button>)}
             </div>
+            {fmt === "story" ? (
+              <div className="pp-video">
+                {wVideo ? <video src={wVideo.url} controls playsInline muted autoPlay loop /> : <div className="pp-wait"><Loader2 size={20} className="spin" /> Записываем видео… {Math.round((wProg ?? 0) * 100)}% — не сворачивайте страницу</div>}
+                {wVideo && <div className="pp-actions"><button type="button" className="pp-main" onClick={async () => { await navigator.clipboard.writeText(caption(open)).catch(() => undefined); try { if (navigator.canShare?.({ files: [wVideo.file] })) await navigator.share({ files: [wVideo.file] }); else download(wVideo.file); } catch { /* closed */ } }}><Send size={15} /> Поделиться</button><button type="button" className="pp-ico" title="Скачать" onClick={() => download(wVideo.file)}><Download size={15} /></button></div>}
+              </div>
+            ) : (
             <div className={`pp-shots ${fmt}`}>
               {shots ? shots.urls.map((u, i) => <img key={u} src={u} alt={i ? "Акция завершена" : "Победитель"} />) : <div className="pp-wait"><Loader2 size={20} className="spin" /> Рисуем фото…</div>}
             </div>
+            )}
             <textarea readOnly value={caption(open)} rows={7} />
             <div className="pp-actions">
               <button type="button" className="pp-main" disabled={!shots} onClick={() => void publish()}><Send size={15} /> Опубликовать в Instagram</button>
