@@ -1,4 +1,4 @@
-import { Copy, Download, Instagram, Loader2, Megaphone, RefreshCw, Send, X } from "lucide-react";
+import { Check, Copy, Download, Instagram, Loader2, Megaphone, RefreshCw, Send, X } from "lucide-react";
 import { toJpeg } from "html-to-image";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
@@ -15,7 +15,7 @@ const CSS = ".vz{position:relative;overflow:hidden;color:#fff;font-family:Manrop
 const LOGO = "/brand/vizora-logo-white.png";
 
 type Lang = "ru" | "tj";
-type Person = { place: number; slug: string; name: string; pos: string; photo: string; lang: Lang; theme: string; igs: string[] };
+type Person = { noPhoto?: boolean; place: number; slug: string; name: string; pos: string; photo: string; lang: Lang; theme: string; igs: string[] };
 type Row = { id: string; owner_id: string; slug: string; full_name: string | null; position: string | null; specialist_title: string | null; specialist_city: string | null; photo_path: string | null; contacts: Record<string, string> | null; language: string | null; theme: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
@@ -147,19 +147,19 @@ export default function AdminPromoPostsPage() {
         list.push({
           place, slug: c.slug, name: String(c.full_name || "").trim(),
           pos: [cleanPos(String(c.specialist_title || c.position || "")), String(c.specialist_city || "").trim()].filter(Boolean).join(" · "),
-          photo: c.photo_path || "", lang: c.language === "tj" ? "tj" : "ru", theme: c.theme || "blue",
+          photo: c.photo_path || silhouette(String(c.full_name || "")), noPhoto: !c.photo_path, lang: c.language === "tj" ? "tj" : "ru", theme: c.theme || "blue",
           igs: [...new Set(found.map((r) => handle(r.contacts?.instagram)).filter(Boolean))]
         });
       }
       setPeople(list);
       // cards without photo_path: take any picture that was uploaded into the card's own folder (a logo)
-      void Promise.all(list.filter((p) => !p.photo).map(async (p) => {
+      void Promise.all(list.filter((p) => p.noPhoto).map(async (p) => {
         const r = rows.find((x) => x.slug === p.slug); if (!r || !supabase) return;
         const folder = `${r.owner_id}/${r.id}`;
         const { data: files } = await supabase.storage.from("card-assets").list(folder);
         const f = (files ?? []).find((x) => /\.(webp|png|jpe?g)$/i.test(x.name));
         if (f) p.photo = supabase.storage.from("card-assets").getPublicUrl(`${folder}/${f.name}`).data.publicUrl;
-      })).then(() => { list.forEach((p) => { if (!p.photo) p.photo = silhouette(p.name); }); setPeople([...list]); });
+      }).map((x) => x.catch(() => undefined))).then(() => setPeople([...list]));
     });
   }, []);
 
@@ -236,7 +236,7 @@ export default function AdminPromoPostsPage() {
               <span className="pp-ava">{p.photo ? <img src={p.photo} alt="" /> : initials(p.name)}</span>
               <span className="pp-name"><b>№{num(p.place)} · {p.name}</b><small>{p.igs.length ? p.igs.map((h) => "@" + h).join(" ") : "без Instagram"}</small></span>
               <Instagram size={16} />
-            </button><button type="button" className={`pp-mark${done.includes(p.slug) ? " on" : ""}`} title="Отметить: опубликовано" onClick={() => toggleDone(p.slug)}>✓</button></li>
+            </button><button type="button" className={`pp-mark${done.includes(p.slug) ? " on" : ""}`} title="Отметить: опубликовано" onClick={() => toggleDone(p.slug)}><Check size={18} strokeWidth={3} /></button></li>
           ))}
         </ul>
       </div>
