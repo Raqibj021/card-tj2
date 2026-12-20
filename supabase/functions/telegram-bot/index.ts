@@ -112,7 +112,13 @@ async function onCallback(q: Record<string, any>) {
   return answer("Кнопка устарела.");
 }
 
-const menu = {type:"web_app",text:"Vizora",web_app:{url:SITE+"/telegram"}};
+const translations = {
+ ru:{open:"Открыть Vizora",link:"Получить код привязки",help:"Как пользоваться Vizora",description:"Создайте цифровую визитку и делитесь ею по ссылке или QR-коду. В приложении можно выбрать NFC-карту, посмотреть заказы и ответить на заявки.",short:"Цифровые визитки и NFC-карты в Таджикистане • vizora.tj",guide:"Нажмите «Открыть Vizora». Если у вас уже есть аккаунт, выберите «Привязать аккаунт Vizora» до создания визитки. Команда /link выдаёт код на 3 минуты. Для связи с нами откройте раздел «Поддержка».",code:"Код привязки на 3 минуты. Введите его только в приложении этого бота. Никому не передавайте код.",first:"Откройте приложение через /app, затем отправьте /link."},
+ tg:{open:"Кушодани Vizora",link:"Гирифтани рамзи пайвастшавӣ",help:"Тарзи истифодаи Vizora",description:"Визиткаи рақамӣ созед ва онро тавассути пайванд ё рамзи QR фиристед. Дар барнома корти NFC интихоб кунед, фармоишҳоро бинед ва ба дархостҳо ҷавоб диҳед.",short:"Визиткаҳои рақамӣ ва кортҳои NFC дар Тоҷикистон • vizora.tj",guide:"«Кушодани Vizora»-ро пахш кунед. Агар ҳисоб дошта бошед, пеш аз сохтани визитка онро пайваст кунед. Фармони /link рамзеро медиҳад, ки 3 дақиқа эътибор дорад. Бо мо тавассути бахши «Дастгирӣ» тамос гиред.",code:"Рамз 3 дақиқа эътибор дорад. Онро танҳо дар барномаи ҳамин бот ворид кунед. Ба касе надиҳед.",first:"Аввал барномаро бо /app кушоед ва баъд /link фиристед."},
+ en:{open:"Open Vizora",link:"Get a linking code",help:"How to use Vizora",description:"Create a digital business card and share it by link or QR code. Choose an NFC card, check orders and respond to leads in the app.",short:"Digital business cards and NFC cards in Tajikistan • vizora.tj",guide:"Tap Open Vizora. If you already have an account, connect it before creating a card. Use /link for a code valid for three minutes. For assistance, open Support in the app.",code:"Your linking code is valid for 3 minutes. Enter it only in this bot’s app. Never share it.",first:"Open the app with /app first, then send /link."}
+};
+
+const menu = {type:"web_app",text:"Vizora",web_app:{url:SITE+"/telegram/"}};
 async function onInline(q:Record<string,any>){
  const client=db();
  const {data:account}=await client.from("telegram_mini_accounts").select("user_id").eq("telegram_id",q.from.id).maybeSingle();
@@ -132,14 +138,15 @@ async function onMessage(m: Record<string, any>) {
   const text = String(m.text ?? "").trim();
   const chatId = Number(m.chat?.id);
   if (!chatId || m.chat?.type !== "private") return;
+  const lang=String(m.from?.language_code||"ru").split("-")[0];
+  const copy=lang==="tg"?translations.tg:lang==="en"?translations.en:translations.ru;
   if(text==="/link"){
     const code=crypto.randomUUID().replaceAll("-","").slice(0,12);
     const { data }=await db().from("telegram_mini_accounts").update({
       link_code:code,link_until:new Date(Date.now()+180000).toISOString()
     }).eq("telegram_id",chatId).select("user_id").maybeSingle();
     await tg("sendMessage",{chat_id:chatId,parse_mode:"HTML",text:data?
-      "Код для привязки Vizora • 3 мин.\n<code>"+code+"</code>\nВведите его только в приложении этого бота. Никому не передавайте код.":
-      "Сначала откройте приложение через /app, затем отправьте /link."});
+      copy.code+"\n<code>"+code+"</code>":copy.first});
     return;
   }
   if(m.contact && m.contact.user_id===m.from?.id && m.from.id===chatId){
@@ -163,12 +170,12 @@ async function onMessage(m: Record<string, any>) {
     });
     return;
   }
-  if (start || text==="/app") {
+  if (start || text==="/app" || text==="/help") {
     await tg("setChatMenuButton",{chat_id:chatId,menu_button:menu});
     await tg("sendMessage", {
       chat_id: chatId,
-      text: "Ассалому алайкум! 👋\n\nЭто бот Vizora.tj — сервиса цифровых визиток со ссылкой, QR-кодом и NFC-картой.\n\nСюда приходят уведомления о вашей визитке: одобрение, оплата, заказ NFC-карт.",
-      reply_markup: { inline_keyboard: [[{text: "Открыть Vizora",web_app:menu.web_app}]] }
+      text: text==="/help"?copy.guide:copy.description,
+      reply_markup: { inline_keyboard: [[{text: copy.open,web_app:menu.web_app}]] }
     });
   }
 }
