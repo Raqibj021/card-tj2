@@ -1,3 +1,4 @@
+import { TelegramPhone } from "./TelegramMini";
 import {
   ArrowLeft,
   ArrowRight,
@@ -782,6 +783,7 @@ export default function CreatePage() {
               <span><Phone size={19} /></span>
               <div><h2>{t("formContacts")}</h2><p>{builderCopy.contactsHint}</p></div>
             </div>
+            <TelegramPhone fill={value => update("phone", normalizePhoneInput(value))} />
             <div className="form-grid">
               <Field
                 label={`${t("phone")} *`}
@@ -985,3 +987,4 @@ export default function CreatePage() {
     </main>
   );
 }
+

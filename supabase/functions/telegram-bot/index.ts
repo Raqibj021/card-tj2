@@ -112,10 +112,32 @@ async function onCallback(q: Record<string, any>) {
   return answer("Кнопка устарела.");
 }
 
+const menu = {type:"web_app",text:"Vizora",web_app:{url:SITE+"/telegram"}};
+async function onInline(q:Record<string,any>){
+ const client=db();
+ const {data:account}=await client.from("telegram_mini_accounts").select("user_id").eq("telegram_id",q.from.id).maybeSingle();
+ const {data}=account ? await client.from("cards").select("id,slug,full_name,position,organization_name,plan_expires_at")
+ .eq("owner_id",account.user_id).eq("review_status","approved").in("visibility",["public","public_organization"]).limit(30):{data:[]};
+ const results=(data||[]).filter(c=>c.slug && (!c.plan_expires_at||Date.parse(c.plan_expires_at)>Date.now())).map(c=>{
+ const url=SITE+"/card/"+encodeURIComponent(c.slug);
+ const description=[c.position,c.organization_name].filter(Boolean).join(" · ");
+ return {type:"article",id:String(c.id),title:c.full_name,description,
+ input_message_content:{message_text:[c.full_name,description,url].filter(Boolean).join("\n")},
+ reply_markup:{inline_keyboard:[[{text:"Vizora • Открыть",url}]]}};
+ });
+ await tg("answerInlineQuery",{inline_query_id:q.id,results,is_personal:true,cache_time:0,button:{text:"Vizora",web_app:menu.web_app}});
+}
+
 async function onMessage(m: Record<string, any>) {
   const text = String(m.text ?? "").trim();
   const chatId = Number(m.chat?.id);
   if (!chatId || m.chat?.type !== "private") return;
+  if(m.contact && m.contact.user_id===m.from?.id && m.from.id===chatId){
+    const phone=String(m.contact.phone_number||"").replace(/[^0-9]/g,"");
+    if(phone.length>=7 && phone.length<=15)await db().from("telegram_mini_accounts")
+      .update({contact_phone:"+"+phone,contact_at:new Date().toISOString()}).eq("telegram_id",chatId);
+    return;
+  }
   const start = /^\/start(?:\s+(\S+))?/.exec(text);
   // the admin link code also works when it is pasted or typed as an ordinary message
   const adminCode = /admin_([a-f0-9]{16,64})/i.exec(text)?.[1];
@@ -131,11 +153,12 @@ async function onMessage(m: Record<string, any>) {
     });
     return;
   }
-  if (start) {
+  if (start || text==="/app") {
+    await tg("setChatMenuButton",{chat_id:chatId,menu_button:menu});
     await tg("sendMessage", {
       chat_id: chatId,
       text: "Ассалому алайкум! 👋\n\nЭто бот Vizora.tj — сервиса цифровых визиток со ссылкой, QR-кодом и NFC-картой.\n\nСюда приходят уведомления о вашей визитке: одобрение, оплата, заказ NFC-карт.",
-      reply_markup: { inline_keyboard: [[{ text: "Создать визитку за 1 минуту", url: `${SITE}/start` }], [{ text: "Мой кабинет", url: `${SITE}/dashboard` }]] }
+      reply_markup: { inline_keyboard: [[{text: "Открыть Vizora",web_app:menu.web_app}]] }
     });
   }
 }
@@ -143,6 +166,19 @@ async function onMessage(m: Record<string, any>) {
 Deno.serve(async (req) => {
   const url = new URL(req.url);
 
+  if(req.method==="POST" && url.searchParams.has("mini-setup")){
+    const worker=Deno.env.get("MAIL_WORKER_SECRET");
+    if(!worker || req.headers.get("x-mail-worker-secret")!==worker)return json({error:"forbidden"},403);
+    const info=await tg("getMe",{});
+    if(info.result?.username!=="vizora_tj_bot")return json({error:"wrong_bot"},409);
+    const current=await tg("getWebhookInfo",{});
+    const endpoint=Deno.env.get("SUPABASE_URL")+"/functions/v1/telegram-bot";
+    if(!current.ok || (current.result.url && current.result.url!==endpoint))return json({error:"check_webhook"},409);
+    const webhook=await tg("setWebhook",{url:endpoint,secret_token:await webhookSecret(),
+      allowed_updates:[...new Set([...(current.result.allowed_updates||[]),"message","callback_query","inline_query"])],drop_pending_updates:false});
+    const installed=await tg("setChatMenuButton",{menu_button:menu});
+    return json({menu:installed.ok,webhook:webhook.ok,inline:!!info.result.supports_inline_queries,main_app:!!info.result.has_main_web_app},installed.ok&&webhook.ok?200:502);
+  }
   // one-time setup, guarded by a code that only exists in the database
   const setup = url.searchParams.get("setup");
   if (setup) {
@@ -153,8 +189,8 @@ Deno.serve(async (req) => {
     const set = await tg("setWebhook", {
       url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram-bot`,
       secret_token: await webhookSecret(),
-      allowed_updates: ["message", "callback_query"],
-      drop_pending_updates: true
+      allowed_updates: ["message", "callback_query", "inline_query"],
+      drop_pending_updates: false
     });
     return json({ before, set, after: await tg("getWebhookInfo", {}) });
   }
@@ -163,10 +199,12 @@ Deno.serve(async (req) => {
   if (req.headers.get("x-telegram-bot-api-secret-token") !== await webhookSecret()) return json({ error: "forbidden" }, 403);
   const update = await req.json().catch(() => ({}));
   try {
-    if (update.callback_query) await onCallback(update.callback_query);
+    if (update.inline_query) await onInline(update.inline_query);
+    else if (update.callback_query) await onCallback(update.callback_query);
     else if (update.message) await onMessage(update.message);
   } catch (error) {
     console.error("telegram-bot", error);
   }
   return json({ ok: true });
 });
+

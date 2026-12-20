@@ -1,0 +1,182 @@
+.vm-shell,
+.vm-center {
+  --vm-card: #fff;
+  --vm-wash: #eff5f7;
+  --vm-brand: #087976;
+  --vm-line: #d7e6e7;
+  background: var(--vm-wash);
+  color: #132e40;
+  min-height: 100dvh;
+  padding: var(--tg-content-safe-area-inset-top, 0px) 0
+    calc(100px + env(safe-area-inset-bottom));
+}
+.dark :is(.vm-shell, .vm-center) {
+  --vm-card: #172839;
+  --vm-wash: #0c1723;
+  --vm-line: #2a4154;
+  --vm-brand: #6ce6d0;
+  color: #f2fafc;
+}
+.vm-center {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  padding-inline: 24px;
+}
+.vm-center strong,
+.vm header b {
+  font-size: 26px;
+  letter-spacing: -1.4px;
+  font-weight: 850;
+}
+.vm-center span,
+.vm header span,
+.vm section svg,
+.vm-phone {
+  color: var(--vm-brand);
+}
+.vm {
+  max-width: 570px;
+  margin: auto;
+  padding: 20px 16px;
+}
+.vm header,
+.vm footer,
+.vm header div,
+.vm article :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vm header {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.vm header div {
+  background: var(--vm-card);
+  border-radius: 24px;
+  padding: 4px;
+  gap: 1px;
+}
+.vm header button {
+  padding: 8px 10px;
+  font-size: 12px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+.vm header [aria-pressed="true"],
+.vm-btn {
+  background: #087976;
+  color: white;
+}
+.vm article {
+  padding: 24px 21px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 110% -30%, #39d1ae, transparent 60%),
+    linear-gradient(120deg, #101e37, #06475a);
+  color: white;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 24px #084c5817;
+}
+.vm article small {
+  letter-spacing: 0.06em;
+  color: #abf4e3;
+}
+.vm article h1 {
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.15;
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+  color: white;
+  font-weight: 750;
+}
+.vm article p {
+  opacity: 0.85;
+  margin-top: 6px;
+}
+.vm footer {
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+.vm article :is(a, button),
+.vm-btn {
+  border-radius: 14px;
+  padding: 12px 15px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.vm article a {
+  background: #b3fbe9;
+  color: #09393a;
+}
+.vm article button {
+  background: #ffffff20;
+  color: white;
+}
+.vm section,
+.vm form {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.vm section {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vm section a,
+.vm details,
+.vm input {
+  border: 1px solid var(--vm-line);
+  background: var(--vm-card);
+  padding: 16px;
+  border-radius: 18px;
+  font-size: 15px;
+}
+.vm section a {
+  display: grid;
+  gap: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.vm section a:last-child {
+  grid-column: 1/-1;
+  display: flex;
+}
+.vm details summary,
+.vm-phone {
+  cursor: pointer;
+  font-weight: 650;
+}
+.vm input {
+  width: 100%;
+  min-width: 0;
+}
+.vm-bar {
+  background: var(--vm-card);
+  display: flex;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 55;
+  justify-content: space-evenly;
+  border-top: 1px solid var(--vm-line);
+  padding: 9px 0
+    calc(
+      10px +
+        max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px))
+    );
+}
+.vm-bar a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 20%;
+  font-size: 12px;
+  opacity: 0.72;
+}
+.vm-bar [aria-current] {
+  opacity: 1;
+  color: var(--vm-brand);
+  font-weight: 750;
+}

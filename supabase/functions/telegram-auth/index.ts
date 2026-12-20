@@ -1,3 +1,4 @@
+import { verifyLaunch } from "./verify.ts";
 // Telegram is not a Supabase auth provider, so the Login Widget's payload is
 // verified here (HMAC-SHA256 over the data-check string, keyed with the SHA-256
 // of the bot token, exactly as Telegram documents it). On success the caller
@@ -63,18 +64,24 @@ Deno.serve(async (req: Request) => {
     return json({ error: "bad_request" }, 400);
   }
 
-  const id = Number(payload.id);
-  const authDate = Number(payload.auth_date);
-  const hash = String(payload.hash ?? "");
-  if (!Number.isFinite(id) || !Number.isFinite(authDate) || hash.length !== 64) {
-    return json({ error: "bad_request" }, 400);
+  const mini = typeof payload?.initData === "string";
+  const action = mini ? payload.action : "";
+  const binding = mini ? payload.binding : null;
+  if (mini) {
+    const launch = await verifyLaunch(String(payload.initData), botToken);
+    if (!launch) return json({ error: "invalid_launch" }, 401);
+    payload = launch;
+  } else {
+    if (!payload || typeof payload !== "object") return json({error:"bad_request"},400);
+    const authDate = Number(payload.auth_date);
+    const hash = String(payload.hash ?? "");
+    if (!Number.isFinite(authDate) || hash.length !== 64) return json({ error: "bad_request" }, 400);
+    if (Math.abs(Date.now() / 1000 - authDate) > 86400) return json({ error: "expired" }, 401);
+    const expected = await expectedHash(payload, botToken);
+    if (expected !== hash.toLowerCase()) return json({ error: "bad_signature" }, 401);
   }
-  // A widget payload is good for a day; anything older is a replay.
-  if (Math.abs(Date.now() / 1000 - authDate) > 86400) return json({ error: "expired" }, 401);
-
-  const expected = await expectedHash(payload, botToken);
-  if (expected !== hash.toLowerCase()) return json({ error: "bad_signature" }, 401);
-
+  const id = Number(payload.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return json({error:"invalid_id"},400);
   // Telegram gives no email address, so the account is keyed on the Telegram id
   // under a domain that is never deliverable. The card builder skips it.
   const email = `tg${id}@telegram.vizora.tj`;
@@ -90,6 +97,42 @@ Deno.serve(async (req: Request) => {
   };
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+  const accounts = admin.from("telegram_mini_accounts");
+  const {data: mapping,error: lookupError}=await accounts.select("user_id,contact_phone,contact_at").eq("telegram_id",id).maybeSingle();
+  if(lookupError && mini) return json({error:"unavailable"},503);
+  if(action==="phone"){
+    const recent = mapping?.contact_at && Date.parse(mapping.contact_at)>Date.now()-60000;
+    if(!recent || !mapping?.contact_phone) return json({phone:null});
+    const {data:consumed}=await accounts.update({contact_phone:null,contact_at:null})
+      .eq("telegram_id",id).eq("contact_at",mapping.contact_at).select("telegram_id").maybeSingle();
+    return json({phone:consumed?mapping.contact_phone:null});
+  }
+  if(action==="bind"){
+    if(!mapping || typeof binding!=="string")return json({error:"missing"},400);
+    const {data:source}=await admin.auth.admin.getUserById(mapping.user_id);
+    const {data:target,error}=await admin.auth.getUser(binding);
+    if(error || source.user?.email!==email || !target.user?.email_confirmed_at ||
+       !target.user.email || target.user.email.endsWith("@telegram.vizora.tj") ||
+       Date.parse(target.user.last_sign_in_at||"") < Date.now()-120000 || !target.user.last_sign_in_at)
+      return json({error:"invalid_binding"},403);
+    const {data:profile}=await admin.from("profiles").select("role").eq("id",target.user.id).single();
+    const {count,error:cardError}=await admin.from("cards").select("id",{count:"exact",head:true}).eq("owner_id",mapping.user_id);
+    if(profile?.role!=="user" || cardError || count!==0)return json({error:"conflict"},409);
+    const {data:linked,error:conflict}=await accounts.update({user_id:target.user.id})
+      .eq("telegram_id",id).eq("user_id",mapping.user_id).select("user_id").single();
+    if(conflict || !linked)return json({error:"conflict"},409);
+    return json({linked:true});
+  }
+  if(mapping){
+    const {data}=await admin.auth.admin.getUserById(mapping.user_id);
+    const address=data.user?.email;
+    if(!address || !data.user?.email_confirmed_at)return json({error:"unavailable"},403);
+    const result=await admin.auth.admin.generateLink({type:"magiclink",email:address});
+    if(result.error || result.data.user?.id!==mapping.user_id || !result.data.properties?.hashed_token)
+      return json({error:"unavailable"},403);
+    return json({token_hash:result.data.properties.hashed_token});
+  }
 
   let link = await admin.auth.admin.generateLink({ type: "magiclink", email });
   if (link.error) {
@@ -107,5 +150,10 @@ Deno.serve(async (req: Request) => {
   const tokenHash = link.data?.properties?.hashed_token;
   if (link.error || !tokenHash) return json({ error: "sign_in_failed" }, 500);
 
+  if (mini) {
+    const { error } = await accounts.insert({ telegram_id:id, user_id:link.data.user.id });
+    if(error)return json({error:"retry"},409);
+  }
   return json({ token_hash: tokenHash });
 });
+

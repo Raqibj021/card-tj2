@@ -1,3 +1,5 @@
+import { MiniHome, MiniShell } from "./pages/TelegramMini";
+import { inside } from "./lib/telegramMini";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/layout/Header";
@@ -57,7 +59,7 @@ function ScrollToTop() {
 }
 
 const PAGE_PATHS = new Set([
-  "/", "/directory", "/organizations", "/organization", "/payment", "/notifications",
+  "/", "/telegram", "/directory", "/organizations", "/organization", "/payment", "/notifications",
   "/support", "/services", "/about", "/akciya", "/service-order", "/contract", "/print-card",
   "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard",
   "/verification", "/start", "/free", "/invite", "/privacy", "/terms", "/admin"
@@ -85,7 +87,7 @@ export default function App() {
   // opens as an empty card instead of itself.
   const rootSlug = /^\/[^/]+\/?$/.test(location.pathname) && !PAGE_PATHS.has(location.pathname.replace(/\/$/, "") || "/");
   const standaloneCard = location.pathname.startsWith("/card/") || rootSlug;
-  const modalCard = desktop && standaloneCard;
+  const modalCard = !inside && desktop && standaloneCard;
   const background = previousPage.current ?? { ...location, pathname: "/", search: "", hash: "" };
   if (!standaloneCard) previousPage.current = location;
   const closeCard = () => previousPage.current ? navigate(`${background.pathname}${background.search}${background.hash}`) : navigate("/");
@@ -103,14 +105,16 @@ export default function App() {
   const standaloneAuth = ["/start", "/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
   const standaloneAdmin = location.pathname.startsWith("/admin");
 
-  return (
+  const miniMode = inside || /^\/telegram\/?$/i.test(location.pathname);
+  const content = (
     <div className="app-shell min-h-screen text-[var(--ink)]">
       <LoadingScreen />
       <ScrollToTop />
-      {(!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
+      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
       <Routes location={modalCard ? background : location}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/telegram" element={<MiniHome />} />
+        <Route path="/" element={inside ? <Navigate to="/telegram" replace /> : <HomePage />} />
         <Route path="/directory" element={<DirectoryPage />} />
         <Route path="/specialists/:category" element={<DirectoryPage />} />
         <Route path="/organizations" element={<OrganizationsPage />} />
@@ -173,7 +177,8 @@ export default function App() {
           <Routes location={location}><Route path="/card/:slug" element={<CardPage />} /><Route path="/:slug" element={<CardPage />} /></Routes>
         </section>
       </div>}
-      {(!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <HelpWidget />}
+      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <HelpWidget />}
     </div>
   );
+  return miniMode ? <MiniShell>{content}</MiniShell> : content;
 }

@@ -29,5 +29,20 @@ jobs:
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN"
           test -n "$SUPABASE_PROJECT_REF"
+          jq -n --rawfile query supabase/migrations/20261221000100_telegram_mini.sql '{query:$query}' |
+            curl --fail --silent --show-error --output /dev/null \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @- "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query"
           supabase functions deploy telegram-auth --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy telegram-bot --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+
+      - name: Configure bot menu and verify existing webhook
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_REF }}
+          WORKER: ${{ secrets.MAIL_WORKER_SECRET }}
+        run: |
+          test -n "$WORKER"
+          curl --fail-with-body --silent --show-error --retry 3 --request POST \
+            -H "x-mail-worker-secret: $WORKER" \
+            "https://$PROJECT.supabase.co/functions/v1/telegram-bot?mini-setup=1" |
+            jq -e 'select(.menu == true and .webhook == true)'

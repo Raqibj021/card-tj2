@@ -9,13 +9,14 @@ export const isSupabaseConfigured = Boolean(
   supabaseUrl && supabasePublishableKey
 );
 
+const miniSession = typeof location !== "undefined" && /^\/telegram\/?$/i.test(location.pathname);
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabasePublishableKey, {
       auth: {
-        storageKey: "vizora-user-auth",
-        persistSession: true,
+        storageKey: miniSession ? "vizora-mini-session" : "vizora-user-auth",
+        persistSession: !miniSession,
         autoRefreshToken: true,
-        detectSessionInUrl: true
+        detectSessionInUrl: !miniSession
       }
     })
   : null;

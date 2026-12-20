@@ -47,6 +47,11 @@ jobs:
       - name: Generate real pages and sitemap for search engines
         run: node scripts/seo-postbuild.mjs dist
 
+      - name: Serve Telegram launches directly, keeping the signed URL fragment
+        run: |
+          mkdir -p dist/telegram
+          sed 's/index, follow/noindex, nofollow/' dist/index.html > dist/telegram/index.html
+
       - name: Add SPA fallback
         run: cp deployment/github-pages-404.html dist/404.html
 
@@ -57,3 +62,4 @@ jobs:
           publish_dir: ./dist
           publish_branch: gh-pages
           cname: vizora.tj
+
