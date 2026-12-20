@@ -66,6 +66,7 @@ Deno.serve(async (req: Request) => {
 
   const mini = typeof payload?.initData === "string";
   const action = mini ? payload.action : "";
+  const code = mini ? String(payload.code || "").trim().toLowerCase() : "";
   const binding = mini ? payload.binding : null;
   if (mini) {
     const launch = await verifyLaunch(String(payload.initData), botToken);
@@ -109,7 +110,7 @@ Deno.serve(async (req: Request) => {
     return json({phone:consumed?mapping.contact_phone:null});
   }
   if(action==="bind"){
-    if(!mapping || typeof binding!=="string")return json({error:"missing"},400);
+    if(!/^[a-f0-9]{12}$/.test(code) || !mapping || typeof binding!=="string")return json({error:"missing"},400);
     const {data:source}=await admin.auth.admin.getUserById(mapping.user_id);
     const {data:target,error}=await admin.auth.getUser(binding);
     if(error || source.user?.email!==email || !target.user?.email_confirmed_at ||
@@ -119,7 +120,8 @@ Deno.serve(async (req: Request) => {
     const {data:profile}=await admin.from("profiles").select("role").eq("id",target.user.id).single();
     const {count,error:cardError}=await admin.from("cards").select("id",{count:"exact",head:true}).eq("owner_id",mapping.user_id);
     if(profile?.role!=="user" || cardError || count!==0)return json({error:"conflict"},409);
-    const {data:linked,error:conflict}=await accounts.update({user_id:target.user.id})
+    const {data:linked,error:conflict}=await accounts.update({user_id:target.user.id,link_code:null,link_until:null})
+      .eq("link_code",code).gt("link_until",new Date().toISOString())
       .eq("telegram_id",id).eq("user_id",mapping.user_id).select("user_id").single();
     if(conflict || !linked)return json({error:"conflict"},409);
     return json({linked:true});

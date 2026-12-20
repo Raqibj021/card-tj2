@@ -132,6 +132,16 @@ async function onMessage(m: Record<string, any>) {
   const text = String(m.text ?? "").trim();
   const chatId = Number(m.chat?.id);
   if (!chatId || m.chat?.type !== "private") return;
+  if(text==="/link"){
+    const code=crypto.randomUUID().replaceAll("-","").slice(0,12);
+    const { data }=await db().from("telegram_mini_accounts").update({
+      link_code:code,link_until:new Date(Date.now()+180000).toISOString()
+    }).eq("telegram_id",chatId).select("user_id").maybeSingle();
+    await tg("sendMessage",{chat_id:chatId,parse_mode:"HTML",text:data?
+      "Код для привязки Vizora • 3 мин.\n<code>"+code+"</code>\nВведите его только в приложении этого бота. Никому не передавайте код.":
+      "Сначала откройте приложение через /app, затем отправьте /link."});
+    return;
+  }
   if(m.contact && m.contact.user_id===m.from?.id && m.from.id===chatId){
     const phone=String(m.contact.phone_number||"").replace(/[^0-9]/g,"");
     if(phone.length>=7 && phone.length<=15)await db().from("telegram_mini_accounts")

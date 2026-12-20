@@ -21,10 +21,10 @@ interface Mini {
 export const mini = (window as unknown as { Telegram?: { WebApp?: Mini } })
   .Telegram?.WebApp;
 export const inside = Boolean(mini?.initData);
-async function invoke(action: string, binding?: string) {
+async function invoke(action: string, binding?: string, code?: string) {
   if (!supabase || !mini?.initData) throw Error("unavailable");
   const { data, error } = await supabase.functions.invoke("telegram-auth", {
-    body: { initData: mini.initData, action, binding },
+    body: { initData: mini.initData, action, binding, code },
   });
   if (error || !data) throw Error("unavailable");
   return data;
@@ -44,7 +44,7 @@ export function enter() {
     throw error;
   }));
 }
-export async function bind(email: string, password: string) {
+export async function bind(email: string, password: string, code: string) {
   const auth = createClient(
     import.meta.env.VITE_SUPABASE_URL,
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
@@ -64,7 +64,7 @@ export async function bind(email: string, password: string) {
   });
   if (error || !data.session) throw Error("invalid");
   try {
-    const r = await invoke("bind", data.session.access_token);
+    const r = await invoke("bind", data.session.access_token, code);
     if (!r.linked) throw Error("conflict");
   } finally {
     await auth.signOut({ scope: "local" });

@@ -357,6 +357,7 @@ export function MiniHome() {
                     await bind(
                       String(d.get("email")),
                       String(d.get("password")),
+                      String(d.get("code")),
                     );
                   } catch {
                     setError(true);
@@ -381,6 +382,10 @@ export function MiniHome() {
                   required
                   autoComplete="current-password"
                 />
+                <label>
+                  {{ru:"Отправьте /link этому боту и вставьте полученный код",tj:"Ба ҳамин бот /link фиристед ва рамзро ворид кунед",en:"Send /link to this bot and paste your code"}[language]}
+                  <input name="code" placeholder="/link" autoComplete="one-time-code" required pattern="[A-Fa-f0-9]{12}" />
+                </label>
                 <button className="vm-btn" disabled={saving}>
                   {saving ? "…" : w[16]}
                 </button>
