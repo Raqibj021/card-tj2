@@ -222,7 +222,7 @@
   .profile-page .profile-cover-logo { width: 44px; height: 44px; flex: 0 0 44px; }
   .profile-page .profile-cover-brand small { font-size: 9px; }
   .profile-page .profile-cover-brand strong {
-    max-width: 46vw;
+    max-width: 100%;
     font-size: 14px;
     overflow-wrap: anywhere;
     white-space: normal;
@@ -716,3 +716,49 @@
 /* picture of the card taken for the admin (?shot=1): only the card itself */
 .card-shot .profile-toolbar,.card-shot .profile-footer,.card-shot .profile-powered,.card-shot .card-group-switch,.card-shot .toast,.card-shot .card-group-switch{display:none!important}
 .card-shot,.card-shot body{overflow:hidden}
+
+/* Keep the full organization name readable beside the language controls. */
+.profile-page .profile-main-card > .profile-cover {
+  height: auto;
+  min-height: 196px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.profile-page .profile-cover-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-page .profile-cover-brand > div { min-width: 0; }
+.profile-page .profile-cover-logo { flex-shrink: 0; }
+.profile-page .profile-cover-brand strong,
+.profile-page .profile-company {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.profile-page .profile-cover-end {
+  margin-inline-start: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (min-width: 1024px) {
+  .profile-page .profile-main-card > .profile-cover { min-height: 148px; }
+}
+@media (max-width: 680px) {
+  .profile-page .profile-main-card > .profile-cover {
+    min-height: 76px;
+    align-content: center;
+  }
+}
+.card-modal-window .profile-main-card > .profile-cover {
+  min-height: 76px;
+  align-content: center;
+}
+/* Reserve space for the overlapping portrait and angled edge. */
+.profile-page.profile-creative .profile-main-card > .profile-cover {
+  min-height: 196px;
+  padding-bottom: 96px !important;
+  align-content: flex-start;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 55px), 0 100%);
+}
