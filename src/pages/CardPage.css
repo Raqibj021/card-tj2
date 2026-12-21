@@ -721,11 +721,12 @@
 .profile-page .profile-main-card > .profile-cover {
   height: auto;
   min-height: 196px;
-  flex-wrap: wrap;
-  align-content: flex-start;
+  flex-wrap: nowrap;
+  container: card-cover / inline-size;
+  align-items: center;
 }
 .profile-page .profile-cover-brand {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   max-width: 100%;
 }
@@ -739,7 +740,8 @@
 .profile-page .profile-cover-end {
   margin-inline-start: auto;
   max-width: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 7px;
   justify-content: flex-end;
 }
 @media (min-width: 1024px) {
@@ -747,18 +749,50 @@
 }
 @media (max-width: 680px) {
   .profile-page .profile-main-card > .profile-cover {
-    min-height: 76px;
-    align-content: center;
+    min-height: 58px;
+    padding: 7px 10px;
   }
 }
 .card-modal-window .profile-main-card > .profile-cover {
-  min-height: 76px;
-  align-content: center;
+  min-height: 58px;
+  padding: 7px 10px;
 }
 /* Reserve space for the overlapping portrait and angled edge. */
 .profile-page.profile-creative .profile-main-card > .profile-cover {
   min-height: 196px;
   padding-bottom: 96px !important;
-  align-content: flex-start;
+  align-items: center;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 55px), 0 100%);
+}
+
+@container card-cover (max-width: 520px) {
+  .profile-page .profile-cover-brand { gap: 6px; }
+  .profile-page .profile-cover-brand small { display: none; }
+  .profile-page .profile-cover-brand strong {
+    margin: 0;
+    font-size: clamp(11px, 3cqi, 13px);
+    letter-spacing: normal;
+    line-height: 1.2;
+  }
+  .profile-page .profile-cover-logo { width: 32px; height: 32px; flex: 0 0 32px; }
+  .profile-page .card-lang-cover { padding: 2px; gap: 0; border-radius: 10px; }
+  .profile-page .card-lang-cover button {
+    justify-content: center;
+    width: clamp(24px, 7cqi, 30px);
+    min-height: 28px;
+    padding: 0;
+    border-radius: 7px;
+  }
+  .profile-page .card-lang-cover button span { font-size: 14px; }
+  .profile-page .profile-verified-badge { width: 20px; height: 20px; }
+  .profile-page .profile-cover-end:has(.profile-status) {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .profile-page .profile-cover-end .profile-status {
+    max-width: 96px;
+    white-space: normal;
+    padding: 3px;
+    font-size: 9px;
+  }
 }
