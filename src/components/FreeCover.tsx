@@ -38,7 +38,6 @@ export default function FreeCover({ design }: { design: string }) {
         {design === "pamir" && sky("#0b3b8f", "#3b82f6", "#bfdbfe")}
         {design === "lake" && sky("#06386b", "#38bdf8", "#e0f2fe")}
         {design === "aurora" && sky("#030617", "#111a4a", "#1e3a8a")}
-        {design === "stars" && sky("#01030d", "#0b1d4d", "#1d4ed8")}
         {design === "sunrise" && sky("#1e40af", "#60a5fa", "#f0f9ff")}
         {design === "river" && sky("#083344", "#0891b2", "#a5f3fc")}
         <radialGradient id={`${id}-glow`}><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset=".35" stopColor="#e0f2fe" stopOpacity=".55" /><stop offset="1" stopColor="#7dd3fc" stopOpacity="0" /></radialGradient>
@@ -65,13 +64,6 @@ export default function FreeCover({ design }: { design: string }) {
         <g className="fs-aurora"><path d="M-40 70 C 60 20, 140 90, 220 40 S 380 60, 460 20" stroke={`url(#${id}-aur)`} strokeWidth="26" fill="none" opacity=".75" /><path d="M-40 90 C 80 50, 160 100, 250 60 S 390 80, 460 50" stroke={`url(#${id}-aur)`} strokeWidth="14" fill="none" opacity=".5" /></g>
         <g className="fs-twinkle" fill="#fff">{[[30, 20], [90, 12], [150, 28], [210, 10], [270, 22], [330, 14], [380, 30], [60, 45], [350, 48]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? .9 : 1.4} style={{ animationDelay: `${i * .3}s` }} />)}</g>
         {peaks(95, "#0b1533", "", true)}
-      </>)}
-
-      {design === "stars" && (<>
-        <g className="fs-twinkle" fill="#fff">{Array.from({ length: 34 }).map((_, i) => <circle key={i} cx={(i * 53) % 400} cy={(i * 37) % 90} r={i % 4 ? .8 : 1.5} style={{ animationDelay: `${(i % 7) * .4}s` }} />)}</g>
-        <line className="fs-shoot" x1="80" y1="10" x2="140" y2="30" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="330" cy="30" r="14" fill="#e0f2fe" /><circle cx="336" cy="26" r="13" fill="#0b1d4d" opacity=".85" />
-        {peaks(90, "#0f2a6b", "", true)}{peaks(112, "#061234")}
       </>)}
 
       {design === "sunrise" && (<>

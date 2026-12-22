@@ -8755,3 +8755,13 @@ body,
 .week-stats-grid b { font-size: 24px; font-weight: 900; line-height: 1.1; }
 .week-stats-grid small { color: #b8c9e6; font-size: 11px; line-height: 1.3; }
 .week-stats em { color: #7f93b5; font-size: 11px; font-style: normal; }
+
+/* Register page: email and password folded away behind a button */
+.auth-email-details { margin-top: 14px; border-radius: 16px; border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.6); }
+.auth-email-details > summary { cursor: pointer; list-style: none; padding: 14px 16px; font-weight: 600; text-align: center; color: #1e3a8a; }
+.auth-email-details > summary::-webkit-details-marker { display: none; }
+.auth-email-details > summary::after { content: "+"; float: right; font-size: 18px; line-height: 1; }
+.auth-email-details[open] > summary::after { content: "−"; }
+.auth-email-details[open] > form { padding: 0 16px 16px; }
+.auth-email-open > summary { display: none; }
+.auth-email-open { border: 0; background: none; margin-top: 0; }

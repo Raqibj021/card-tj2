@@ -18,7 +18,7 @@ const copy = {
     launch: "Стартовая акция", launchText: "Первые 50 подтверждённых личных пользователей — бесплатно на 1 год и NFC-карта Vizora в подарок. Организации в акции не участвуют.",
     newAccount: "Новый аккаунт", cabinet: "Личный кабинет", register: "Регистрация", login: "Вход",
     registerIntro: "Заполните настоящие данные. Позже их можно будет подтвердить.", loginIntro: "Введите данные своего аккаунта.",
-    fullName: "Имя и фамилия *", fullNamePlaceholder: "Ваше полное имя", email: "Электронная почта *", password: "Пароль *", passwordPlaceholder: "Минимум 8 символов",
+    fullName: "Имя и фамилия *", fullNamePlaceholder: "Ваше полное имя", email: "Электронная почта *", password: "Пароль *", byEmail: "Регистрация по почте и паролю", passwordPlaceholder: "Минимум 8 символов",
     consent: "Я принимаю правила платформы и подтверждаю, что регистрирую собственные данные.", wait: "Подождите…", create: "Создать аккаунт", enter: "Войти",
     emailConfirmation: "Подтверждение email", duplicateProtection: "Защита от дубликатов", dataSaving: "Сохранение данных",
     hasAccount: "Уже есть аккаунт?", noAccount: "Ещё нет аккаунта?", registerLink: "Зарегистрироваться", forgot: "Забыли пароль?",
@@ -31,13 +31,13 @@ const copy = {
     registerHero: "Варақаи рақамии худро созед", loginHero: "Хуш омадед ба Vizora",
     heroText: "Як ҳисоби тасдиқшуда — як шахсияти воқеӣ ва як варақаи шахсӣ.", launch: "Иқдоми оғози платформа", launchText: "Барои 50 корбари шахсии аввал пас аз тасдиқ — 1 сол ройгон ва корти NFC-и Vizora ҳамчун тӯҳфа. Ташкилотҳо дар иқдом иштирок намекунанд.",
     newAccount: "Ҳисоби нав", cabinet: "Утоқи шахсӣ", register: "Бақайдгирӣ", login: "Воридшавӣ", registerIntro: "Маълумоти воқеии худро ворид намоед.", loginIntro: "Маълумоти ҳисоби худро ворид намоед.",
-    fullName: "Ному насаб *", fullNamePlaceholder: "Ному насаби пурраи шумо", email: "Почтаи электронӣ *", password: "Рамз *", passwordPlaceholder: "На камтар аз 8 аломат", consent: "Ман қоидаҳои платформаро қабул мекунам ва дурустии маълумоти худро тасдиқ менамоям.",
+    fullName: "Ному насаб *", fullNamePlaceholder: "Ному насаби пурраи шумо", email: "Почтаи электронӣ *", password: "Рамз *", byEmail: "Бо почта ва рамз сабт шудан", passwordPlaceholder: "На камтар аз 8 аломат", consent: "Ман қоидаҳои платформаро қабул мекунам ва дурустии маълумоти худро тасдиқ менамоям.",
     wait: "Интизор шавед…", create: "Сохтани ҳисоб", enter: "Ворид шудан", emailConfirmation: "Тасдиқи почта", duplicateProtection: "Муҳофизат аз такрор", dataSaving: "Нигоҳдории маълумот", hasAccount: "Аллакай ҳисоб доред?", noAccount: "Ҳоло ҳисоб надоред?", registerLink: "Бақайдгирӣ", forgot: "Рамзро фаромӯш кардед?",
     checkEmail: "Мо рамзи шашрақамаро ба почтаи электронии шумо фиристодем.", codeTitle: "Почтаро тасдиқ намоед", codeText: "Рамзи шашрақамаро ворид кунед:", codeLabel: "Рамзи тасдиқ", confirmCode: "Тасдиқи рамз", resendCode: "Рамзро дубора фиристед", resendIn: "Ирсоли такрорӣ пас аз", seconds: "сон.", changeEmail: "Почтаи дигарро ворид кунед", invalidCode: "Рамз нодуруст аст ё муҳлаташ гузаштааст.", codeResent: "Рамзи нав фиристода шуд.", unavailable: "Воридшавӣ муваққатан дастнорас аст. Саҳифаро нав кунед.", invalidLogin: "Почтаи электронӣ ё рамз нодуруст аст.", unconfirmed: "Почтаи электронӣ ҳанӯз тасдиқ нашудааст."
   },
   en: {
     registerHero: "Create your digital business card", loginHero: "Welcome back to Vizora", heroText: "One verified account — one real identity and one personal business card.", launch: "Launch offer", launchText: "The first 50 verified personal users receive one year free and a Vizora NFC card as a gift. Organizations are not included.",
-    newAccount: "New account", cabinet: "Personal account", register: "Registration", login: "Sign in", registerIntro: "Enter your real details.", loginIntro: "Enter your account details.", fullName: "Full name *", fullNamePlaceholder: "Your full name", email: "Email *", password: "Password *", passwordPlaceholder: "At least 8 characters", consent: "I accept the platform rules and confirm that I am registering my own details.", wait: "Please wait…", create: "Create account", enter: "Sign in", emailConfirmation: "Email confirmation", duplicateProtection: "Duplicate protection", dataSaving: "Secure data storage", hasAccount: "Already have an account?", noAccount: "Don’t have an account?", registerLink: "Register", forgot: "Forgot password?",
+    newAccount: "New account", cabinet: "Personal account", register: "Registration", login: "Sign in", registerIntro: "Enter your real details.", loginIntro: "Enter your account details.", fullName: "Full name *", fullNamePlaceholder: "Your full name", email: "Email *", password: "Password *", byEmail: "Sign up with email and password", passwordPlaceholder: "At least 8 characters", consent: "I accept the platform rules and confirm that I am registering my own details.", wait: "Please wait…", create: "Create account", enter: "Sign in", emailConfirmation: "Email confirmation", duplicateProtection: "Duplicate protection", dataSaving: "Secure data storage", hasAccount: "Already have an account?", noAccount: "Don’t have an account?", registerLink: "Register", forgot: "Forgot password?",
     checkEmail: "We sent a six-digit code to your email.", codeTitle: "Confirm your email", codeText: "Enter the six-digit code sent to", codeLabel: "Confirmation code", confirmCode: "Confirm code", resendCode: "Resend code", resendIn: "Resend available in", seconds: "sec.", changeEmail: "Use a different email", invalidCode: "The code is incorrect or has expired.", codeResent: "A new code has been sent.", unavailable: "Sign-in is temporarily unavailable. Refresh the page and try again.", invalidLogin: "Incorrect email or password. Check your details or recover your password.", unconfirmed: "Your email has not been confirmed yet."
   }
 } as const;
@@ -157,6 +157,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
           <span className="section-label">{isRegister ? text.newAccount : text.cabinet}</span>
           <h2>{pendingEmail ? text.codeTitle : isRegister ? text.register : text.login}</h2>
           <p>{pendingEmail ? <>{text.codeText} <strong>{pendingEmail}</strong></> : isRegister ? text.registerIntro : text.loginIntro}</p>
+          {isRegister && !pendingEmail && <SocialAuthButtons language={language} next={destination} onError={setMessage} only={["google", "telegram"]} />}
           {pendingEmail ? (
             <form className="platform-form auth-code-form" onSubmit={verify}>
               <label><span>{text.codeLabel}</span><div className="auth-input"><Mail size={18} /><input className="auth-code-input" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required autoFocus placeholder="000000" /></div></label>
@@ -166,6 +167,8 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
               <button type="button" className="auth-change-email" onClick={() => { setPendingEmail(""); setMessage(""); }}>{text.changeEmail}</button>
             </form>
           ) : (
+            <details className={isRegister ? "auth-email-details" : "auth-email-details auth-email-open"} open={!isRegister}>
+              <summary>{text.byEmail}</summary>
             <form className="platform-form" onSubmit={submit}>
               {isRegister && <label><span>{text.fullName}</span><div className="auth-input"><UserRound size={18} /><input name="fullName" required minLength={3} autoComplete="name" placeholder={text.fullNamePlaceholder} /></div></label>}
               <label><span>{text.email}</span><div className="auth-input"><Mail size={18} /><input name="email" type="email" required autoComplete="email" placeholder="name@example.com" /></div></label>
@@ -174,8 +177,9 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
               {message && <div className="auth-message" role="alert">{message}</div>}
               <button className="button button-primary button-large w-full" disabled={busy}>{busy ? text.wait : isRegister ? text.create : text.enter}<ArrowRight size={18} /></button>
             </form>
+            </details>
           )}
-          {!pendingEmail && <SocialAuthButtons language={language} next={destination} onError={setMessage} />}
+          {!pendingEmail && !isRegister && <SocialAuthButtons language={language} next={destination} onError={setMessage} />}
           {!isRegister && <p className="auth-switch"><Link to="/forgot-password">{text.forgot}</Link></p>}
           {isRegister && !pendingEmail && <div className="auth-benefits"><span><Check size={15} />{text.emailConfirmation}</span><span><Check size={15} />{text.duplicateProtection}</span><span><Check size={15} />{text.dataSaving}</span></div>}
           <p className="auth-switch">{isRegister ? text.hasAccount : text.noAccount} <Link to={isRegister ? "/login" : "/register"}>{isRegister ? text.enter : text.registerLink}</Link></p>
