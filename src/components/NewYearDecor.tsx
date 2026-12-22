@@ -1,3 +1,5 @@
+import "./NewYearDecor.css";
+
 // Snowfall is pure CSS; positions are fixed so the layout is stable between renders.
 const flakes = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 37) % 100,

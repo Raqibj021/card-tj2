@@ -668,7 +668,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
               <div className="free-save"><UserPlus size={17} /> {t.save}</div>
             </div>
           </article>
-          {intro && (
+          {false && (
             <div className="start-covers" role="group" aria-label={t.cover}>
               {freeCardDesigns.map((d, index) => (
                 <button type="button" key={d.key} aria-pressed={index === designIdx}

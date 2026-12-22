@@ -150,3 +150,36 @@
   .start-trust-stats span { font-size: 10px; }
   .tap-replay { padding-inline: 10px; font-size: 12px; }
 }
+
+/* Compact layout: small looping demo, steps as a row of chips, small examples. */
+.start-trust { gap: 22px; }
+.start-trust h2 { font-size: clamp(19px, 2.4vw, 24px); }
+.start-how { grid-template-columns: minmax(0,1fr); gap: 14px; padding-top: 22px; justify-items: center; }
+.start-how h2, .start-nfc-demo, .start-steps { grid-area: auto; }
+.start-how h2 { text-align: center; }
+.start-nfc-demo { max-width: 300px; border-radius: 20px; }
+.tap-scene { --duration: 4.2s; }
+@media (prefers-reduced-motion: no-preference) {
+  .tap-scene.playing .tap-phone, .tap-scene.playing .tap-display img, .tap-scene.playing .tap-wave { animation-iteration-count: infinite; }
+}
+.start-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; width: 100%; max-width: 460px; }
+.start-steps li { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; text-align: center; border-radius: 14px; background: #ffffff08; border: 1px solid #ffffff14; }
+.start-steps li > span { width: 34px; height: 34px; margin: 0; border-radius: 11px; }
+.start-steps li > span svg { width: 18px; height: 18px; }
+.start-steps b { font-size: 12.5px; line-height: 1.25; }
+.start-trust-stats { padding-block: 12px; }
+.start-trust-stats b { font-size: 21px; }
+.start-trust-stats span { font-size: 11.5px; margin-top: 2px; }
+.start-live { text-align: center; }
+.start-live > small { margin: 4px 0 10px; font-size: 12.5px; }
+.start-live-row { grid-auto-columns: 96px; gap: 8px; padding-bottom: 8px; }
+.start-live-card { padding: 10px 6px; gap: 3px; border-radius: 14px; }
+.start-live-photo { width: 44px; height: 44px; margin-bottom: 3px; font-size: 13px; }
+.start-live-card b { font-size: 11.5px; }
+.start-live-card small { font-size: 10.5px; }
+@media (max-width: 880px) {
+  .start-nfc-demo { max-width: 270px; }
+  .start-steps b { font-size: 11.5px; }
+  .start-trust-stats b { font-size: 19px; }
+  .start-live-row { grid-auto-columns: 88px; }
+}

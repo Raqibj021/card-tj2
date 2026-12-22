@@ -1,5 +1,5 @@
-import { ContactRound, RotateCcw, SmartphoneNfc, UserRoundPlus, Wifi } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ContactRound, SmartphoneNfc, UserRoundPlus, Wifi } from "lucide-react";
+import { useEffect, useState } from "react";
 import "./StartTrust.css";
 import { supabase } from "../lib/supabase";
 
@@ -45,27 +45,10 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const cleanTitle = (title: string) => title.replace(/^[\s,.\-–—]+/, "").trim();
 
 function NfcDemo({ lang }: { lang: Lang }) {
-  const stage = useRef<HTMLDivElement>(null);
-  const [take, setTake] = useState(0);
   const t = copy[lang];
-
-  // Play once when the scene is actually visible. The resting frame shows
-  // the full profile, including when motion is disabled or unsupported.
-  useEffect(() => {
-    const el = stage.current;
-    if (!el || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.6) return;
-      setTake((n) => n || 1);
-      observer.disconnect();
-    }, { threshold: 0.6 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="start-nfc-demo" ref={stage}>
-      <div className={take ? "tap-scene playing" : "tap-scene"} key={take} role="img" aria-label={t.demo}>
+    <div className="start-nfc-demo">
+      <div className="tap-scene playing" role="img" aria-label={t.demo}>
         <div className="tap-card"><img src="/start/demo-card.webp" alt="" width="640" height="414" /></div>
         <div className="tap-phone">
           <div className="tap-display">
@@ -75,9 +58,6 @@ function NfcDemo({ lang }: { lang: Lang }) {
         </div>
         <span className="tap-wave" /><span className="tap-wave echo" />
       </div>
-      <button type="button" className="tap-replay" onClick={() => setTake((n) => n + 1)}>
-        <RotateCcw size={15} />{t.replay}
-      </button>
     </div>
   );
 }
@@ -109,7 +89,7 @@ export default function StartTrust({ lang }: { lang: Lang }) {
             return (
               <li key={step.t}>
                 <span><Icon size={21} /></span>
-                <div><b>{step.t}</b><small>{step.d}</small></div>
+                <b>{step.t}</b>
               </li>
             );
           })}
