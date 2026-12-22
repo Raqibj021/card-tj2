@@ -213,6 +213,8 @@ export default function CardPage() {
   const shotMode = searchParams.get("shot") === "1";
   const { t, language, setLanguage, theme, toggleTheme } = useApp();
   const { user } = useAuth();
+  // Owner-only tools (QR download, copy link, NFC order) are hidden from visitors. Links and slugs never change.
+  const [isOwner, setIsOwner] = useState(false);
   const [toast, setToast] = useState("");
   const navigate = useNavigate();
   const [group, setGroup] = useState<{ slug: string; card_position: string; full_name: string }[]>([]);
@@ -430,6 +432,17 @@ export default function CardPage() {
     await navigator.clipboard.writeText(cardUrl);
     showToast(t("copied"));
   };
+
+  const shareCard = async () => {
+    if (navigator.share) { try { await navigator.share({ title: card?.fullName, url: cardUrl }); return; } catch { return; } }
+    await copyLink();
+  };
+
+  useEffect(() => {
+    setIsOwner(false);
+    if (!supabase || !user || !card?.id) return;
+    void supabase.from("cards").select("id").eq("id", card.id).eq("owner_id", user.id).maybeSingle().then(({ data }) => setIsOwner(Boolean(data)));
+  }, [user, card?.id]);
 
   const addToWallet = async () => {
     if (!card) return;
@@ -694,7 +707,9 @@ export default function CardPage() {
               <div className="claim-qr-text"><strong>{claimCopy.qr}</strong><Link to="/register" className="button button-primary">{claimCopy.b}</Link></div>
             </section>}
 
-            {!isLocked && <section className="profile-mobile-tools" aria-label={labels.qrActions}>
+            {!isLocked && !isOwner && <button type="button" className="profile-visitor-share" onClick={() => void shareCard()}><Share2 size={18} /> {t("share")}</button>}
+
+            {!isLocked && isOwner && <section className="profile-mobile-tools" aria-label={labels.qrActions}>
               <div className="profile-mobile-qr">
                 <QRCodeImage value={cardUrl} size={116} />
               </div>
@@ -755,7 +770,7 @@ export default function CardPage() {
               ) : needsActivation && <Link to="/payment?plan=personal" className="button button-secondary mt-3 w-full">{labels.payButton}</Link>}
               {needsCorrection && <Link to={`/create?edit=${card.id}`} className="button button-primary mt-3 w-full">{labels.fixAndResubmit}</Link>}
             </div>
-          ) : (
+          ) : isOwner && (
             <div className="profile-qr-card">
               <QRCodeImage value={cardUrl} size={210} className="mx-auto rounded-2xl" />
               <h2>{labels.qrCode}</h2>
