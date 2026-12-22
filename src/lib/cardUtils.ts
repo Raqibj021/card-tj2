@@ -21,7 +21,7 @@ export const normalizeUrl = (url: string) => {
 };
 
 export const socialUrl = (
-  type: "telegram" | "instagram" | "facebook",
+  type: "telegram" | "instagram" | "facebook" | "tiktok",
   value: string
 ) => {
   const trimmed = value.trim();
@@ -34,6 +34,7 @@ export const socialUrl = (
       : `https://t.me/${clean}`;
   }
   if (type === "instagram") return `https://instagram.com/${clean}`;
+  if (type === "tiktok") return `https://www.tiktok.com/@${clean}`;
   return `https://facebook.com/${clean}`;
 };
 
@@ -120,6 +121,7 @@ export const buildVCard = (card: DigitalCard) => {
     card.whatsapp ? `X-SOCIALPROFILE;TYPE=whatsapp:https://wa.me/${sanitizePhone(card.whatsapp).replace("+", "")}` : "",
     card.telegram ? `X-SOCIALPROFILE;TYPE=telegram:${socialUrl("telegram", card.telegram)}` : "",
     card.instagram ? `X-SOCIALPROFILE;TYPE=instagram:${socialUrl("instagram", card.instagram)}` : "",
+    card.tiktok ? `X-SOCIALPROFILE;TYPE=tiktok:${socialUrl("tiktok", card.tiktok)}` : "",
     card.facebook ? `X-SOCIALPROFILE;TYPE=facebook:${socialUrl("facebook", card.facebook)}` : "",
     card.description ? `NOTE:${escapeVCard(card.description)}` : "",
     "END:VCARD"

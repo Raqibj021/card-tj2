@@ -142,6 +142,7 @@ export default function CreatePage() {
           telegram: existing.telegram,
           instagram: existing.instagram,
           facebook: existing.facebook,
+          tiktok: existing.tiktok,
           email: existing.email,
           website: existing.website,
           address: existing.address,
@@ -511,7 +512,7 @@ export default function CreatePage() {
     }
     if (form.website && !isValidWebsite(form.website)) next.website = builderCopy.invalidWebsite;
     if (form.address && form.address.trim().length < 5) next.address = builderCopy.invalidAddress;
-    (["telegram", "instagram", "facebook"] as const).forEach((network) => {
+    (["telegram", "instagram", "facebook", "tiktok"] as const).forEach((network) => {
       const value = form[network].trim();
       if (!value || SOCIAL_PATTERN.test(value)) return;
       if (network === "telegram" && TELEGRAM_PHONE_PATTERN.test(value)) return;
@@ -858,7 +859,7 @@ export default function CreatePage() {
               <div><h2>{t("formSocial")}</h2><p>{builderCopy.socialHint}</p></div>
             </div>
             <div className="form-grid">
-              {(["telegram", "instagram", "facebook"] as const).map((network) => (
+              {(["telegram", "instagram", "facebook", "tiktok"] as const).map((network) => (
                 <Field
                   key={network}
                   label={t(network)}
@@ -870,7 +871,7 @@ export default function CreatePage() {
                     className="form-input"
                     value={form[network]}
                     onChange={(event) => update(network, event.target.value.replace(/\s+/g, ""))}
-                    placeholder={network === "telegram" ? "@ivan_ivanov / " + TELEGRAM_PHONE_EXAMPLE : network === "instagram" ? "@ivan_ivanov или instagram.com/ivan_ivanov" : FACEBOOK_USERNAME_EXAMPLE}
+                    placeholder={network === "telegram" ? "@ivan_ivanov / " + TELEGRAM_PHONE_EXAMPLE : network === "instagram" ? "@ivan_ivanov или instagram.com/ivan_ivanov" : network === "tiktok" ? "@ivan_ivanov или tiktok.com/@ivan_ivanov" : FACEBOOK_USERNAME_EXAMPLE}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
