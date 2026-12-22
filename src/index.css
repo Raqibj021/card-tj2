@@ -8784,3 +8784,5 @@ body,
 /* Visitor view of a card: one quiet share button instead of the owner's tools. */
 .profile-visitor-share { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 4px 0 0; padding: 13px; border-radius: 16px; border: 1px solid rgba(127,140,170,.28); background: rgba(127,140,170,.08); color: inherit; font: 800 15px/1 inherit; cursor: pointer; }
 .profile-visitor-share:hover { background: rgba(127,140,170,.16); }
+.profile-visitor-create { display: block; margin: 10px auto 0; text-align: center; font-size: 13.5px; font-weight: 700; color: #6fa8ff; text-decoration: none; opacity: .9; }
+.profile-visitor-create:hover { text-decoration: underline; }
