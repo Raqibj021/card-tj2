@@ -8776,3 +8776,7 @@ body,
 /* Register page: email and password folded away behind a button */
 .auth-email-open > summary { display: none; }
 .auth-email-open { border: 0; background: none; margin-top: 0; }
+
+/* New Year logo: decorations sit around the wordmark, so the image is drawn a bit larger without moving the layout. */
+.vizora-brand-ny .vizora-brand-full { transform: scale(1.22); transform-origin: left center; }
+.loading-brand .vizora-brand-ny .vizora-brand-full { transform-origin: center; }

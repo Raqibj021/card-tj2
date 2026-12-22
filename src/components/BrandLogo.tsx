@@ -1,3 +1,4 @@
+import { newYearSeasonActive } from "../lib/startRepository";
 interface BrandLogoProps {
   compact?: boolean;
   className?: string;
@@ -7,13 +8,15 @@ interface BrandLogoProps {
 export default function BrandLogo({
   compact = false,
   className = "",
-  light = false
-}: BrandLogoProps) {
-  const asset = `${import.meta.env.BASE_URL}brand/${compact ? "vizora-mark-clean.webp" : "vizora-logo-card-transparent.png"}`;
-  const lightAsset = `${import.meta.env.BASE_URL}brand/${compact ? "vizora-mark-white.png" : "vizora-logo-white.png"}`;
+  light = false,
+  festive = true
+}: BrandLogoProps & { festive?: boolean }) {
+  const ny = festive && !compact && newYearSeasonActive();
+  const asset = `${import.meta.env.BASE_URL}brand/${compact ? "vizora-mark-clean.webp" : ny ? "vizora-logo-ny.webp" : "vizora-logo-card-transparent.png"}`;
+  const lightAsset = `${import.meta.env.BASE_URL}brand/${compact ? "vizora-mark-white.png" : ny ? "vizora-logo-ny-white.webp" : "vizora-logo-white.png"}`;
 
   return (
-    <span className={`vizora-brand ${compact ? "vizora-brand-compact" : ""} ${light ? "vizora-brand-light" : ""} ${className}`}>
+    <span className={`vizora-brand ${compact ? "vizora-brand-compact" : ""} ${light ? "vizora-brand-light" : ""}${ny ? " vizora-brand-ny" : ""} ${className}`}>
       <img
         src={asset}
         alt="VIZORA.TJ"
