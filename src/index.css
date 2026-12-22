@@ -8779,4 +8779,4 @@ body,
 
 /* New Year logo: decorations sit around the wordmark, so the image is drawn a bit larger without moving the layout. */
 .vizora-brand-ny .vizora-brand-full { transform: scale(1.22); transform-origin: left center; }
-.loading-brand .vizora-brand-ny .vizora-brand-full { transform-origin: center; }
+.loading-brand .vizora-brand-ny .vizora-brand-full { transform: none; }
