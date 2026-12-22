@@ -55,13 +55,13 @@ export default function AdminShell({
 
   useEffect(() => {
     void refreshCounts();
-    const refresh = () => void refreshCounts();
+    const refresh = () => { if (!document.hidden) void refreshCounts(); };
     window.addEventListener(adminCountsChangedEvent, refresh);
-    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
     const timer = window.setInterval(refresh, 30_000);
     return () => {
       window.removeEventListener(adminCountsChangedEvent, refresh);
-      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       window.clearInterval(timer);
     };
   }, [refreshCounts]);

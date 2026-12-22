@@ -729,7 +729,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
                 {category?.requiresLicense && <small>{t.licenseNote}</small>}
               </label>
             )}
-            {!promo && <Link className="start-company" to="/organizations">
+            {!inTelegram && !promo && <Link className="start-company" to="/organizations">
               <span><b>{t.companyTitle}</b><small>{t.companyText}</small></span><ArrowRight size={16} />
             </Link>}
             <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} aria-expanded={nfc} onClick={() => { setNfc((v) => !v); setError(""); }}>
@@ -854,8 +854,8 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
             <h1>{t.existsTitle}</h1>
             <p>{t.existsText}</p>
             <div className="start-exists-actions">
-              {cardSlug && <a className="free-btn" href={`/${cardSlug}`}>{t.openCard} <ArrowRight size={18} /></a>}
-              <a className="free-btn free-btn-soft" href="/dashboard">{t.openCabinet}</a>
+              {cardSlug && <Link className="free-btn" to={`/card/${encodeURIComponent(cardSlug)}`}>{t.openCard} <ArrowRight size={18} /></Link>}
+              <Link className="free-btn free-btn-soft" to={inTelegram ? "/telegram/" : "/dashboard"}>{t.openCabinet}</Link>
             </div>
             {!inTelegram && <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
               <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="start-ref-go" aria-label={t.inviteBtn}><ArrowRight size={20} /></span>

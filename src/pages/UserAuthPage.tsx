@@ -72,7 +72,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   // A new account goes straight to the card builder, already filled in with the
   // details just entered: people used to stop at the dashboard and never make a card.
   const destination =
-    loginDestination(location.state?.from, isRegister ? "/start" : "/dashboard");
+    loginDestination(location.state?.from, isRegister ? (showLaunchOffer ? "/create" : "/start") : "/dashboard");
 
   useEffect(() => {
     if (!loading && user) navigate(destination, { replace: true });
