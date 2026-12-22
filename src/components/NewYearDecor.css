@@ -31,3 +31,10 @@
   .ny-home-banner-go { padding: 8px 10px; font-size: 12.5px; } .ny-home-banner-go span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ny-home-banner::before { animation: none; } }
+
+/* New Year slide in the home announcement carousel */
+.home-promo-carousel .home-promo-slide-ny .home-promo-photo { inset: 0 !important; left: 0 !important; width: 100% !important; opacity: 1 !important; filter: none; background: radial-gradient(120% 160% at 12% 20%, #ff4d4d 0%, #c81e2d 48%, #7a0f1f 100%) !important; }
+.home-promo-carousel .home-promo-slide-ny .home-promo-overlay { background: linear-gradient(105deg, transparent 35%, #ffffff30 50%, transparent 65%) !important; animation: nyHomeShine 4s ease-in-out infinite; }
+.home-promo-slide-ny .home-promo-eyebrow { color: #ffe39a !important; }
+.home-promo-slide-ny .ny-santa { width: 48px; } .home-promo-slide-ny .ny-gift { width: 30px; }
+.home-promo-slide-ny .home-promo-action { background: linear-gradient(135deg,#ffe39a,#f5b52e) !important; color: #7a0f1f !important; }

@@ -183,3 +183,9 @@
   .start-trust-stats b { font-size: 19px; }
   .start-live-row { grid-auto-columns: 88px; }
 }
+
+/* Demo frame as wide as the step chips; the scene keeps its proportions in the middle. */
+.start-nfc-demo, .start-steps { max-width: 460px; }
+.start-nfc-demo { width: 100%; aspect-ratio: 1.6; container-type: normal; }
+.tap-scene { inset: 0 auto; left: 50%; height: 100%; width: auto; aspect-ratio: 1.19; transform: translateX(-50%); container-type: inline-size; }
+@media (max-width: 880px) { .start-nfc-demo { max-width: 460px; } }

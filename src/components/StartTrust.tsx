@@ -41,8 +41,6 @@ const copy = {
   }
 } satisfies Record<Lang, unknown>;
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
-const cleanTitle = (title: string) => title.replace(/^[\s,.\-–—]+/, "").trim();
 
 function NfcDemo({ lang }: { lang: Lang }) {
   const t = copy[lang];
@@ -104,21 +102,7 @@ export default function StartTrust({ lang }: { lang: Lang }) {
         </div>
       )}
 
-      {data && data.examples.length > 0 && (
-        <div className="start-live">
-          <h2>{t.live}</h2>
-          <small>{t.liveHint}</small>
-          <div className="start-live-row">
-            {data.examples.map((e) => (
-              <div key={e.slug} className="start-live-card">
-                <span className="start-live-photo">{e.photo ? <img src={e.photo} alt="" loading="lazy" /> : initials(e.name)}</span>
-                <b>{e.name}</b>
-                <small>{cleanTitle(e.title)}</small>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+
     </section>
   );
 }
