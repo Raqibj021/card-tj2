@@ -211,7 +211,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   const { user, refreshSession } = useAuth();
   const [draft] = useState(() => inTelegram ? null : readDraft());
   const [promoFlow, setPromoFlow] = useState(Boolean(draft?.promo));
-  const festive = !inTelegram && newYearPromoActive();
+  const festive = newYearPromoActive();
   const promo = festive && (promoPage || promoFlow);
   const [step, setStep] = useState(() => Math.min(draft?.step ?? -1, 6));
   const [busy, setBusy] = useState(false);
@@ -393,19 +393,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
 
   /** Decides where the person is: paying, under review, done, or still filling in. */
   const route = (s: StartState) => {
-    if (inTelegram) {
-      if (s.card && (s.card.status !== "draft" || (s.order && ["payment_pending", "payment_review"].includes(s.order.status)))) {
-        navigate("/telegram/", { replace: true });
-      } else if (s.card) {
-        adoptCard(s.card);
-        const theme = s.card.theme;
-        const key = theme === "teal" ? "lake" : theme === "violet" ? "aurora" : theme;
-        const design = freeCardDesigns.findIndex(d => d.key === key);
-        if (design >= 0) setDesignIdx(design);
-        setStep(0);
-      }
-      return;
-    }
+    if (inTelegram && s.card && ["pending", "approved", "suspended"].includes(s.card.status)) { navigate("/telegram/", { replace: true }); return; }
     if (s.card) adoptCard(s.card);
     if (s.order && ["payment_pending", "payment_review"].includes(s.order.status)) {
       setOrder(s.order); setPhase("sent"); return;
@@ -439,10 +427,6 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
         language: lang, design: design.key, photo: photo.startsWith("http") ? photo : "",
         slug: createSlug(form.fullName) || "card", ref
       });
-      if (inTelegram) {
-        navigate("/telegram/", { replace: true });
-        return;
-      }
       clearDraft();
       setReached(false);
       setPendingEmail("");
