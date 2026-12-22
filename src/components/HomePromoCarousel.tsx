@@ -2,6 +2,15 @@ import { ArrowRight, BadgeCheck, Gift, QrCode, ShieldCheck, Smartphone } from "l
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useApp } from "../context/AppContext";
+import { NEW_YEAR_PROMO_PRICE, newYearPromoActive } from "../lib/startRepository";
+import { NewYearHero } from "./NewYearDecor";
+import "./NewYearDecor.css";
+
+const nyCopy = {
+  ru: { eyebrow: "Новогодняя акция", title: `Личная визитка за ${NEW_YEAR_PROMO_PRICE} сомони`, text: "Ссылка, QR-код и NFC. Акция действует до 31 декабря.", action: "Создать по акции" },
+  tj: { eyebrow: "Аксияи Соли нав", title: `Визиткаи шахсӣ ба ${NEW_YEAR_PROMO_PRICE} сомонӣ`, text: "Пайванд, QR-код ва NFC. Аксия то 31 декабр амал мекунад.", action: "Сохтан бо аксия" },
+  en: { eyebrow: "New Year offer", title: `Personal card for ${NEW_YEAR_PROMO_PRICE} somoni`, text: "Link, QR code and NFC. The offer runs until 31 December.", action: "Get the offer" }
+} as const;
 
 const slideCopy = {
   ru: [
@@ -91,7 +100,9 @@ export default function HomePromoCarousel() {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const slides = slideCopy[language];
+  const ny = newYearPromoActive();
+  const slides = ny ? [nyCopy[language], ...slideCopy[language]] : slideCopy[language];
+  const shift = ny ? 1 : 0;
 
   useEffect(() => {
     if (hovered || focused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -113,26 +124,28 @@ export default function HomePromoCarousel() {
     >
       <div className="home-promo-stage">
         {slides.map((slide, index) => {
-          const Icon = icons[index];
-          const isOffer = index === slides.length - 1;
+          const isNy = ny && index === 0;
+          const base = index - shift;
+          const Icon = isNy ? Gift : icons[base];
+          const isOffer = !isNy && index === slides.length - 1;
           return (
             <article
-              className={`home-promo-slide home-promo-slide-${index + 1}${active === index ? " is-active" : ""}${isOffer ? " is-offer" : ""}`}
+              className={`home-promo-slide ${isNy ? "home-promo-slide-ny" : `home-promo-slide-${base + 1}`}${active === index ? " is-active" : ""}${isOffer ? " is-offer" : ""}`}
               inert={active !== index}
               key={slide.title}
             >
               <div className="home-promo-photo" aria-hidden="true" />
               <div className="home-promo-overlay" aria-hidden="true" />
               <div className="home-promo-content">
-                <span className="home-promo-icon"><Icon size={19} /></span>
+                {isNy ? <NewYearHero /> : <span className="home-promo-icon"><Icon size={19} /></span>}
                 <div>
                   <span className="home-promo-eyebrow">{slide.eyebrow}</span>
                   <h2>{slide.title}</h2>
                   <p>{slide.text}</p>
                 </div>
                 <Link
-                  to={index === 1 ? "/directory" : index === 2 ? "/services" : isOffer ? "/start" : "/create"}
-                  className={isOffer ? "home-promo-action home-promo-action-offer" : "home-promo-action"}
+                  to={isNy ? "/new-year" : base === 1 ? "/directory" : base === 2 ? "/services" : isOffer ? "/start" : "/create"}
+                  className={isOffer || isNy ? "home-promo-action home-promo-action-offer" : "home-promo-action"}
                 >
                   {isOffer && <BadgeCheck size={17} />}
                   {slide.action}
