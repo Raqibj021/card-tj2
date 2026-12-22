@@ -8781,6 +8781,9 @@ body,
 .vizora-brand-ny .vizora-brand-full { transform: scale(1.22); transform-origin: left center; }
 .loading-brand .vizora-brand-ny .vizora-brand-full { transform: none; }
 
-/* Visitor view of a card: one quiet share button instead of the owner's tools. */
-.profile-visitor-share { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 4px 0 0; padding: 13px; border-radius: 16px; border: 1px solid rgba(127,140,170,.28); background: rgba(127,140,170,.08); color: inherit; font: 800 15px/1 inherit; cursor: pointer; }
-.profile-visitor-share:hover { background: rgba(127,140,170,.16); }
+/* Visitor view of a card: two glassy plates, separate from the card, glow on touch. */
+.profile-visitor-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.profile-visitor-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: inherit; font: 800 14px/1.2 inherit; text-align: center; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, box-shadow .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.profile-visitor-btn:hover, .profile-visitor-btn:active, .profile-visitor-btn:focus-visible { border-color: rgba(111,168,255,.75); background: rgba(80,140,255,.16); box-shadow: 0 0 0 3px rgba(80,140,255,.15), 0 0 26px rgba(80,140,255,.45); }
+.profile-visitor-btn:active { transform: scale(.97); }
+html:not(.dark) .profile-visitor-btn { border-color: rgba(15,40,90,.14); background: rgba(255,255,255,.6); }
