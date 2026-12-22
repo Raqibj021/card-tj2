@@ -136,14 +136,15 @@ const normalize = (value: Record<string, unknown>): AdminSnapshot => ({
 
 export const adminRepository = {
   async snapshot() {
-    if (!supabase) return emptySnapshot;
+    if (!supabase) throw new Error("Сервис сводки недоступен.");
     const { data, error } = await supabase.rpc("get_admin_console_snapshot");
     if (error) throw error;
-    return normalize((data ?? {}) as Record<string, unknown>);
+    if (!data || !("status" in data)) throw new Error("Сводка недоступна. Обновите страницу.");
+    return normalize(data as Record<string, unknown>);
   },
 
   async launchPreview() {
-    if (!supabase) return { users: 0, cards: 0, organizations: 0, leads: 0, orders: 0, tickets: 0 };
+    if (!supabase) throw new Error("Сервис предварительного просмотра недоступен.");
     const { data, error } = await supabase.rpc("get_prelaunch_cleanup_preview");
     if (error) throw error;
     const value = (data ?? {}) as Record<string, unknown>;

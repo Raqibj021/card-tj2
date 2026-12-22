@@ -140,6 +140,8 @@ const labels = {
     "Открыть визитку",
     "Исправить",
     "Срок истёк",
+    "Приостановлена",
+    "Отклонена",
   ],
   tj: [
     "Нашр шуд",
@@ -158,6 +160,8 @@ const labels = {
     "Кушодани визитка",
     "Ислоҳ",
     "Муҳлат гузашт",
+    "Боздошта шудааст",
+    "Рад шудааст",
   ],
   en: [
     "Published",
@@ -176,6 +180,8 @@ const labels = {
     "View card",
     "Needs changes",
     "Expired",
+    "Suspended",
+    "Rejected",
   ],
 };
 function Logo() {
@@ -205,7 +211,7 @@ function CardFace({ c, showQr }: { c: Card; showQr: boolean }) {
     if (showQr && live && qr && !ref.current?.open) ref.current?.showModal();
   }, [showQr, live, qr]);
   const url = "https://vizora.tj/card/" + encodeURIComponent(c.slug);
-  const state = live
+  const state = c.review_status === "suspended" ? 16 : c.review_status === "rejected" ? 17 : live
     ? 0
     : expired
       ? 15
@@ -248,7 +254,7 @@ function CardFace({ c, showQr }: { c: Card; showQr: boolean }) {
       setManual(true);
     }
   }
-  const edit = c.review_status === "draft" ? "/start" : "/create?edit=" + encodeURIComponent(c.id);
+  const edit = c.review_status === "draft" ? "/start?edit=1" : "/create?edit=" + encodeURIComponent(c.id);
   return (
     <div className="vm-block">
       <article className="vm-face">
@@ -265,14 +271,14 @@ function CardFace({ c, showQr }: { c: Card; showQr: boolean }) {
         </div>
         <div className="vm-top">
           <Link
-            to={live ? "/card/" + encodeURIComponent(c.slug) + "?shot=1" : pending ? "/notifications" : edit}
+            to={live ? "/card/" + encodeURIComponent(c.slug) + "?shot=1" : c.review_status === "draft" ? "/start" : "/notifications"}
           >
-            {live ? "vizora.tj/" + c.slug : pending ? w[14] : t[4]} <ArrowUpRight size={15} />
+            {live ? "vizora.tj/" + c.slug : c.review_status === "draft" ? g.resume : w[14]} <ArrowUpRight size={15} />
           </Link>
           <BrandLogo compact light />
         </div>
       </article>
-      {!live && <p role="status">{state === 1 ? g.pending : state === 2 ? g.draft : t[state]}</p>}
+      {!live && <p role="status">{pending || state === 17 || state === 14 ? (state === 1 ? g.pending : g.feedback) : state === 2 ? g.draft : t[state]}</p>}
       <div className="vm-actions">
         {live && (
           <>
@@ -363,21 +369,21 @@ const guidance = {
     existing: "У меня уже есть аккаунт", request: "Получить код в Telegram", sent: "Код отправлен в чат с ботом и действует 3 минуты.",
     manual: "Если код не пришёл, отправьте /link в чат с ботом.", code: "Код из чата", waiting: "Проверяем вход…",
     draft: "Черновик сохранён. Пока он виден только вам.", qr: "QR-код появится после публикации визитки.",
-    pending: "Мы сообщим о результате проверки в уведомлениях.", link: "Введите почту и пароль от Vizora. Код подтверждает привязку к этому Telegram.",
+    feedback: "Подробности проверки доступны в уведомлениях.", resume: "Продолжить оформление", pending: "Мы сообщим о результате проверки в уведомлениях.", link: "Введите почту и пароль от Vizora. Код подтверждает привязку к этому Telegram.",
   },
   tj: {
     intro: "Дар телефон визитка созед. Пас аз нашр онро ба чат фиристед ё рамзи QR-ро нишон диҳед.",
     existing: "Ман аллакай ҳисоб дорам", request: "Гирифтани рамз дар Telegram", sent: "Рамз ба чати бот фиристода шуд ва 3 дақиқа эътибор дорад.",
     manual: "Агар рамз нарасад, ба чати бот /link фиристед.", code: "Рамз аз чат", waiting: "Вурудро месанҷем…",
     draft: "Сиёҳнавис сабт шуд. Онро ҳоло танҳо шумо мебинед.", qr: "Рамзи QR пас аз нашри визитка пайдо мешавад.",
-    pending: "Натиҷаи санҷишро дар бахши огоҳиҳо мефиристем.", link: "Почтаи электронӣ ва ниҳонвожаи Vizora-ро ворид кунед. Рамз пайвастшавиро ба Telegram тасдиқ мекунад.",
+    feedback: "Тафсилоти санҷиш дар бахши огоҳиҳо дастрас аст.", resume: "Идомаи дархост", pending: "Натиҷаи санҷишро дар бахши огоҳиҳо мефиристем.", link: "Почтаи электронӣ ва ниҳонвожаи Vizora-ро ворид кунед. Рамз пайвастшавиро ба Telegram тасдиқ мекунад.",
   },
   en: {
     intro: "Create your digital card on your phone. Once published, share it in a chat or show a QR code.",
     existing: "I already have an account", request: "Get code in Telegram", sent: "Check the bot chat. Your code is valid for 3 minutes.",
     manual: "If the code doesn’t arrive, send /link to the bot.", code: "Code from chat", waiting: "Checking sign-in…",
     draft: "Draft saved. Only you can see it for now.", qr: "Your QR code will appear after publication.",
-    pending: "Check Notifications for the result of your review.", link: "Enter your Vizora email and password. The code confirms the link with this Telegram account.",
+    feedback: "Open Notifications for the review details.", resume: "Continue setup", pending: "Check Notifications for the result of your review.", link: "Enter your Vizora email and password. The code confirms the link with this Telegram account.",
   },
 };
 
@@ -520,6 +526,11 @@ export function MiniHome() {
   const { user } = useAuth(),
     { language, setLanguage } = useApp(),
     w = useLabels();
+  useEffect(() => {
+    if (delivery !== "sent") return;
+    const timer = window.setTimeout(() => setDelivery("idle"), 61000);
+    return () => window.clearTimeout(timer);
+  }, [delivery]);
   const [cards, setCards] = useState<Card[]>(),
     [error, setError] = useState(false),
     [saving, setSaving] = useState(false);
@@ -573,9 +584,9 @@ export function MiniHome() {
       </header>
       {view === "qr" && cards && !firstLive && <p className="vm-message" role="status">{g.qr}</p>}
       {failed ? (
-        <button onClick={() => reload(retry + 1)}>{w[27]}</button>
+        <div className="vm-message" role="alert"><p>{{ru: "Не удалось загрузить визитку.", tj: "Визитка бор нашуд.", en: "Your card could not be loaded."}[language]}</p><button className="vm-request" onClick={() => reload(retry + 1)}>{w[27]}</button></div>
       ) : !cards ? (
-        <p>•••</p>
+        <div className="vm-loading-card" role="status"><span>{{ru: "Загружаем визитку…", tj: "Визиткаро бор мекунем…", en: "Loading your card…" }[language]}</span></div>
       ) : cards.length ? (
         cards.map((c) => <CardFace key={c.id} c={c} showQr={view === "qr" && c === firstLive} />)
       ) : (
@@ -621,7 +632,7 @@ export function MiniHome() {
                 <p>{g.link}</p>
                 <input
                   name="email"
-                  placeholder="Email"
+                  aria-label="Email" placeholder="Email"
                   type="email"
                   required
                   autoComplete="username"
@@ -629,7 +640,7 @@ export function MiniHome() {
                 <input
                   type="password"
                   name="password"
-                  placeholder={w[25]}
+                  aria-label={w[25]} placeholder={w[25]}
                   required
                   autoComplete="current-password"
                 />
@@ -639,7 +650,7 @@ export function MiniHome() {
                     try { await requestCode(language); setDelivery("sent"); }
                     catch { setDelivery("manual"); }
                   }}>{delivery === "sending" ? "…" : g.request}</button>
-                <p role="status">{delivery === "sent" && g.sent + " "}{g.manual}</p>
+                <p role="status">{delivery === "sent" ? g.sent : delivery === "manual" ? g.manual : null}</p>
                 <label>{g.code}
                   <input
                     name="code"

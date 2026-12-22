@@ -15,7 +15,7 @@ export default function AdminProtectedRoute({ children }: { children: ReactNode 
     );
   }
   if (!user || !isAdmin) {
-    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
   }
   return children;
 }

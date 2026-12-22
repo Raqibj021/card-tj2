@@ -193,9 +193,9 @@ const emptyForm: StartForm = { fullName: "", profession: "", city: "", phone: ""
 
 /** What the person typed survives a reload and the trip to Google and back. The password never does. */
 type Draft = { form: Omit<StartForm, "password">; designIdx: number; step: number; reached: boolean; promo?: boolean };
-const readDraft = (): Draft | null => {
+const readDraft = (miniKey?: string): Draft | null => {
   try {
-    const raw = window.localStorage.getItem(DRAFT_KEY);
+    const raw = miniKey ? sessionStorage.getItem(miniKey) : localStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Draft;
     return parsed && parsed.form ? parsed : null;
@@ -209,7 +209,8 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   const [params] = useSearchParams();
   const t = copy[lang];
   const { user, refreshSession } = useAuth();
-  const [draft] = useState(() => inTelegram ? null : readDraft());
+  const miniKey = inTelegram && user ? DRAFT_KEY + "." + user.id : undefined;
+  const [draft] = useState(() => readDraft(miniKey));
   const [promoFlow, setPromoFlow] = useState(Boolean(draft?.promo));
   const festive = newYearPromoActive();
   const promo = festive && (promoPage || promoFlow);
@@ -229,7 +230,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   });
   const [form, setForm] = useState<StartForm>(() => ({
     ...emptyForm, ...(draft?.form ?? {}), password: "",
-    ...(inTelegram ? { fullName: String(user?.user_metadata?.full_name ?? "").slice(0, 60) } : {})
+    ...(inTelegram && !draft ? { fullName: String(user?.user_metadata?.full_name ?? "").slice(0, 60) } : {})
   }));
   const [reached, setReached] = useState(() => Boolean(draft?.reached));
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -277,12 +278,12 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   useEffect(() => { document.title = lang === "tj" ? "Визиткаи рақамӣ дар 1 дақиқа — Vizora" : lang === "ru" ? "Цифровая визитка за 1 минуту — Vizora" : "Digital business card in 1 minute — Vizora"; }, [lang]);
   useEffect(() => { void startRepository.categories().then(setCategories); }, []);
   useEffect(() => {
-    if (inTelegram || phase !== "form") return;
+    if (phase !== "form" || (inTelegram && !miniKey)) return;
     try {
       const { password: _password, ...rest } = form;
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: rest, designIdx, step, reached, promo } satisfies Draft));
+      (miniKey ? sessionStorage : localStorage).setItem(miniKey ?? DRAFT_KEY, JSON.stringify({ form: rest, designIdx, step, reached, promo } satisfies Draft));
     } catch { /* storage unavailable or full */ }
-  }, [form, designIdx, step, reached, phase, promo, inTelegram]);
+  }, [form, designIdx, step, reached, phase, promo, inTelegram, miniKey]);
   useEffect(() => {
     if (!user && step === t.steps.length - 1) setReached(true);
   }, [step, user, t.steps.length]);
@@ -394,11 +395,15 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   /** Decides where the person is: paying, under review, done, or still filling in. */
   const route = (s: StartState) => {
     if (inTelegram && s.card && ["pending", "approved", "suspended"].includes(s.card.status)) { navigate("/telegram/", { replace: true }); return; }
-    if (s.card) adoptCard(s.card);
+    if (s.card && !(miniKey && draft && params.get("edit") === "1")) adoptCard(s.card);
     if (s.order && ["payment_pending", "payment_review"].includes(s.order.status)) {
       setOrder(s.order); setPhase("sent"); return;
     }
     if (s.card && ["pending", "approved", "suspended"].includes(s.card.status)) { setPhase("exists"); return; }
+    if (miniKey && params.get("edit") === "1" && s.card?.status === "draft") {
+      setStep(Math.max(0, draft?.step ?? 0));
+      return;
+    }
     if (s.card) {
       setRejection(s.order?.status === "rejected" ? (s.order.rejection || " ") : "");
       setPhase("plans");
@@ -427,7 +432,8 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
         language: lang, design: design.key, photo: photo.startsWith("http") ? photo : "",
         slug: createSlug(form.fullName) || "card", ref
       });
-      clearDraft();
+      if (miniKey) { try { sessionStorage.removeItem(miniKey); } catch { /* storage unavailable */ } }
+      else if (!inTelegram) clearDraft();
       setReached(false);
       setPendingEmail("");
       setCardSlug(saved.slug);
@@ -838,10 +844,10 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
                 <span>{planName(order.plan)} {order.amount}{order.nfc ? ` + ${t.nfcShort} ${order.nfcAmount}` : ""} <i>=&nbsp;{order.amount + order.nfcAmount}&nbsp;{t.currency}</i></span>
               </div>
             )}
-            <a className="free-btn start-wide" href="/dashboard">{t.openCabinet} <ArrowRight size={18} /></a>
-            <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
+            <Link className="free-btn start-wide" to={inTelegram ? "/telegram/" : "/dashboard"}>{t.openCabinet} <ArrowRight size={18} /></Link>
+            {!inTelegram && <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
               <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="start-ref-go" aria-label={t.inviteBtn}><ArrowRight size={20} /></span>
-            </a>
+            </a>}
           </div>
         ) : phase === "exists" ? (
           <div className="free-panel free-done" ref={panelRef}>
@@ -851,9 +857,9 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
               {cardSlug && <a className="free-btn" href={`/${cardSlug}`}>{t.openCard} <ArrowRight size={18} /></a>}
               <a className="free-btn free-btn-soft" href="/dashboard">{t.openCabinet}</a>
             </div>
-            <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
+            {!inTelegram && <a className="free-cta wa start-ref" href={`/invite?lang=${lang}`}>
               <span className="ico"><Gift size={24} /></span><span><b>{t.inviteTitle}</b><small>{t.inviteText}</small></span><span className="start-ref-go" aria-label={t.inviteBtn}><ArrowRight size={20} /></span>
-            </a>
+            </a>}
           </div>
         ) : step < 0 ? (
           <div className="start-action">

@@ -511,3 +511,14 @@
 .vm-shell .vm-qr { max-height: calc(100dvh - 36px); overflow-y: auto; }
 .vm-shell .vm-qr img { max-height: 42dvh; object-fit: contain; }
 .vm-shell .vm-face .vm-identity h1 { overflow-wrap: anywhere; }
+.vm-loading-card {
+  display: grid;
+  align-content: end;
+  min-height: 176px;
+  padding: 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #13233f, #1557a3);
+  color: white;
+  font-size: 15px;
+}
+.vm-connect p[role=status]:empty { display: none; }
