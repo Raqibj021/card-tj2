@@ -708,8 +708,10 @@ export default function CardPage() {
               <div className="claim-qr-text"><strong>{claimCopy.qr}</strong><Link to="/register" className="button button-primary">{claimCopy.b}</Link></div>
             </section>}
 
-            {!isLocked && !isOwner && <button type="button" className="profile-visitor-share" onClick={() => void shareCard()}><Share2 size={18} /> {t("share")}</button>}
-            {!isLocked && !isOwner && <Link to="/start" className="profile-visitor-create">✦ {labels.createOwn}</Link>}
+            {!isLocked && !isOwner && <div className="profile-visitor-bar">
+              <button type="button" className="profile-visitor-btn" onClick={() => void shareCard()}><Share2 size={18} /><span>{t("share")}</span></button>
+              <Link to="/start" className="profile-visitor-btn"><UserPlus size={18} /><span>{labels.createOwn}</span></Link>
+            </div>}
 
             {!isLocked && isOwner && <section className="profile-mobile-tools" aria-label={labels.qrActions}>
               <div className="profile-mobile-qr">
