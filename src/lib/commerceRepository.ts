@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { createUuid } from "./id";
 
 export interface OrderItem {
   id: string;
@@ -36,6 +37,8 @@ export interface ServiceOrderRecord {
   created_at: string;
   admin_seen_at: string | null;
   archived_at: string | null;
+  receipt_path?: string | null;
+  payer_name?: string | null;
 }
 
 export interface ContractRecord {
@@ -54,7 +57,7 @@ export async function listServiceOrders(client = supabase): Promise<ServiceOrder
   if (!client) return [];
   const { data, error } = await client
     .from("service_orders")
-    .select("id,user_id,order_number,customer,items,total,status,payment_status,manager_comment,created_at,admin_seen_at,archived_at")
+    .select("id,user_id,order_number,customer,items,total,status,payment_status,manager_comment,created_at,admin_seen_at,archived_at,receipt_path,payer_name")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as ServiceOrderRecord[];
@@ -148,4 +151,31 @@ export async function createContract(
     .single();
   if (error) throw error;
   return data;
+}
+
+/** Paid order: the receipt is uploaded, the server prices the items and saves the order as awaiting payment check. */
+export async function submitServicePayment(
+  customer: CustomerDetails,
+  items: OrderItem[],
+  payerName: string,
+  receiptFile: File
+) {
+  if (!supabase) throw new Error("Supabase не подключён");
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("auth_required");
+  if (receiptFile.size > 5 * 1024 * 1024) throw new Error("receipt_size");
+  if (!["image/png", "image/jpeg", "application/pdf"].includes(receiptFile.type)) throw new Error("receipt_type");
+  const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "-") || "receipt";
+  const path = `${auth.user.id}/${createUuid()}/${safeName}`;
+  const { error: uploadError } = await supabase.storage.from("payment-receipts").upload(path, receiptFile, { upsert: false, contentType: receiptFile.type });
+  if (uploadError) throw new Error("upload_failed");
+  const { data, error } = await supabase.rpc("submit_service_payment", {
+    p_items: items.map(({ id, title, quantity, imageKey }) => ({ id, title, quantity, imageKey: imageKey ?? null })),
+    p_customer: customer, p_payer: payerName, p_receipt: path
+  });
+  if (error) {
+    await supabase.storage.from("payment-receipts").remove([path]);
+    throw new Error(error.message);
+  }
+  return data as { id: string; order_number: string; total: number };
 }
