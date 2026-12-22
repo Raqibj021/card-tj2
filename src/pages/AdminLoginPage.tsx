@@ -1,17 +1,20 @@
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import { adminSupabase } from "../lib/supabase";
 
+import { loginDestination } from "../lib/loginDestination";
+
 export default function AdminLoginPage() {
   const { user, isAdmin, loading } = useAdminAuth();
+  const destination = loginDestination(useLocation().state?.from, "/admin", true);
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (!loading && user && isAdmin) return <Navigate to="/admin" replace />;
+  if (!loading && user && isAdmin) return <Navigate to={destination} replace />;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,7 +36,7 @@ export default function AdminLoginPage() {
       setBusy(false);
       return setError("Этот аккаунт не имеет доступа к администрированию.");
     }
-    navigate("/admin", { replace: true });
+    navigate(destination, { replace: true });
   };
 
   return (

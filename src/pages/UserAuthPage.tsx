@@ -9,6 +9,7 @@ import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { promoRepository } from "../lib/promoRepository";
+import { loginDestination } from "../lib/loginDestination";
 import { authRedirectUrl } from "../lib/siteUrl";
 import type { Language } from "../types/card";
 
@@ -71,7 +72,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   // A new account goes straight to the card builder, already filled in with the
   // details just entered: people used to stop at the dashboard and never make a card.
   const destination =
-    (location.state as { from?: string } | null)?.from ?? (isRegister ? "/create" : "/dashboard");
+    loginDestination(location.state?.from, isRegister ? (showLaunchOffer ? "/create" : "/start") : "/dashboard");
 
   useEffect(() => {
     if (!loading && user) navigate(destination, { replace: true });
@@ -107,7 +108,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
     setBusy(true); setMessage("");
     try {
       if (isRegister) {
-        const { data: result, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: authRedirectUrl() } });
+        const { data: result, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: authRedirectUrl(destination) } });
         if (error) throw error;
         if (!result.session) {
           setPendingEmail(email); setVerificationCode(""); setResendCooldown(60); setMessage(text.checkEmail); return;
@@ -141,7 +142,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   async function resend() {
     if (!supabase || resendCooldown || busy) return;
     setBusy(true); setMessage("");
-    const { error } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: authRedirectUrl() } });
+    const { error } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: authRedirectUrl(destination) } });
     setBusy(false);
     if (error) setMessage(authMessage(error, language));
     else { setResendCooldown(60); setMessage(text.codeResent); }

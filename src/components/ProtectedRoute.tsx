@@ -25,7 +25,7 @@ export default function ProtectedRoute({
     );
   }
   if (!user) {
-    return <Navigate to={loginPath} replace state={{ from: location.pathname }} />;
+    return <Navigate to={loginPath} replace state={{ from: location.pathname + location.search + location.hash }} />;
   }
   if (roles?.length && (!profile || !roles.includes(profile.role))) {
     return <Navigate to={deniedPath} replace />;
