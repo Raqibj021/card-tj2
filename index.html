@@ -54,7 +54,7 @@
       (function () {
         var t = null;
         try { t = localStorage.getItem("vizora.theme"); } catch (e) {}
-        if (t === "dark" || (t !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (t !== "light") {
           document.documentElement.classList.add("boot-dark");
         }
       })();

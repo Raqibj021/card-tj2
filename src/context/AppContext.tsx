@@ -31,9 +31,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let stored: string | null = null;
     try { stored = localStorage.getItem("vizora.theme"); } catch { /* storage can be unavailable */ }
     if (stored === "dark" || stored === "light") return stored;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return "dark"; // new visitors start in the dark theme; the toggle switches to light
   });
 
   useEffect(() => {
