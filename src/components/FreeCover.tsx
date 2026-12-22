@@ -3,8 +3,22 @@ import "./FreeCover.css";
 
 
 /** Animated blue–white nature cover for the free card form. Pure SVG + CSS. */
+// Real Tajikistan photos for the covers that have them; the other covers stay as drawn scenes.
+const photos: Record<string, string> = {
+  lake: "/newyear/covers/lake-iskanderkul.webp",
+  river: "/newyear/covers/river-tajik.webp"
+};
+
 export default function FreeCover({ design }: { design: string }) {
   const id = `fc-${design}`;
+  if (photos[design]) {
+    return (
+      <div className={`free-scene free-photo-scene s-${design}`} aria-hidden>
+        <img src={photos[design]} alt="" loading="lazy" decoding="async" />
+        <span className="free-photo-tint" />
+      </div>
+    );
+  }
   const sky = (top: string, mid: string, bottom: string) => (
     <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset=".6" stopColor={mid} /><stop offset="1" stopColor={bottom} /></linearGradient>
   );
