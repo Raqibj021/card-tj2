@@ -5,7 +5,13 @@ on:
     paths:
       - 'supabase/functions/telegram-*/**'
       - '.github/workflows/deploy-telegram.yml'
+      - 'supabase/migrations/20261221000100_telegram_mini.sql'
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the Edge Functions before configuring Telegram
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency: telegram-deploy
@@ -15,14 +21,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # Menu checks also work after an authenticated deployment from Supabase.
+      # Always upload changed sources. If history is incomplete, default to uploading.
+      - name: Identify function or schema changes
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ "$MANUAL" = true ]; then
+            echo "upload=$UPLOAD" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" HEAD -- supabase/functions/telegram-auth supabase/functions/telegram-bot supabase/migrations/20261221000100_telegram_mini.sql; then
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --experimental-strip-types --test tests/telegram.test.mjs
       - uses: supabase/setup-cli@v1
+        if: steps.plan.outputs.upload == 'true'
         with:
           version: latest
       - name: Deploy authenticated Telegram endpoints
+        if: steps.plan.outputs.upload == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
@@ -36,13 +63,22 @@ jobs:
           supabase functions deploy telegram-auth --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy telegram-bot --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
 
-      - name: Configure bot menu and verify existing webhook
+      - name: Verify public sign-in endpoint
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error --retry 3 "https://$PROJECT.supabase.co/functions/v1/telegram-auth" |
+            jq -e '(.bot_id | type) == "number" and .bot_id > 0'
+
+      - name: Configure and read back the live menu, commands and webhook
         env:
           PROJECT: ${{ secrets.SUPABASE_PROJECT_REF }}
           WORKER: ${{ secrets.MAIL_WORKER_SECRET }}
         run: |
+          set -o pipefail
           test -n "$WORKER"
           curl --fail-with-body --silent --show-error --retry 3 --request POST \
             -H "x-mail-worker-secret: $WORKER" \
             "https://$PROJECT.supabase.co/functions/v1/telegram-bot?mini-setup=1" |
-            jq -e 'select(.menu == true and .webhook == true)'
+            jq -e 'select(.menu == true and .webhook == true and .commands == true)'
