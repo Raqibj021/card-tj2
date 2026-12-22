@@ -1,8 +1,16 @@
-import { QrCode, Smartphone, UserCheck } from "lucide-react";
+import { Phone, QrCode, Smartphone, UserCheck, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 type Lang = "ru" | "tj" | "en";
+
+// Real business card shown in the demo: name, role, organisation and photo only (no contacts).
+const DEMO_CARD = {
+  name: "Муҳаммад Муродзода",
+  position: "Руководитель",
+  org: "Бюро Тезаурус",
+  photo: "https://kzyjkvztucihkbhitrvu.supabase.co/storage/v1/object/public/card-assets/585062a4-4c1f-46f1-9dc9-3a85013ba32a/ea3d9a21-43a3-4d9a-bbcd-38f97885dbc8/photo.webp"
+};
 type Example = { slug: string; name: string; title: string; photo: string };
 type Showcase = { cards: number; specialists: number; views: number; examples: Example[] };
 
@@ -74,8 +82,8 @@ export default function StartTrust({ lang }: { lang: Lang }) {
       <div className="start-how">
         <h2>{t.how}</h2>
         <div className="start-nfc-demo" aria-hidden="true">
-          <div className="demo-card"><span className="demo-logo">VIZORA</span><span className="demo-chip" /><span className="demo-nfc">NFC</span></div>
-          <div className="demo-phone"><i /><span className="demo-screen"><em /><b /><small /></span></div>
+          <div className="demo-card demo-card-real"><img src={DEMO_CARD.photo} alt="" /><span className="demo-card-text"><b>{DEMO_CARD.name}</b><small>{DEMO_CARD.position}</small><small>{DEMO_CARD.org}</small></span><span className="demo-nfc">NFC</span></div>
+          <div className="demo-phone"><i /><span className="demo-screen demo-screen-real"><img src={DEMO_CARD.photo} alt="" /><b>{DEMO_CARD.name}</b><small>{DEMO_CARD.position}</small><span className="demo-actions"><Phone size={11} /><UserPlus size={11} /></span></span></div>
           <span className="demo-wave" /><span className="demo-wave w2" />
           <span className="demo-label">{t.tap}</span>
         </div>

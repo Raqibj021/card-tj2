@@ -537,3 +537,15 @@
 .ny-santa { width: 104px; }
 .ny-gift { width: 66px; }
 @media (max-width: 480px) { .ny-tree { width: 170px; right: -30px; } .ny-santa { width: 88px; } }
+
+/* demo: real card and phone screen */
+.demo-card-real{display:flex;align-items:center;gap:8px;padding:8px;width:150px;height:92px;margin-top:-46px;background:linear-gradient(135deg,#0b2d6b,#1d64d8 60%,#7cc4ff)}
+.demo-card-real img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.85)}
+.demo-card-text{display:grid;gap:2px;min-width:0;color:#fff}
+.demo-card-text b{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-card-text small{font-size:8.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-screen-real{opacity:1;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 4px;background:#fff;color:#0f172a}
+.demo-screen-real img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.demo-screen-real b{width:auto;height:auto;background:none;font-size:7.5px;line-height:1.2;color:#0f172a;text-align:center}
+.demo-screen-real small{width:auto;height:auto;background:none;font-size:6.5px;color:#475569}
+.demo-actions{display:flex;gap:6px;margin-top:4px;color:#1d4ed8}
