@@ -69,7 +69,8 @@ export const copy = {
     previewName: "Номи шумо", previewRole: "Касби шумо",
     readyBadge: "Визитка тайёр аст", readyTitle: "Визиткаи шумо тайёр\u00a0аст\u00a0🎉", readyText: "Танҳо фаъол кардан монд. Тарофаро интихоб кунед — пас аз санҷиш визитка барои ҳама кушода мешавад.",
     planPersonal: "Шахсӣ", planPersonalText: "Визитка танҳо барои шумо: пайванд, QR-код ва NFC. Онро худатон ба мизоҷон ва шарикон мефиристед.",
-    planSpecialist: "Мутахассис", planSpecialistText: "Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
+    planPro: "PRO", planProText: "Ҳама чиз аз тарофаи Мутахассис + портфолио: то 20 акс дар варақаи шумо.",
+    planSpecialist: "Мутахассис", planSpecialistText:"Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
     best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
     companyTitle: "Барои ширкат", companyText: "Визиткаҳо барои ҳамаи кормандон бо як тарҳ — нархи махсус", nfcTitle: "Кортҳои NFC-и Vizora", nfcText: "Тарҳ ва шумораро интихоб кунед — мо чоп карда месупорем.", nfcTiers: ["1–2 адад · 45 с.", "3–4 адад · 40 с.", "5+ адад · 38 с."], nfcEach: "барои як корт", nfcPick: "Тарҳи кортро интихоб кунед", nfcChosen: "Интихоб шуд: {n} адад — {s} сомонӣ", nfcAdd: "Илова", nfcPcs: "адад", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
     payTitle: "Пардохт", payText: "Маблағро ба яке аз ҳамёнҳо гузаронед ва расидро бор кунед. Мо дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
@@ -105,7 +106,8 @@ export const copy = {
     previewName: "Ваше имя", previewRole: "Ваша профессия",
     readyBadge: "Визитка готова", readyTitle: "Ваша визитка готова\u00a0🎉", readyText: "Осталось активировать. Выберите тариф — после проверки визитка откроется для всех.",
     planPersonal: "Личная", planPersonalText: "Визитка только для вас: ссылка, QR-код и NFC. Вы сами отправляете её клиентам и партнёрам.",
-    planSpecialist: "Специалист", planSpecialistText: "Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
+    planPro: "PRO", planProText: "Всё из тарифа «Специалист» + портфолио: до 20 фото ваших работ на визитке.",
+    planSpecialist: "Специалист", planSpecialistText:"Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
     best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
     companyTitle: "Для компании", companyText: "Визитки всем сотрудникам в едином стиле — особая цена", nfcTitle: "NFC-карты Vizora", nfcText: "Выберите дизайн и количество — мы напечатаем и передадим.", nfcTiers: ["1–2 шт · 45 с.", "3–4 шт · 40 с.", "5+ шт · 38 с."], nfcEach: "за карту", nfcPick: "Выберите дизайн карты", nfcChosen: "Выбрано: {n} шт. — {s} сомони", nfcAdd: "Добавить", nfcPcs: "шт.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
     payTitle: "Оплата", payText: "Переведите сумму на один из кошельков и загрузите чек. Проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
@@ -141,7 +143,8 @@ export const copy = {
     previewName: "Your name", previewRole: "Your profession",
     readyBadge: "Card ready", readyTitle: "Your card is ready\u00a0🎉", readyText: "It only needs activating. Choose a plan — after review the card opens to everyone.",
     planPersonal: "Personal", planPersonalText: "A card just for you: link, QR code and NFC. You send it to clients and partners yourself.",
-    planSpecialist: "Specialist", planSpecialistText: "Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
+    planPro: "PRO", planProText: "Everything in Specialist + a portfolio: up to 20 photos of your work on your card.",
+    planSpecialist: "Specialist", planSpecialistText:"Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
     best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
     companyTitle: "For a company", companyText: "Cards for every employee in one style — special price", nfcTitle: "Vizora NFC cards", nfcText: "Pick designs and quantities — we print them and hand them over.", nfcTiers: ["1–2 pcs · 45 s.", "3–4 pcs · 40 s.", "5+ pcs · 38 s."], nfcEach: "per card", nfcPick: "Pick a card design", nfcChosen: "Selected: {n} pcs — {s} somoni", nfcAdd: "Add", nfcPcs: "pcs", total: "Total", toPay: "To payment", editCard: "Edit",
     payTitle: "Payment", payText: "Send the amount to one of the wallets and upload the receipt. We review it within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
@@ -275,7 +278,7 @@ export default function FreeCardPage() {
   }, [step, phase]);
   useEffect(() => {
     // the category follows the profession until the person picks one
-    if (plan !== "specialist" || categoryId || !categories.length) return;
+    if (plan === "personal" || categoryId || !categories.length) return;
     const guess = categories.find((c) => c.slug === guessCategorySlug(form.profession));
     if (guess) setCategoryId(guess.id);
   }, [plan, categories, categoryId, form.profession]);
@@ -509,12 +512,12 @@ export default function FreeCardPage() {
   const pay = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!receiptFile || busy) return;
-    if (plan === "specialist" && !categoryId) { setError(t.errors.category_required); setPhase("plans"); return; }
+    if (plan !== "personal" && !categoryId) { setError(t.errors.category_required); setPhase("plans"); return; }
     setBusy(true); setError("");
     try {
       const created = await startRepository.submitPayment({
         customerName: payer.customerName, phone: payer.phone, plan, payerName: payer.payerName,
-        receiptFile, withNfc: nfc && nfcQty > 0, nfcItems: Object.entries(basket).map(([design, qty]) => ({ design, qty })), categoryId: plan === "specialist" ? categoryId : null
+        receiptFile, withNfc: nfc && nfcQty > 0, nfcItems: Object.entries(basket).map(([design, qty]) => ({ design, qty })), categoryId: plan !== "personal" ? categoryId : null
       });
       setOrder(created);
       setReceiptFile(null);
@@ -549,7 +552,7 @@ export default function FreeCardPage() {
 
   const progress = phase === "sent" || phase === "exists" ? 100 : phase === "pay" ? 94 : phase === "plans" ? 86 : step < 0 ? 0 : Math.round(((step + 1) / total) * 80);
   const pageStyle = { "--c1": design.c1, "--c2": design.c2, "--acc": design.accent } as CSSProperties;
-  const planName = (p: string) => (p === "specialist" ? t.planSpecialist : t.planPersonal);
+  const planName = (p: string) => (p === "pro" ? t.planPro : p === "specialist" ? t.planSpecialist : t.planPersonal);
 
   return (
     <main className="free-page" style={pageStyle} onKeyDown={onKey}>
@@ -626,7 +629,7 @@ export default function FreeCardPage() {
             <p className="free-hint">{t.readyText}</p>
             {rejection && <div className="free-error">{t.rejected}{rejection.trim() ? `: ${rejection.trim()}` : ""}</div>}
             <div className="start-plan-list" role="radiogroup">
-              {(["personal", "specialist"] as const).map((p) => (
+              {(["personal", "specialist", "pro"] as const).map((p) => (
                 <button key={p} type="button" role="radio" aria-checked={plan === p} className={`start-plan ${plan === p ? "on" : ""}`} onClick={() => { setPlan(p); setError(""); }}>
                   {p === "specialist" && <span className="start-plan-best">{t.best}</span>}
                   <span className="start-plan-head">
@@ -634,12 +637,12 @@ export default function FreeCardPage() {
                     <b>{planName(p)}</b>
                     <strong>{START_PRICES[p]} <small>{t.perYear}</small></strong>
                   </span>
-                  <span className="start-plan-text">{p === "specialist" ? t.planSpecialistText : t.planPersonalText}</span>
+                  <span className="start-plan-text">{p === "pro" ? t.planProText : p === "specialist" ? t.planSpecialistText : t.planPersonalText}</span>
                   <span className="start-plan-month">{t.perMonth.replace("{x}", monthly(START_PRICES[p]))}</span>
                 </button>
               ))}
             </div>
-            {plan === "specialist" && (
+            {plan !== "personal" && (
               <label className="start-field">
                 <span>{t.category}</span>
                 <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setError(""); }}>
@@ -700,8 +703,8 @@ export default function FreeCardPage() {
             {error && <div className="free-error">{error}</div>}
             <div className="free-actions">
               <button type="button" className="free-ghost" onClick={() => { setPhase("form"); setStep(0); }}><ArrowLeft size={18} /> {t.editCard}</button>
-              <button type="button" className={`free-btn ${plan === "specialist" && !categoryId ? "dim" : ""}`} onClick={() => {
-                if (plan === "specialist" && !categoryId) { setError(t.errors.category_required); return; }
+              <button type="button" className={`free-btn ${plan !== "personal" && !categoryId ? "dim" : ""}`} onClick={() => {
+                if (plan !== "personal" && !categoryId) { setError(t.errors.category_required); return; }
                 if (nfc && nfcQty === 0) { setError(t.errors.nfc_empty); return; }
                 setError(""); setPhase("pay");
               }}>{t.toPay} <ArrowRight size={18} /></button>

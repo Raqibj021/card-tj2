@@ -3,8 +3,8 @@ import { createUuid } from "./id";
 
 /** /start: form → account → draft card → plan → receipt → one review. */
 
-export type StartPlan = "personal" | "specialist";
-export const START_PRICES = { personal: 20, specialist: 50, nfc: 45 } as const;
+export type StartPlan = "personal" | "specialist" | "pro";
+export const START_PRICES = { personal: 20, specialist: 50, pro: 100, nfc: 45 } as const;
 /** NFC card price by quantity — same rule as public.nfc_unit_price on the server. */
 export const nfcUnitPrice = (qty: number) => (qty >= 5 ? 38 : qty >= 3 ? 40 : 45);
 /** Where the money goes. Shown with copy buttons on the payment step. */
@@ -208,7 +208,7 @@ export const startRepository = {
       uploaded_receipt_path: receiptPath,
       with_nfc: input.withNfc,
       nfc_items: input.withNfc ? (input.nfcItems ?? []) : null,
-      category_id: input.plan === "specialist" ? input.categoryId : null
+      category_id: input.plan !== "personal" ? input.categoryId : null
     });
     if (error) {
       await supabase.storage.from("payment-receipts").remove([receiptPath]);
