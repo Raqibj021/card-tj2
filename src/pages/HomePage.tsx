@@ -23,6 +23,9 @@ import { useApp } from "../context/AppContext";
 import { demoCards } from "../data/demo";
 import HomePhoneStory from "../components/HomePhoneStory";
 import HomePromoCarousel from "../components/HomePromoCarousel";
+import NewYearHomeBanner from "../components/NewYearHomeBanner";
+import { NewYearSnow } from "../components/NewYearDecor";
+import { newYearSeasonActive } from "../lib/startRepository";
 import LaunchSeatsCounter from "../components/LaunchSeatsCounter";
 import type { DigitalCard } from "../types/card";
 import "./HomePage.css";
@@ -127,9 +130,11 @@ export default function HomePage() {
 
   return (
     <>
-      <main className="home-page">
+      <main className={`home-page${newYearSeasonActive() ? " ny-home" : ""}`}>
+        {newYearSeasonActive() && <NewYearSnow />}
         <div className="home-digital-atmosphere" aria-hidden="true"><i /><i /><i /><span /><span /><span /></div>
         <div className="home-promo-wrap">
+          {newYearSeasonActive() && <NewYearHomeBanner />}
           <LaunchSeatsCounter />
           <HomePromoCarousel />
         </div>

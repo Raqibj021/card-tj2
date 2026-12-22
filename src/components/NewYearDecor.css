@@ -1,0 +1,33 @@
+.ny-snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ny-garland { position: absolute; left: 50%; top: -56px; transform: translateX(-50%); width: 340px; opacity: .62; }
+.ny-tree { position: absolute; right: -54px; bottom: -44px; width: 245px; opacity: .13; }
+.ny-snow i { position: absolute; top: -20px; background: #fff; opacity: .65; border-radius: 50%; animation: ny-fall linear infinite; }
+@keyframes ny-fall { from { transform: translateY(-20px); } to { transform: translateY(110vh); } }
+.ny-hero { display: flex; align-items: flex-end; flex: none; filter: drop-shadow(0 3px 4px #98531845); }
+.ny-santa { width: 62px; }
+.ny-gift { width: 39px; margin-left: -20px; }
+.ny-home .ny-snow i { background: #cfe3ff; }
+@media (max-width: 880px) { .ny-garland { display: none; } .ny-tree { width: 156px; opacity: .09; } }
+@media (prefers-reduced-motion: reduce) { .ny-snow i { display: none; } }
+
+.ny-home-banner {
+  position: relative; z-index: 1; overflow: hidden; display: flex; align-items: center; gap: 14px;
+  width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 10px 14px 10px 10px; border-radius: 20px;
+  color: #fff; text-decoration: none; border: 1.5px solid #ffd47a;
+  background: radial-gradient(120% 160% at 10% 20%, #ff4d4d 0%, #c81e2d 48%, #7a0f1f 100%);
+  box-shadow: 0 12px 34px #c81e2d44, inset 0 1px 0 #ffffff55;
+}
+.ny-home-banner::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, #ffffff40 50%, transparent 65%); transform: translateX(-120%); animation: nyHomeShine 4s ease-in-out infinite; }
+.ny-home-banner .ny-santa { width: 54px; } .ny-home-banner .ny-gift { width: 34px; }
+.ny-home-banner-text { display: grid; gap: 2px; min-width: 0; }
+.ny-home-banner-text b { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.ny-home-banner-text small { font-size: 13px; font-weight: 700; color: #ffe39a; }
+.ny-home-banner-go { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: linear-gradient(135deg,#ffe39a,#f5b52e); color: #7a0f1f; font-weight: 900; font-size: 14px; white-space: nowrap; }
+@keyframes nyHomeShine { 0%,60% { transform: translateX(-120%); } 90%,100% { transform: translateX(120%); } }
+@media (max-width: 640px) {
+  .ny-home-banner { gap: 9px; padding: 8px 10px 8px 6px; border-radius: 16px; }
+  .ny-home-banner .ny-santa { width: 44px; } .ny-home-banner .ny-gift { width: 28px; }
+  .ny-home-banner-text b { font-size: 14.5px; } .ny-home-banner-text small { font-size: 11.5px; }
+  .ny-home-banner-go { padding: 8px 10px; font-size: 12.5px; } .ny-home-banner-go span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ny-home-banner::before { animation: none; } }
