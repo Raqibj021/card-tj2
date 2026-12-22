@@ -529,3 +529,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ny-snow i, .ny-santa, .ny-gift, .ny-hero .ny-spark { animation: none; }
 }
+
+/* Image decor: garland, tree, and hero art */
+.ny-garland { position: absolute; top: 0; left: 50%; width: 100%; max-width: 760px; transform: translateX(-50%); opacity: 0.9; }
+.ny-tree { position: absolute; right: -40px; bottom: -30px; width: 240px; opacity: 0.22; }
+.ny-santa, .ny-gift { display: block; height: auto; }
+.ny-santa { width: 104px; }
+.ny-gift { width: 66px; }
+@media (max-width: 480px) { .ny-tree { width: 170px; right: -30px; } .ny-santa { width: 88px; } }
