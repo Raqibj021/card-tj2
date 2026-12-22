@@ -54,7 +54,7 @@
       (function () {
         var t = null;
         try { t = localStorage.getItem("vizora.theme"); } catch (e) {}
-        if (t === "dark" || (t !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (t !== "light") {
           document.documentElement.classList.add("boot-dark");
         }
       })();
@@ -71,7 +71,7 @@
     </style>
     <link rel="manifest" href="/vizora.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
-    <script type="module" crossorigin src="/assets/index-Ce-1Ueqx.js"></script>
+    <script type="module" crossorigin src="/assets/index-CHrvc5T9.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DCcLEuRV.css">
   </head>
   <body>
