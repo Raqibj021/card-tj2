@@ -3,6 +3,7 @@ import { demoCards } from "../data/demo";
 import type { CardDraft, DigitalCard } from "../types/card";
 import { createUuid } from "./id";
 import { supabase } from "./supabase";
+import { inside } from "./telegramMini";
 
 const STORAGE_KEY = "vizora.cards.v1";
 const REMOVED_CARDS_KEY = "vizora.removed-cards.v1";
@@ -235,7 +236,11 @@ class LocalStorageCardRepository implements CardRepository {
     return remoteCard;
   }
 
+  // Telegram WebViews can be shared across Telegram accounts on one device.
+  // Keep customer cards in memory for this launch only.
+  private miniCards: DigitalCard[] = [];
   private read(): DigitalCard[] {
+    if (inside) return this.miniCards.slice();
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) {
       this.write(demoCards);
@@ -258,6 +263,7 @@ class LocalStorageCardRepository implements CardRepository {
   }
 
   private write(cards: DigitalCard[]) {
+    if (inside) { this.miniCards = cards.slice(); return; }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
   }
 
@@ -454,7 +460,7 @@ class LocalStorageCardRepository implements CardRepository {
     );
     if (!supabase) return localUserCards;
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return localUserCards;
+    if (!auth.user) return inside ? [] : localUserCards;
     await Promise.allSettled([...this.pendingRemoteSaves]);
     const { data, error } = await supabase
       .from("cards")

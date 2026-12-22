@@ -1,10 +1,12 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Share2, Sparkles, Upload, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Share2, Upload, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, useNavigate } from "react-router";
+import { TelegramPhone } from "./TelegramMini";
 import BrandLogo from "../components/BrandLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { useApp } from "../context/AppContext";
-import FreeCover from "../components/FreeCover";
+import { tiktokHandle } from "../../public/phone-contact/tiktok.js";
+import FreeCover, { coverPhotos } from "../components/FreeCover";
 import StartTrust from "../components/StartTrust";
 import { freeCardDesigns } from "../lib/freeCardDesigns";
 import SocialAuthButtons from "../components/SocialAuthButtons";
@@ -48,10 +50,12 @@ export const InstagramIcon = ({ size = 20 }: { size?: number }) => {
 /* ---------- copy ---------- */
 export const copy = {
   tj: {
-    badge: "Ҳамагӣ 1 дақиқа", heroTitle: "Визиткаи рақамии худро дар 1 дақиқа созед",
-    heroText: "Тарҳро интихоб кунед ва ба чанд савол ҷавоб диҳед — визиткаи шумо бо пайванд, QR-код ва NFC тайёр мешавад.",
+    heroTitle: "Визиткаи рақамӣ", heroTime: "дар 1 дақиқа",
+    heroText: "Муқоваро интихоб кунед ва маълумоти тамосро илова намоед. Визиткаро бо пайванд, рамзи QR ё корти NFC мубодила кунед.",
+    cover: "Муқова", previousCover: "Муқоваи пешина", nextCover: "Муқоваи навбатӣ",
+    promoAction: "Бо тахфиф сохтан", promoUntil: "то 31 декабр", login: "Воридшавӣ",
+    tiktokHint: "Номи корбар ё пайванд ба профили TikTok-ро ворид кунед.",
     start: "Оғоз кардан", next: "Давом", back: "Бозгашт", skip: "Гузарондан", send: "Сохтани визитка", sending: "Фиристода мешавад…",
-    swipe: "Тарҳро варақ занед",
     photo: "Акс илова кунед", photoChange: "Акси дигар", photoRemove: "Нест кардан", save: "Нигоҳ доштани тамос", call: "Занг", shareCard: "Мубодила", kicker: "ВИЗИТКАИ ЭЛЕКТРОНӢ", 
     steps: [
       { q: "Шиносоӣ кунем! Номи шумо чист?", hint: "Ном ва насаб, тавре ки дар визитка бошад", ph: "Масалан: Фарҳод Каримов" },
@@ -60,8 +64,8 @@ export const copy = {
       { q: "Дар кадом шаҳр кор мекунед?", hint: "Шаҳр дар визиткаи шумо нишон дода мешавад", ph: "Шаҳри дигар" },
       { q: "Рақами телефон", hint: "Мизоҷон бо як ламс ба шумо занг мезананд", ph: "90 000 00 00" },
       { q: "Шабакаҳои иҷтимоӣ", hint: "Ихтиёрӣ — метавонед гузаронед", ph: "" },
-      { q: "Охирин қадам ✨", hint: "Як-ду ҷумла дар бораи кор ва хизматҳоятон (ихтиёрӣ)", ph: "Масалан: Таъмири хона ва офис, 8 сол таҷриба" },
-      { q: "Ҳисоби шахсии худро созед 🔐", hint: "Почта ва рамз — то визитка дарҳол дар утоқи шахсии шумо бошад", ph: "name@example.com" }
+      { q: "Дар бораи худ", hint: "Як-ду ҷумла дар бораи кор ва хизматҳоятон (ихтиёрӣ)", ph: "Масалан: Таъмири хона ва офис, 8 сол таҷриба" },
+      { q: "Ҳисоби шахсии худро созед 🔐", hint: "Бо Google ё Telegram ворид шавед ё почта ва ниҳонвожаро нависед.", ph: "name@example.com" }
     ],
     professions: ["Сартарош", "Ронанда", "Устои таъмир", "Духтур", "Муаллим", "Ҳуқуқшинос", "Дизайнер", "Фурӯшанда", "Барномасоз", "Тарҷумон", "Ошпаз", "Мушовир"],
     cities: ["Душанбе", "Хуҷанд", "Бохтар", "Кӯлоб", "Истаравшан", "Панҷакент", "Хоруғ", "Турсунзода", "Ваҳдат", "Ҳисор"],
@@ -85,10 +89,12 @@ export const copy = {
     errors: { category_required: "Категорияро дар каталог интихоб кунед", nfc_empty: "Ақаллан як кортро интихоб кунед ё аломатро бардоред.", receipt_type: "Танҳо JPG, PNG ё PDF", receipt_size: "Расид бояд то 5 МБ бошад", bad_customer: "Ном, телефон ва номи фиристандаро дуруст нависед", no_card: "Аввал визиткаро созед", bad_profession: "Касбро дурусттар нависед", unavailable: "Сервер муваққатан дастнорас аст. Каме дертар кӯшиш кунед", auth_required: "Аввал ворид шавед", bad_email: "Почтаи электронии дурустро нависед", bad_password: "Рамз бояд на камтар аз 8 аломат бошад", email_taken: "Ин почта аллакай сабт шудааст — ворид шавед", bad_code: "Рамз нодуруст аст ё муҳлаташ гузашт", bad_name: "Лутфан ном ва насабро пурра нависед", bad_phone: "Рақам бояд 9 рақам бошад: 90 000 00 00", bad_whatsapp: "Рақами WhatsApp нодуруст аст", too_many_requests: "Аз ин рақам аллакай дархост фиристода шудааст", consent_required: "Лутфан розигиро қайд кунед", unknown: "Хатогӣ рӯй дод. Боз кӯшиш кунед ё ба WhatsApp нависед" }
   },
   ru: {
-    badge: "Всего 1 минута", heroTitle: "Создайте цифровую визитку за 1 минуту",
-    heroText: "Выберите дизайн и ответьте на пару вопросов — визитка со ссылкой, QR-кодом и NFC будет готова.",
+    heroTitle: "Цифровая визитка", heroTime: "за 1 минуту",
+    heroText: "Выберите обложку и добавьте контакты. Делитесь визиткой по ссылке, через QR-код или NFC-карту.",
+    cover: "Обложка", previousCover: "Предыдущая обложка", nextCover: "Следующая обложка",
+    promoAction: "Создать по акции", promoUntil: "до 31 декабря", login: "Войти",
+    tiktokHint: "Введите имя пользователя или ссылку на профиль TikTok.",
     start: "Начать", next: "Дальше", back: "Назад", skip: "Пропустить", send: "Создать визитку", sending: "Отправляем…",
-    swipe: "Листайте дизайн",
     photo: "Добавить фото", photoChange: "Сменить фото", photoRemove: "Убрать", save: "Сохранить контакт", call: "Позвонить", shareCard: "Поделиться", kicker: "ЦИФРОВАЯ ВИЗИТКА", 
     steps: [
       { q: "Давайте знакомиться! Как вас зовут?", hint: "Имя и фамилия, как на визитке", ph: "Например: Фарход Каримов" },
@@ -97,8 +103,8 @@ export const copy = {
       { q: "В каком городе работаете?", hint: "Город будет указан на визитке", ph: "Другой город" },
       { q: "Номер телефона", hint: "Клиенты позвонят вам в одно касание", ph: "90 000 00 00" },
       { q: "Соцсети", hint: "Необязательно — можно пропустить", ph: "" },
-      { q: "Последний шаг ✨", hint: "Пара слов о работе и услугах (необязательно)", ph: "Например: Ремонт квартир и офисов, опыт 8 лет" },
-      { q: "Создайте личный кабинет 🔐", hint: "Почта и пароль — визитка сразу появится в вашем кабинете", ph: "name@example.com" }
+      { q: "О себе", hint: "Пара слов о работе и услугах (необязательно)", ph: "Например: Ремонт квартир и офисов, опыт 8 лет" },
+      { q: "Создайте личный кабинет 🔐", hint: "Войдите через Google или Telegram либо укажите почту и пароль.", ph: "name@example.com" }
     ],
     professions: ["Парикмахер", "Водитель", "Мастер ремонта", "Врач", "Учитель", "Юрист", "Дизайнер", "Продавец", "Программист", "Переводчик", "Повар", "Консультант"],
     cities: ["Душанбе", "Худжанд", "Бохтар", "Куляб", "Истаравшан", "Пенджикент", "Хорог", "Турсунзаде", "Вахдат", "Гиссар"],
@@ -122,10 +128,12 @@ export const copy = {
     errors: { category_required: "Выберите категорию в каталоге", nfc_empty: "Выберите хотя бы одну карту или снимите галочку.", receipt_type: "Только JPG, PNG или PDF", receipt_size: "Чек — до 5 МБ", bad_customer: "Проверьте имя, телефон и имя отправителя", no_card: "Сначала создайте визитку", bad_profession: "Укажите профессию понятнее", unavailable: "Сервер временно недоступен. Попробуйте чуть позже", auth_required: "Сначала войдите", bad_email: "Введите настоящую электронную почту", bad_password: "Пароль — минимум 8 символов", email_taken: "Эта почта уже зарегистрирована — войдите в кабинет", bad_code: "Код неверный или истёк", bad_name: "Пожалуйста, укажите имя и фамилию полностью", bad_phone: "Номер должен быть из 9 цифр: 90 000 00 00", bad_whatsapp: "Номер WhatsApp указан неверно", too_many_requests: "С этого номера заявка уже отправлена", consent_required: "Пожалуйста, отметьте согласие", unknown: "Что-то пошло не так. Попробуйте ещё раз или напишите в WhatsApp" }
   },
   en: {
-    badge: "Just 1 minute", heroTitle: "Create your digital business card in 1 minute",
-    heroText: "Pick a design and answer a few questions — your card with a link, QR code and NFC will be ready.",
+    heroTitle: "Digital business card", heroTime: "in 1 minute",
+    heroText: "Pick a cover and add your details. Share your card with a link, QR code or NFC card.",
+    cover: "Cover", previousCover: "Previous cover", nextCover: "Next cover",
+    promoAction: "Get the offer", promoUntil: "until December 31", login: "Sign in",
+    tiktokHint: "Enter a username or a link to a TikTok profile.",
     start: "Get started", next: "Next", back: "Back", skip: "Skip", send: "Create my card", sending: "Sending…",
-    swipe: "Swipe designs",
     photo: "Add photo", photoChange: "Change photo", photoRemove: "Remove", save: "Save contact", call: "Call", shareCard: "Share", kicker: "DIGITAL CARD", 
     steps: [
       { q: "Nice to meet you! What's your name?", hint: "First and last name, as on the card", ph: "e.g. Farhod Karimov" },
@@ -134,8 +142,8 @@ export const copy = {
       { q: "Which city do you work in?", hint: "The city appears on your card", ph: "Other city" },
       { q: "Phone number", hint: "Clients call you with one tap", ph: "90 000 00 00" },
       { q: "Social media", hint: "Optional — you can skip", ph: "" },
-      { q: "Last step ✨", hint: "A sentence about your work and services (optional)", ph: "e.g. Home and office repairs, 8 years of experience" },
-      { q: "Create your account 🔐", hint: "Email and password, so the card lands in your own cabinet", ph: "name@example.com" }
+      { q: "About you", hint: "A sentence about your work and services (optional)", ph: "e.g. Home and office repairs, 8 years of experience" },
+      { q: "Create your account 🔐", hint: "Use Google, Telegram or your email and password.", ph: "name@example.com" }
     ],
     professions: ["Barber", "Driver", "Repair master", "Doctor", "Teacher", "Lawyer", "Designer", "Sales", "Developer", "Translator", "Chef", "Consultant"],
     cities: ["Dushanbe", "Khujand", "Bokhtar", "Kulob", "Istaravshan", "Panjakent", "Khorog", "Tursunzoda", "Vahdat", "Hisor"],
@@ -184,7 +192,7 @@ type StartForm = { fullName: string; profession: string; city: string; phone: st
 const emptyForm: StartForm = { fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick", telegram: "", tgSame: true, tgPhone: "", instagram: "", tiktok: "", about: "", consent: true, photo: "", email: "", password: "" };
 
 /** What the person typed survives a reload and the trip to Google and back. The password never does. */
-type Draft = { form: Omit<StartForm, "password">; designIdx: number; step: number; reached: boolean };
+type Draft = { form: Omit<StartForm, "password">; designIdx: number; step: number; reached: boolean; promo?: boolean };
 const readDraft = (): Draft | null => {
   try {
     const raw = window.localStorage.getItem(DRAFT_KEY);
@@ -195,36 +203,40 @@ const readDraft = (): Draft | null => {
 };
 const clearDraft = () => { try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ } };
 
-export default function FreeCardPage({ promo: promoPage = false }: { promo?: boolean }) {
-  // the promo flow starts from the landing button on /start, same as "Начать"
-  const [promoFlow, setPromoFlow] = useState(false);
-  const festive = newYearPromoActive();
-  const promo = promoPage || (promoFlow && festive);
-  const { language } = useApp();
+export default function FreeCardPage({ promo: promoPage = false, inTelegram = false }: { promo?: boolean; inTelegram?: boolean }) {
+  const navigate = useNavigate();
+  const { language: lang, setLanguage: setLang } = useApp();
   const [params] = useSearchParams();
-  const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
   const t = copy[lang];
   const { user, refreshSession } = useAuth();
-  const initialDraft = useRef<Draft | null>(typeof window === "undefined" ? null : readDraft());
-  const [step, setStep] = useState(() => Math.min(initialDraft.current?.step ?? -1, 6));
+  const [draft] = useState(() => inTelegram ? null : readDraft());
+  const [promoFlow, setPromoFlow] = useState(Boolean(draft?.promo));
+  const festive = !inTelegram && newYearPromoActive();
+  const promo = festive && (promoPage || promoFlow);
+  const [step, setStep] = useState(() => Math.min(draft?.step ?? -1, 6));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("form");
   const done = phase !== "form";
   const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState("");
+  const intro = !done && step < 0 && !pendingEmail;
   const [code, setCode] = useState("");
   const [resendLeft, setResendLeft] = useState(0);
-  const [designIdx, setDesignIdx] = useState(() => initialDraft.current?.designIdx ?? 0);
-  const [form, setForm] = useState<StartForm>(() => ({ ...emptyForm, ...(initialDraft.current?.form ?? {}), password: "" }));
-  const [reached, setReached] = useState(() => Boolean(initialDraft.current?.reached));
+  const [designIdx, setDesignIdx] = useState(() => {
+    const index = draft?.designIdx ?? 0;
+    return freeCardDesigns[index] ? index : 0;
+  });
+  const [form, setForm] = useState<StartForm>(() => ({
+    ...emptyForm, ...(draft?.form ?? {}), password: "",
+    ...(inTelegram ? { fullName: String(user?.user_metadata?.full_name ?? "").slice(0, 60) } : {})
+  }));
+  const [reached, setReached] = useState(() => Boolean(draft?.reached));
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const swipe = useRef<number | null>(null);
   const [drag, setDrag] = useState(0);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const [swiped, setSwiped] = useState(false);
-  const [typing, setTyping] = useState(false);
   const finishing = useRef(false);
 
   // plans and payment
@@ -265,22 +277,27 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
   useEffect(() => { document.title = lang === "tj" ? "Визиткаи рақамӣ дар 1 дақиқа — Vizora" : lang === "ru" ? "Цифровая визитка за 1 минуту — Vizora" : "Digital business card in 1 minute — Vizora"; }, [lang]);
   useEffect(() => { void startRepository.categories().then(setCategories); }, []);
   useEffect(() => {
-    if (phase !== "form") return;
+    if (inTelegram || phase !== "form") return;
     try {
       const { password: _password, ...rest } = form;
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: rest, designIdx, step, reached } satisfies Draft));
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: rest, designIdx, step, reached, promo } satisfies Draft));
     } catch { /* storage unavailable or full */ }
-  }, [form, designIdx, step, reached, phase]);
+  }, [form, designIdx, step, reached, phase, promo, inTelegram]);
   useEffect(() => {
     if (!user && step === t.steps.length - 1) setReached(true);
   }, [step, user, t.steps.length]);
   useEffect(() => {
     setError("");
     const mobile = window.matchMedia("(max-width: 880px)").matches;
-    window.setTimeout(() => {
-      if (mobile) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      else inputRef.current?.focus({ preventScroll: true });
+    const timer = window.setTimeout(() => {
+      if (!mobile) inputRef.current?.focus({ preventScroll: true });
+      else if (panelRef.current) {
+        const bounds = panelRef.current.getBoundingClientRect();
+        if (bounds.bottom > window.innerHeight || bounds.top < 0)
+          panelRef.current.scrollIntoView({ behavior: "instant", block: "nearest" });
+      }
     }, 120);
+    return () => window.clearTimeout(timer);
   }, [step, phase]);
   useEffect(() => {
     // the category follows the profession until the person picks one
@@ -290,12 +307,27 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
   }, [plan, categories, categoryId, form.profession]);
 
   const set = <K extends keyof StartForm>(key: K, value: StartForm[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const go = (dir: number) => { setSwiped(true); setDesignIdx((i) => (i + dir + freeCardDesigns.length) % freeCardDesigns.length); };
+  const go = (dir: number) => setDesignIdx((i) => (i + dir + freeCardDesigns.length) % freeCardDesigns.length);
 
-  const onDown = (e: PointerEvent<HTMLDivElement>) => { swipe.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
-  const onMove = (e: PointerEvent<HTMLDivElement>) => { if (swipe.current !== null) setDrag(e.clientX - swipe.current); };
-  const onUp = () => { if (Math.abs(drag) > 45) go(drag < 0 ? 1 : -1); swipe.current = null; setDrag(0); };
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    // Buttons must receive their own click, even on touch screens.
+    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest("button")) return;
+    swipe.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.isPrimary && swipe.current !== null) setDrag(Math.max(-12, Math.min(12, (e.clientX - swipe.current) / 5)));
+  };
+  const endSwipe = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || swipe.current === null) return;
+    const distance = e.clientX - swipe.current;
+    if (e.type === "pointerup" && Math.abs(distance) > 40) go(distance < 0 ? 1 : -1);
+    swipe.current = null;
+    setDrag(0);
+  };
 
+  const tiktok = tiktokHandle(form.tiktok);
+  const invalidTikTok = Boolean(form.tiktok.trim() && !tiktok);
   const tgDigits = digits(form.tgSame ? form.phone : form.tgPhone);
   const hasTelegram = form.tgMode === "nick" ? form.telegram.replace(/^@/, "").trim().length > 1 : tgDigits.length === 9;
   const telegramValue = form.tgMode === "nick" ? "@" + form.telegram.replace(/^@/, "").trim() : "+992" + tgDigits;
@@ -327,12 +359,12 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
       case 2: return form.profession.trim().length >= 2;
       case 3: return form.city.trim().length >= 2;
       case 4: return digits(form.phone).length === 9 && (form.waSame || digits(form.whatsapp).length === 9);
-      case 5: return form.tgMode === "nick" || form.tgSame || !form.tgPhone || digits(form.tgPhone).length === 9;
+      case 5: return !invalidTikTok && (form.tgMode === "nick" || form.tgSame || !form.tgPhone || digits(form.tgPhone).length === 9);
       case 6: return form.consent;
       case 7: return EMAIL_RE.test(form.email.trim()) && !isUnreliableMail(form.email) && form.password.length >= 8;
       default: return true;
     }
-  }, [step, form]);
+  }, [step, form, invalidTikTok]);
 
   /** Fills the page from a card the person already saved (they came back later). */
   const adoptCard = (card: StartCard) => {
@@ -361,6 +393,19 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
 
   /** Decides where the person is: paying, under review, done, or still filling in. */
   const route = (s: StartState) => {
+    if (inTelegram) {
+      if (s.card && (s.card.status !== "draft" || (s.order && ["payment_pending", "payment_review"].includes(s.order.status)))) {
+        navigate("/telegram/", { replace: true });
+      } else if (s.card) {
+        adoptCard(s.card);
+        const theme = s.card.theme;
+        const key = theme === "teal" ? "lake" : theme === "violet" ? "aurora" : theme;
+        const design = freeCardDesigns.findIndex(d => d.key === key);
+        if (design >= 0) setDesignIdx(design);
+        setStep(0);
+      }
+      return;
+    }
     if (s.card) adoptCard(s.card);
     if (s.order && ["payment_pending", "payment_review"].includes(s.order.status)) {
       setOrder(s.order); setPhase("sent"); return;
@@ -383,17 +428,21 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
     try {
       const photo = await inviteRepository.uploadPhoto(form.photo);
       let ref = "";
-      try { ref = window.localStorage.getItem(REF_KEY) ?? ""; } catch { /* storage unavailable */ }
+      try { if (!inTelegram) ref = window.localStorage.getItem(REF_KEY) ?? ""; } catch { /* storage unavailable */ }
       const saved = await startRepository.saveCard({
         fullName: form.fullName, profession: form.profession, city: form.city, about: form.about,
         phone: "992" + digits(form.phone),
         whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
         telegram: hasTelegram ? telegramValue : "",
         instagram: form.instagram.trim().replace(/^@/, ""),
-        tiktok: form.tiktok.trim().replace(/^@/, ""),
+        tiktok,
         language: lang, design: design.key, photo: photo.startsWith("http") ? photo : "",
         slug: createSlug(form.fullName) || "card", ref
       });
+      if (inTelegram) {
+        navigate("/telegram/", { replace: true });
+        return;
+      }
       clearDraft();
       setReached(false);
       setPendingEmail("");
@@ -424,7 +473,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
     let alive = true;
     void startRepository.state().then(async (s) => {
       if (!alive || !s || finishing.current) return;
-      const draft = readDraft();
+      const draft = inTelegram ? null : readDraft();
       if (draft?.reached && (!s.card || ["draft", "changes_requested", "rejected"].includes(s.card.status)) && !(s.order && ["payment_pending", "payment_review"].includes(s.order.status))) {
         // they filled the form, then signed in (Google sends them away and back)
         await finish();
@@ -448,7 +497,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
   const next = async () => {
     if (!canNext) {
       if (step === 0) setError(t.errors.bad_name);
-      if (step === 4 || step === 5) setError(t.errors.bad_phone);
+      if (step === 4 || step === 5) setError(step === 5 && invalidTikTok ? t.tiktokHint : t.errors.bad_phone);
       if (step === 6) setError(t.errors.consent_required);
       if (step === 7 && isUnreliableMail(form.email)) setError(unreliableMailNotice[lang]);
       return;
@@ -540,7 +589,10 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter" && phase === "form" && !(e.target instanceof HTMLTextAreaElement) && step >= 0) { e.preventDefault(); void next(); }
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || busy || done || !(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    if (pendingEmail) void confirmCode();
+    else if (step >= 0) void next();
   };
 
   useEffect(() => {
@@ -570,35 +622,49 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
       {festive && <NewYearSnow />}
 
       <header className="free-top">
-        <BrandLogo light />
+        <Link to={inTelegram ? "/telegram/" : "/"} aria-label="Vizora"><BrandLogo light /></Link>
+        {intro && !user && <Link className="start-login" to="/login" state={{ from: "/start" }}>{t.login}</Link>}
         <div className="free-lang" role="group" aria-label="Language">
           {(["tj", "ru", "en"] as Lang[]).map((l) => (
-            <button key={l} type="button" className={l === lang ? "on" : ""} onClick={() => setLang(l)} aria-label={l} title={l === "tj" ? "Тоҷикӣ" : l === "ru" ? "Русский" : "English"}><Flag code={l} /></button>
+            <button key={l} type="button" className={l === lang ? "on" : ""} onClick={() => setLang(l)} aria-pressed={l === lang} aria-label={l} title={l === "tj" ? "Тоҷикӣ" : l === "ru" ? "Русский" : "English"}><Flag code={l} /></button>
           ))}
         </div>
       </header>
 
-      <div className="free-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
+      {!intro && <div className="free-progress" aria-hidden><span style={{ width: String(progress) + "%" }} /></div>}
 
-      <section className={`free-wrap ${typing ? "typing" : ""} phase-${phase}`}>
+      <section className={`free-wrap phase-${phase} ${intro ? "start-hero" : ""}`}>
+        {intro && (
+          <div className="start-intro">
+            <h1>{t.heroTitle} <span>{t.heroTime}</span></h1>
+            <p>{t.heroText}</p>
+          </div>
+        )}
         <div className="free-card-zone">
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
-          <article className={`free-window ${done ? "done" : ""} ${typing ? "typing" : ""} ${step < 0 ? "intro" : ""}`}>
-            <div className="free-window-head">
+          <article className={`free-window ${done ? "done" : ""} ${step < 0 ? "intro" : ""}`}>
+            {!intro && <div className="free-window-head">
               <span><small>{t.kicker}</small><strong>{form.fullName.trim() || "Vizora.tj"}</strong></span>
               <span className="free-window-flags"><Flag code="tj" /><Flag code="ru" /><Flag code="en" /></span>
-            </div>
-            <div className={`free-cover ${swiped ? "" : "hint"}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-              <div key={design.key} className="free-cover-img" style={{ transform: `translateX(${drag * 0.5}px) scale(1.06)` }}><FreeCover design={design.key} /></div>
+            </div>}
+            <div className="free-cover" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={endSwipe} onPointerCancel={endSwipe}>
+              <div className="free-cover-img">
+                <div key={design.key} className="free-cover-layer" style={{ transform: "translateX(" + drag + "px)" }}>
+                  <FreeCover design={design.key} />
+                </div>
+              </div>
               {!done && (<>
-                <div className="free-bars">{freeCardDesigns.map((d, i) => <i key={d.key} className={i === designIdx ? "on" : ""} />)}</div>
-                {!swiped && <div className="free-swipe-hint" aria-hidden><span>👆</span></div>}
-                <button type="button" className="free-cover-nav l" onClick={() => go(-1)} aria-label="prev"><ChevronLeft size={18} /></button>
-                <button type="button" className="free-cover-nav r" onClick={() => go(1)} aria-label="next"><ChevronRight size={18} /></button>
+                {intro ? (
+                  <span className="start-cover-name" aria-live="polite">{t.cover} · {design.name[lang]}</span>
+                ) : (
+                  <div className="free-bars">{freeCardDesigns.map((d, i) => <i key={d.key} className={i === designIdx ? "on" : ""} />)}</div>
+                )}
+                <button type="button" className="free-cover-nav l" onClick={() => go(-1)} aria-label={t.previousCover}><ChevronLeft size={21} /></button>
+                <button type="button" className="free-cover-nav r" onClick={() => go(1)} aria-label={t.nextCover}><ChevronRight size={21} /></button>
               </>)}
               <button type="button" className="free-photo" onClick={pickPhoto} aria-label={t.photo}>
-                {form.photo ? <img src={form.photo} alt="" /> : <span>{initials(form.fullName)}</span>}
-                <i><Camera size={14} /></i>
+                {form.photo ? <img src={form.photo} alt="" /> : <span>{form.fullName.trim() ? initials(form.fullName) : <Camera size={26} />}</span>}
+                <i>{form.photo ? <Camera size={14} /> : <Plus size={15} strokeWidth={3} />}</i>
               </button>
             </div>
             <div className="free-window-body">
@@ -609,7 +675,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
                 <em className={hasTelegram ? "on" : ""}><TelegramIcon size={22} /></em>
                 <em className={digits(form.phone).length ? "on wa" : "wa"}><WhatsAppIcon size={22} /></em>
                 <em className={form.instagram ? "on" : ""}><InstagramIcon size={22} /></em>
-                <em className={form.tiktok ? "on" : ""}><TikTokIcon size={20} /></em>
+                <em className={tiktok ? "on" : ""}><TikTokIcon size={20} /></em>
               </div>
               <div className="free-acts">
                 <span className={digits(form.phone).length ? "on" : ""}><Phone size={16} />{t.call}</span>
@@ -618,6 +684,17 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
               <div className="free-save"><UserPlus size={17} /> {t.save}</div>
             </div>
           </article>
+          {intro && (
+            <div className="start-covers" role="group" aria-label={t.cover}>
+              {freeCardDesigns.map((d, index) => (
+                <button type="button" key={d.key} aria-pressed={index === designIdx}
+                  title={d.name[lang]} aria-label={d.name[lang]} onClick={() => setDesignIdx(index)}>
+                  <img src={coverPhotos[d.key]} alt="" draggable={false} />
+                  {index === designIdx && <Check size={16} strokeWidth={3} />}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {pendingEmail && phase === "form" ? (
@@ -625,7 +702,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
             <h1>{t.codeTitle}</h1>
             <p className="free-hint">{t.codeText} <strong>{pendingEmail}</strong></p>
             <input className="free-input free-code-input" value={code} inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-            {error && <div className="free-error">{error}</div>}
+            {error && <div className="free-error" role="alert">{error}</div>}
             <div className="free-actions">
               <button type="button" className="free-ghost" onClick={() => { setPendingEmail(""); setError(""); setStep(total - 1); }}>{t.codeChange}</button>
               <button type="button" className={`free-btn ${code.length === 6 ? "" : "dim"}`} disabled={busy || code.length !== 6} onClick={() => void confirmCode()}>{busy ? t.sending : t.codeConfirm} <ArrowRight size={18} /></button>
@@ -710,7 +787,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
               </div>
             )}
             <div className="start-total"><span>{t.total}</span><strong>{due} {t.currency}</strong></div>
-            {error && <div className="free-error">{error}</div>}
+            {error && <div className="free-error" role="alert">{error}</div>}
             <div className="free-actions">
               <button type="button" className="free-ghost" onClick={() => { setPhase("form"); setStep(0); }}><ArrowLeft size={18} /> {t.editCard}</button>
               <button type="button" className={`free-btn ${plan !== "personal" && !categoryId ? "dim" : ""}`} onClick={() => {
@@ -758,7 +835,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
                   setError(""); setReceiptFile(file);
                 }} />
               </label>
-              {error && <div className="free-error">{error}</div>}
+              {error && <div className="free-error" role="alert">{error}</div>}
               <div className="free-actions">
                 <button type="button" className="free-ghost" onClick={() => { setError(""); setPhase("plans"); }}><ArrowLeft size={18} /> {t.back}</button>
                 <button type="submit" className={`free-btn ${receiptFile ? "" : "dim"}`} disabled={busy || !receiptFile}>{busy ? t.sending : t.submitPay} <ArrowRight size={18} /></button>
@@ -795,20 +872,22 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
             </a>
           </div>
         ) : step < 0 ? (
-          <div className="free-panel free-intro">
-            {festive && <NewYearHero />}
-            <span className="free-badge"><Sparkles size={15} /> {t.badge}</span>
-            <h1>{t.heroTitle}</h1>
-            <p>{t.heroText}</p>
-            {festive && !promoPage ? (
-              <button type="button" className="ny-promo-btn" onClick={() => { setPromoFlow(true); setStep(0); }}><span className="ny-promo-gift"><Gift size={26} /><Sparkles size={14} className="ny-spark s1" /><Sparkles size={12} className="ny-spark s2" /></span><span><b>Создать по акции</b><small>Личная визитка за {NEW_YEAR_PROMO_PRICE} сомонӣ до 31 декабря</small></span></button>
+          <div className="start-action">
+            {festive ? (
+              <button type="button" className="ny-promo-btn" onClick={() => { setPromoFlow(true); setStep(0); }}>
+                <NewYearHero />
+                <span>
+                  <b>{t.promoAction}</b>
+                  <small>{t.planPersonal} · {NEW_YEAR_PROMO_PRICE} {t.currency} {t.promoUntil}</small>
+                </span>
+                <ArrowRight size={21} />
+              </button>
             ) : (
-              <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
+              <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.send} <ArrowRight size={19} /></button>
             )}
-            <StartTrust lang={lang} />
           </div>
         ) : (
-          <div className="free-panel" key={step} ref={panelRef} onFocus={(e) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) setTyping(true); }} onBlur={() => setTyping(false)}>
+          <div className="free-panel" key={step} ref={panelRef}>
             <div className="free-count">{step + 1} / {total}</div>
             <h1>{t.steps[step].q}</h1>
             <p className="free-hint">{t.steps[step].hint}</p>
@@ -838,6 +917,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
 
             {step === 4 && (<>
               <label className="free-phone"><Phone size={18} /><span>+992</span><input ref={(el) => { inputRef.current = el; }} inputMode="tel" value={fmtPhone(form.phone)} placeholder={t.steps[4].ph} onChange={(e) => set("phone", e.target.value)} /></label>
+              {inTelegram && <TelegramPhone fill={(v) => { if (/^\+992\d{9}$/.test(v)) set("phone", digits(v)); else setError(t.errors.bad_phone); }} />}
               <button type="button" className={`free-toggle ${form.waSame ? "on" : ""}`} onClick={() => set("waSame", !form.waSame)}><i>{form.waSame && <Check size={14} />}</i>{t.waSame}</button>
               {!form.waSame && <label className="free-phone"><WhatsAppIcon size={18} /><span>+992</span><input inputMode="tel" value={fmtPhone(form.whatsapp)} placeholder={t.waOther} onChange={(e) => set("whatsapp", e.target.value)} /></label>}
             </>)}
@@ -857,7 +937,14 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
               </>)}
               <div className="free-social-head free-social-gap"><InstagramIcon size={22} /><b>Instagram</b></div>
               <label className="free-phone"><span>@</span><input value={form.instagram.replace(/^@/, "")} placeholder="username" maxLength={40} onChange={(e) => set("instagram", e.target.value.replace(/\s/g, ""))} /></label>
-              <label className="free-phone"><span>@</span><input value={form.tiktok.replace(/^@/, "")} placeholder="username (TikTok)" maxLength={40} onChange={(e) => set("tiktok", e.target.value.replace(/\s/g, ""))} /></label>
+              <label className="free-social-head free-social-gap" htmlFor="start-tiktok"><TikTokIcon size={22} /><b>TikTok</b></label>
+              <div className="free-phone">
+                <input id="start-tiktok" value={form.tiktok} placeholder="@username / tiktok.com/@username"
+                  autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                  aria-invalid={invalidTikTok && Boolean(error)}
+                  onChange={(e) => { set("tiktok", e.target.value.trim()); setError(""); }}
+                  onBlur={() => { if (tiktok) set("tiktok", "@" + tiktok); }} />
+              </div>
             </>)}
 
             {step === 6 && (<>
@@ -868,28 +955,27 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
 
             {step === 7 && (
               <div className="free-account">
+                <SocialAuthButtons
+                  language={lang}
+                  only={["google", "telegram"]}
+                  next="/start"
+                  onSignedIn={() => { setBusy(true); void finish().finally(() => setBusy(false)); }}
+                />
                 <input ref={(el) => { inputRef.current = el; }} className="free-input" type="email" inputMode="email" autoComplete="email" value={form.email} placeholder={t.steps[7].ph} maxLength={120} onChange={(e) => set("email", e.target.value)} />
                 <div className="free-pass">
                   <input className="free-input" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} placeholder={t.passwordPh} maxLength={72} onChange={(e) => set("password", e.target.value)} />
                   <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={t.passwordPh}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
                 </div>
                 <p className="free-note"><UserPlus size={14} /> {t.accountNote}</p>
-                <p className="free-note">{t.haveAccount} <a href="/login">{t.enter}</a></p>
-                <SocialAuthButtons
-                  language={lang}
-                  only={["google", "telegram"]}
-                  next="/start"
-                  onError={setError}
-                  onSignedIn={() => { setBusy(true); void finish().finally(() => setBusy(false)); }}
-                />
+                <p className="free-note">{t.haveAccount} <Link to="/login" state={{ from: "/start" }}>{t.enter}</Link></p>
               </div>
             )}
 
-            {error && <div className="free-error">{error}</div>}
+            {error && <div className="free-error" role="alert">{error}</div>}
 
             <div className="free-actions">
               <button type="button" className="free-ghost" onClick={() => setStep(step - 1)}><ArrowLeft size={18} /> {t.back}</button>
-              {(step === 5 && !hasTelegram && !form.instagram) || (step === 1 && !form.photo) ? (
+              {(step === 5 && canNext && !hasTelegram && !form.instagram && !form.tiktok) || (step === 1 && !form.photo) ? (
                 <button type="button" className="free-btn" onClick={() => setStep(step + 1)}>{t.skip} <ArrowRight size={18} /></button>
               ) : (
                 <button type="button" className={`free-btn ${canNext ? "" : "dim"}`} disabled={busy} onClick={() => void next()}>
@@ -900,6 +986,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
           </div>
         )}
       </section>
+      {intro && !inTelegram && <StartTrust lang={lang} />}
     </main>
   );
 }

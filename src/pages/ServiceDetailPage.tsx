@@ -1,3 +1,4 @@
+import { inside } from "../lib/telegramMini";
 import {
   ArrowLeft,
   ArrowRight,
@@ -219,7 +220,7 @@ export default function ServiceDetailPage() {
         <div className="services-orb services-orb-one" />
         <div className="services-orb services-orb-two" />
         <section className="site-container service-detail-shell">
-          <Link className="service-back" to="/services">
+          <Link className="service-back" to={inside ? "/telegram/" : "/services"}>
             <ArrowLeft size={17} />
             {labels.back}
           </Link>

@@ -38,45 +38,59 @@ declare global {
         ) => void;
       };
     };
-    __vizoraTelegramBotId?: number;
   }
 }
 
-let telegramLogin: Promise<boolean> | null = null;
+let telegramLogin: Promise<number | null> | undefined;
+const timeout = 12000;
 
-/**
- * Loads Telegram's widget script (it defines Telegram.Login.auth, the popup our
- * own button opens) and asks the edge function for the bot's public id. The
- * numeric id is the part of the bot token before the colon; it is not secret,
- * but it lives beside the secret, so the server hands out just that half.
- */
-export function loadTelegramLogin(): Promise<boolean> {
-  if (telegramLogin) return telegramLogin;
-  telegramLogin = (async () => {
-    if (!supabase || telegramBot === "") return false;
-    try {
-      const { data } = await supabase.functions.invoke<{ bot_id?: number }>("telegram-auth", {
-        method: "GET"
-      });
-      const botId = Number(data?.bot_id ?? 0);
-      if (!botId) return false;
-      window.__vizoraTelegramBotId = botId;
-    } catch {
-      return false;
-    }
-    if (!window.Telegram?.Login) {
-      await new Promise<void>((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://telegram.org/js/telegram-widget.js?22";
-        script.async = true;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("script"));
-        document.head.appendChild(script);
-      }).catch(() => undefined);
-    }
-    return Boolean(window.Telegram?.Login);
-  })();
-  return telegramLogin;
+function loadWidget() {
+  if (window.Telegram?.Login?.auth) return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    const script = document.createElement("script");
+    const complete = () => {
+      window.clearTimeout(timer);
+      script.onload = script.onerror = null;
+      const ready = Boolean(window.Telegram?.Login?.auth);
+      if (!ready) script.remove();
+      resolve(ready);
+    };
+    const timer = window.setTimeout(complete, timeout);
+    script.async = true;
+    script.src = "https://telegram.org/js/telegram-widget.js?22";
+    script.onload = script.onerror = complete;
+    document.head.appendChild(script);
+  });
+}
+
+async function publicBotId() {
+  if (!supabase) return null;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeout);
+  try {
+    const { data, error } = await supabase.functions.invoke<{ bot_id?: number }>("telegram-auth", {
+      method: "GET", signal: controller.signal
+    });
+    const id = Number(data?.bot_id);
+    return !error && Number.isSafeInteger(id) && id > 0 ? id : null;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+// Preload both requirements in parallel so the popup can open synchronously
+// from the click. Share in-flight work, but never cache a failed attempt.
+export function loadTelegramLogin(): Promise<number | null> {
+  if (!supabase || !telegramBot) return Promise.resolve(null);
+  return telegramLogin ??= Promise.all([publicBotId(), loadWidget()])
+    .then(([id, loaded]) => loaded ? id : null)
+    .catch(() => null)
+    .then((id) => {
+      if (!id) telegramLogin = undefined;
+      return id;
+    });
 }
 
 export async function signInWithSocial(provider: "google" | "facebook", next = SOCIAL_NEXT) {
@@ -113,6 +127,6 @@ export async function signInWithTelegram(payload: TelegramAuthPayload) {
   const tokenHash = data?.token_hash;
   if (!tokenHash) throw new Error(data?.error ?? "unavailable");
   const verified = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
-  if (verified.error) throw verified.error;
+  if (verified.error || !verified.data.session) throw verified.error ?? new Error("unavailable");
   return verified.data.session;
 }

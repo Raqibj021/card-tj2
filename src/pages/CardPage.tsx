@@ -361,6 +361,7 @@ export default function CardPage() {
 
   const palette = themeColors[card.theme];
   const pendingClaim = Boolean(card.pendingClaim);
+  const tiktok = socialUrl("tiktok", card.tiktok);
   const isLocked = card.reviewStatus !== "approved" || pendingClaim;
   const needsActivation = card.reviewStatus === "draft" && !pendingClaim;
   const claimCopy = card.language === "tj"
@@ -660,7 +661,10 @@ export default function CardPage() {
               <a href={isLocked || !card.telegram ? undefined : socialUrl("telegram", card.telegram)} target={card.telegram ? "_blank" : undefined} rel="noreferrer" aria-label="Telegram" className={isLocked || !card.telegram ? "is-disabled" : undefined} onClick={!card.telegram ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : () => cardRepository.trackAction(card.id, "telegram")}><Send size={26} /></a>
               <a href={isLocked || !card.whatsapp ? undefined : `https://wa.me/${sanitizePhone(card.whatsapp).replace("+", "")}`} target={card.whatsapp ? "_blank" : undefined} rel="noreferrer" aria-label="WhatsApp" className={isLocked || !card.whatsapp ? "is-disabled" : undefined} onClick={!card.whatsapp ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : () => cardRepository.trackAction(card.id, "whatsapp")}><WhatsAppIcon size={26} /></a>
               <a href={isLocked || !card.instagram ? undefined : socialUrl("instagram", card.instagram)} target={card.instagram ? "_blank" : undefined} rel="noreferrer" aria-label="Instagram" className={isLocked || !card.instagram ? "is-disabled" : undefined} onClick={!card.instagram ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><Instagram size={26} /></a>
-              <a href={isLocked || !card.tiktok ? undefined : socialUrl("tiktok", card.tiktok)} target={card.tiktok ? "_blank" : undefined} rel="noreferrer" aria-label="TikTok" className={isLocked || !card.tiktok ? "is-disabled" : undefined} onClick={!card.tiktok ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><TikTokIcon size={24} /></a>
+              {tiktok && (
+                <a href={isLocked ? undefined : tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"
+                  aria-disabled={isLocked} className={isLocked ? "is-disabled" : undefined}><TikTokIcon size={26} /></a>
+              )}
               <a href={isLocked || !card.facebook ? undefined : socialUrl("facebook", card.facebook)} target={card.facebook ? "_blank" : undefined} rel="noreferrer" aria-label="Facebook" className={isLocked || !card.facebook ? "is-disabled" : undefined} onClick={!card.facebook ? (event) => { event.preventDefault(); showToast(labels.missingInfo); } : undefined}><Facebook size={26} /></a>
             </div>
 

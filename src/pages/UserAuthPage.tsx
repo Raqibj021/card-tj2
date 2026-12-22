@@ -1,6 +1,7 @@
-import { ArrowRight, Check, Eye, EyeOff, Gift, Globe2, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye, EyeOff, Gift, Globe2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import "./UserAuthPage.css";
 import BrandLogo from "../components/BrandLogo";
 import { isUnreliableMail, unreliableMailNotice } from "../lib/mailDomains";
 import SocialAuthButtons from "../components/SocialAuthButtons";
@@ -13,14 +14,13 @@ import type { Language } from "../types/card";
 
 const copy = {
   ru: {
-    registerHero: "Создайте свою цифровую визитку", loginHero: "С возвращением в Vizora",
-    heroText: "Один подтверждённый аккаунт — одна настоящая личность и одна персональная визитка.",
+    registerHero: "Создайте свою цифровую визитку", loginHero: "Ваша визитка в Vizora",
+    heroText: "Обновляйте контакты в одном месте. По ссылке, QR-коду и NFC-карте всегда откроется актуальная визитка.",
     launch: "Стартовая акция", launchText: "Первые 50 подтверждённых личных пользователей — бесплатно на 1 год и NFC-карта Vizora в подарок. Организации в акции не участвуют.",
-    newAccount: "Новый аккаунт", cabinet: "Личный кабинет", register: "Регистрация", login: "Вход",
-    registerIntro: "Заполните настоящие данные. Позже их можно будет подтвердить.", loginIntro: "Введите данные своего аккаунта.",
+    register: "Регистрация", login: "Вход",
+    registerIntro: "Выберите способ регистрации, чтобы создать визитку.", loginIntro: "Войдите, чтобы управлять своей визиткой.",
     fullName: "Имя и фамилия *", fullNamePlaceholder: "Ваше полное имя", email: "Электронная почта *", password: "Пароль *", byEmail: "Регистрация по почте и паролю", loginByEmail: "Вход по почте и паролю", passwordPlaceholder: "Минимум 8 символов",
     consent: "Я принимаю правила платформы и подтверждаю, что регистрирую собственные данные.", wait: "Подождите…", create: "Создать аккаунт", enter: "Войти",
-    emailConfirmation: "Подтверждение email", duplicateProtection: "Защита от дубликатов", dataSaving: "Сохранение данных",
     hasAccount: "Уже есть аккаунт?", noAccount: "Ещё нет аккаунта?", registerLink: "Зарегистрироваться", forgot: "Забыли пароль?",
     checkEmail: "Мы отправили шестизначный код на вашу электронную почту.", codeTitle: "Подтвердите почту", codeText: "Введите шестизначный код, отправленный на",
     codeLabel: "Код подтверждения", confirmCode: "Подтвердить код", resendCode: "Отправить код повторно", resendIn: "Повторная отправка через", seconds: "сек.", changeEmail: "Указать другую почту",
@@ -28,16 +28,18 @@ const copy = {
     invalidLogin: "Неверная электронная почта или пароль. Проверьте данные либо восстановите пароль.", unconfirmed: "Электронная почта ещё не подтверждена. Откройте письмо с кодом подтверждения."
   },
   tj: {
-    registerHero: "Варақаи рақамии худро созед", loginHero: "Хуш омадед ба Vizora",
-    heroText: "Як ҳисоби тасдиқшуда — як шахсияти воқеӣ ва як варақаи шахсӣ.", launch: "Иқдоми оғози платформа", launchText: "Барои 50 корбари шахсии аввал пас аз тасдиқ — 1 сол ройгон ва корти NFC-и Vizora ҳамчун тӯҳфа. Ташкилотҳо дар иқдом иштирок намекунанд.",
-    newAccount: "Ҳисоби нав", cabinet: "Утоқи шахсӣ", register: "Бақайдгирӣ", login: "Воридшавӣ", registerIntro: "Маълумоти воқеии худро ворид намоед.", loginIntro: "Маълумоти ҳисоби худро ворид намоед.",
+    registerHero: "Визиткаи рақамии худро созед", loginHero: "Визиткаи шумо дар Vizora",
+    heroText: "Маълумоти тамосро дар як ҷо нав кунед. Пайванд, рамзи QR ва корти NFC ҳамеша визиткаи навшударо мекушоянд.", launch: "Иқдоми оғози платформа", launchText: "Барои 50 корбари шахсии аввал пас аз тасдиқ — 1 сол ройгон ва корти NFC-и Vizora ҳамчун тӯҳфа. Ташкилотҳо дар иқдом иштирок намекунанд.",
+    register: "Бақайдгирӣ", login: "Воридшавӣ", registerIntro: "Барои сохтани визитка тарзи бақайдгириро интихоб кунед.", loginIntro: "Барои идора кардани визиткаи худ ворид шавед.",
     fullName: "Ному насаб *", fullNamePlaceholder: "Ному насаби пурраи шумо", email: "Почтаи электронӣ *", password: "Рамз *", byEmail: "Бо почта ва рамз сабт шудан", loginByEmail: "Бо почта ва рамз ворид шудан", passwordPlaceholder: "На камтар аз 8 аломат", consent: "Ман қоидаҳои платформаро қабул мекунам ва дурустии маълумоти худро тасдиқ менамоям.",
-    wait: "Интизор шавед…", create: "Сохтани ҳисоб", enter: "Ворид шудан", emailConfirmation: "Тасдиқи почта", duplicateProtection: "Муҳофизат аз такрор", dataSaving: "Нигоҳдории маълумот", hasAccount: "Аллакай ҳисоб доред?", noAccount: "Ҳоло ҳисоб надоред?", registerLink: "Бақайдгирӣ", forgot: "Рамзро фаромӯш кардед?",
+    wait: "Интизор шавед…", create: "Сохтани ҳисоб", enter: "Ворид шудан",
+    hasAccount: "Аллакай ҳисоб доред?", noAccount: "Ҳоло ҳисоб надоред?", registerLink: "Бақайдгирӣ", forgot: "Рамзро фаромӯш кардед?",
     checkEmail: "Мо рамзи шашрақамаро ба почтаи электронии шумо фиристодем.", codeTitle: "Почтаро тасдиқ намоед", codeText: "Рамзи шашрақамаро ворид кунед:", codeLabel: "Рамзи тасдиқ", confirmCode: "Тасдиқи рамз", resendCode: "Рамзро дубора фиристед", resendIn: "Ирсоли такрорӣ пас аз", seconds: "сон.", changeEmail: "Почтаи дигарро ворид кунед", invalidCode: "Рамз нодуруст аст ё муҳлаташ гузаштааст.", codeResent: "Рамзи нав фиристода шуд.", unavailable: "Воридшавӣ муваққатан дастнорас аст. Саҳифаро нав кунед.", invalidLogin: "Почтаи электронӣ ё рамз нодуруст аст.", unconfirmed: "Почтаи электронӣ ҳанӯз тасдиқ нашудааст."
   },
   en: {
-    registerHero: "Create your digital business card", loginHero: "Welcome back to Vizora", heroText: "One verified account — one real identity and one personal business card.", launch: "Launch offer", launchText: "The first 50 verified personal users receive one year free and a Vizora NFC card as a gift. Organizations are not included.",
-    newAccount: "New account", cabinet: "Personal account", register: "Registration", login: "Sign in", registerIntro: "Enter your real details.", loginIntro: "Enter your account details.", fullName: "Full name *", fullNamePlaceholder: "Your full name", email: "Email *", password: "Password *", byEmail: "Sign up with email and password", loginByEmail: "Sign in with email and password", passwordPlaceholder: "At least 8 characters", consent: "I accept the platform rules and confirm that I am registering my own details.", wait: "Please wait…", create: "Create account", enter: "Sign in", emailConfirmation: "Email confirmation", duplicateProtection: "Duplicate protection", dataSaving: "Secure data storage", hasAccount: "Already have an account?", noAccount: "Don’t have an account?", registerLink: "Register", forgot: "Forgot password?",
+    registerHero: "Create your digital business card", loginHero: "Your card on Vizora", heroText: "Update your details in one place. Your link, QR code and NFC card will always open the latest version.", launch: "Launch offer", launchText: "The first 50 verified personal users receive one year free and a Vizora NFC card as a gift. Organizations are not included.",
+    register: "Registration", login: "Sign in", registerIntro: "Choose how to sign up and create your card.", loginIntro: "Sign in to manage your digital card.", fullName: "Full name *", fullNamePlaceholder: "Your full name", email: "Email *", password: "Password *", byEmail: "Sign up with email and password", loginByEmail: "Sign in with email and password", passwordPlaceholder: "At least 8 characters", consent: "I accept the platform rules and confirm that I am registering my own details.", wait: "Please wait…", create: "Create account", enter: "Sign in",
+    hasAccount: "Already have an account?", noAccount: "Don’t have an account?", registerLink: "Register", forgot: "Forgot password?",
     checkEmail: "We sent a six-digit code to your email.", codeTitle: "Confirm your email", codeText: "Enter the six-digit code sent to", codeLabel: "Confirmation code", confirmCode: "Confirm code", resendCode: "Resend code", resendIn: "Resend available in", seconds: "sec.", changeEmail: "Use a different email", invalidCode: "The code is incorrect or has expired.", codeResent: "A new code has been sent.", unavailable: "Sign-in is temporarily unavailable. Refresh the page and try again.", invalidLogin: "Incorrect email or password. Check your details or recover your password.", unconfirmed: "Your email has not been confirmed yet."
   }
 } as const;
@@ -92,7 +94,8 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || busy) return;
+    if (!supabase) { setMessage(text.unavailable); return; }
+    if (busy) return;
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") ?? "").trim().toLowerCase();
     const password = String(data.get("password") ?? "");
@@ -145,19 +148,23 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page user-auth">
       <section className="auth-side">
-        <div className="auth-topbar"><Link to="/" aria-label="Vizora"><BrandLogo /></Link><Language value={language} setValue={setLanguage} /></div>
-        <div><span className="section-label">VIZORA.TJ</span><h1>{isRegister ? text.registerHero : text.loginHero}</h1><p>{text.heroText}</p>{isRegister && showLaunchOffer && <div className="auth-gift"><Gift size={22} /><div><strong>{text.launch}</strong><span>{text.launchText}</span></div></div>}</div>
+        <div className="auth-topbar"><Link to="/" aria-label="Vizora"><BrandLogo light /></Link><Language value={language} setValue={setLanguage} /></div>
+        <div className="user-auth-hero">
+          <img src="/start/demo-card.webp" alt="" width="640" height="414" />
+          <h1>{isRegister ? text.registerHero : text.loginHero}</h1>
+          <p>{text.heroText}</p>
+          {isRegister && showLaunchOffer && <div className="auth-gift"><Gift size={22} /><div><strong>{text.launch}</strong><span>{text.launchText}</span></div></div>}
+        </div>
         <small>© {new Date().getFullYear()} Vizora.tj</small>
       </section>
       <section className="auth-form-wrap">
         <div className="auth-mobile-topbar"><Link to="/" className="auth-mobile-logo"><BrandLogo /></Link><Language value={language} setValue={setLanguage} /></div>
-        <div className="auth-form-card">
-          <span className="section-label">{isRegister ? text.newAccount : text.cabinet}</span>
+        <div className="auth-form-card" key={mode}>
           <h2>{pendingEmail ? text.codeTitle : isRegister ? text.register : text.login}</h2>
           <p>{pendingEmail ? <>{text.codeText} <strong>{pendingEmail}</strong></> : isRegister ? text.registerIntro : text.loginIntro}</p>
-          {!pendingEmail && <SocialAuthButtons language={language} next={destination} onError={setMessage} only={["google", "telegram"]} />}
+          {!pendingEmail && <SocialAuthButtons language={language} next={destination} only={["google", "telegram"]} />}
           {pendingEmail ? (
             <form className="platform-form auth-code-form" onSubmit={verify}>
               <label><span>{text.codeLabel}</span><div className="auth-input"><Mail size={18} /><input className="auth-code-input" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required autoFocus placeholder="000000" /></div></label>
@@ -168,20 +175,19 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
             </form>
           ) : (
             <details className="auth-email-details">
-              <summary>{isRegister ? text.byEmail : text.loginByEmail}</summary>
-            <form className="platform-form" onSubmit={submit}>
-              {isRegister && <label><span>{text.fullName}</span><div className="auth-input"><UserRound size={18} /><input name="fullName" required minLength={3} autoComplete="name" placeholder={text.fullNamePlaceholder} /></div></label>}
-              <label><span>{text.email}</span><div className="auth-input"><Mail size={18} /><input name="email" type="email" required autoComplete="email" placeholder="name@example.com" /></div></label>
-              <label><span>{text.password}</span><div className="auth-input"><LockKeyhole size={18} /><input name="password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={text.passwordPlaceholder} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={text.password}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-              {isRegister && <label className="consent-row"><input type="checkbox" required /><span>{text.consent}</span></label>}
-              {message && <div className="auth-message" role="alert">{message}</div>}
-              <button className="button button-primary button-large w-full" disabled={busy}>{busy ? text.wait : isRegister ? text.create : text.enter}<ArrowRight size={18} /></button>
-            </form>
+              <summary><Mail size={20} /><span>{isRegister ? text.byEmail : text.loginByEmail}</span><ChevronDown size={18} /></summary>
+              <form className="platform-form" onSubmit={submit}>
+                {isRegister && <label><span>{text.fullName}</span><div className="auth-input"><UserRound size={18} /><input name="fullName" required minLength={3} autoComplete="name" placeholder={text.fullNamePlaceholder} /></div></label>}
+                <label><span>{text.email}</span><div className="auth-input"><Mail size={18} /><input name="email" type="email" required autoComplete="email" placeholder="name@example.com" /></div></label>
+                <label><span>{text.password}</span><div className="auth-input"><LockKeyhole size={18} /><input name="password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={text.passwordPlaceholder} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} aria-label={text.password}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
+                {isRegister && <label className="consent-row"><input type="checkbox" required /><span>{text.consent}</span></label>}
+                {message && <div className="auth-message" role="alert">{message}</div>}
+                <button className="button button-primary button-large w-full" disabled={busy}>{busy ? text.wait : isRegister ? text.create : text.enter}<ArrowRight size={18} /></button>
+              </form>
             </details>
           )}
           {!isRegister && <p className="auth-switch"><Link to="/forgot-password">{text.forgot}</Link></p>}
-          {isRegister && !pendingEmail && <div className="auth-benefits"><span><Check size={15} />{text.emailConfirmation}</span><span><Check size={15} />{text.duplicateProtection}</span><span><Check size={15} />{text.dataSaving}</span></div>}
-          <p className="auth-switch">{isRegister ? text.hasAccount : text.noAccount} <Link to={isRegister ? "/login" : "/register"}>{isRegister ? text.enter : text.registerLink}</Link></p>
+          <p className="auth-switch">{isRegister ? text.hasAccount : text.noAccount} <Link to={isRegister ? "/login" : "/register"} state={location.state}>{isRegister ? text.enter : text.registerLink}</Link></p>
         </div>
       </section>
     </main>

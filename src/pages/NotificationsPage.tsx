@@ -1,3 +1,5 @@
+import { inside } from "../lib/telegramMini";
+import { allowedInMini } from "../lib/miniRoutes";
 import { Bell, CheckCheck, CreditCard, Headphones, IdCard, ShoppingBag, Building2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -85,7 +87,10 @@ export default function NotificationsPage() {
     </div>
     <div className="notification-list">{visibleItems.map((item) => {
       const section = notificationSection(item.kind); const Icon = sectionIcons[section];
-      return <article key={item.id} className={item.read_at ? "" : "unread"}><span><Icon size={18} /></span><div><small>{notificationSectionLabel(section, language)}</small><h2>{item.title}</h2><p>{item.body}</p><time>{new Date(item.created_at).toLocaleString(language === "en" ? "en-US" : "ru-RU")}</time></div>{item.action_url && <Link to={item.action_url} onClick={() => void markOneRead(item)}>{copy.open}</Link>}</article>;
+      const action = item.action_url;
+      const parts = action?.split("?") ?? [];
+      const target = inside && action && !allowedInMini(parts[0], parts[1] || "") ? "/telegram/" : action;
+      return <article key={item.id} className={item.read_at ? "" : "unread"}><span><Icon size={18} /></span><div><small>{notificationSectionLabel(section, language)}</small><h2>{item.title}</h2><p>{item.body}</p><time>{new Date(item.created_at).toLocaleString(language === "en" ? "en-US" : "ru-RU")}</time></div>{target && <Link to={target} onClick={() => void markOneRead(item)}>{copy.open}</Link>}</article>;
     })}{!visibleItems.length && <div className="empty-state"><Bell size={30} /><h2>{copy.empty}</h2></div>}</div>
   </section></main>;
 }

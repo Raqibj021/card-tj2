@@ -109,7 +109,7 @@ export default function App() {
   const miniMode = inside || /^\/telegram\/?$/i.test(location.pathname);
   const content = (
     <div className="app-shell min-h-screen text-[var(--ink)]">
-      <LoadingScreen />
+      {!miniMode && !["/login", "/register", "/start", "/new-year"].includes(location.pathname) && <LoadingScreen />}
       <ScrollToTop />
       {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
@@ -147,7 +147,7 @@ export default function App() {
         <Route path="/register" element={<UserAuthPage mode="register" />} />
         <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
         <Route path="/reset-password" element={<PasswordRecoveryPage reset />} />
-        <Route path="/start" element={<FreeCardPage />} />
+        <Route path="/start" element={<FreeCardPage inTelegram={inside} />} />
         <Route path="/new-year" element={newYearPromoActive() ? <FreeCardPage promo /> : <Navigate to="/start" replace />} />
         {/* the old address keeps working: links in bios, ads and messages */}
         <Route path="/free" element={<FreeRedirect />} />

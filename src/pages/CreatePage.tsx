@@ -30,7 +30,10 @@ import {
   type ChangeEvent,
   type ReactNode
 } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { inside } from "../lib/telegramMini";
+import { tiktokHandle } from "../../public/phone-contact/tiktok.js";
+import TikTokIcon from "../components/TikTokIcon";
 import CardPreview from "../components/CardPreview";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
@@ -115,46 +118,47 @@ const compressImage = (file: File) =>
     reader.readAsDataURL(file);
   });
 
+function toDraft(existing: DigitalCard): CardDraft {
+  return {
+    slug: existing.slug,
+    photo: existing.photo,
+    companyLogo: existing.companyLogo ?? "",
+    fullName: existing.fullName,
+    position: existing.position,
+    organization: existing.organization,
+    description: existing.description,
+    translations: existing.translations ?? {},
+    phone: existing.phone,
+    secondPhone: existing.secondPhone,
+    whatsapp: existing.whatsapp,
+    telegram: existing.telegram,
+    instagram: existing.instagram,
+    facebook: existing.facebook,
+    tiktok: existing.tiktok ?? "",
+    email: existing.email,
+    website: existing.website,
+    address: existing.address,
+    language: existing.language,
+    theme: existing.theme,
+    template: existing.template
+  };
+}
+
 export default function CreatePage() {
   const { t, language, setLanguage } = useApp();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get("edit") ?? "";
+  const [accountCard, setAccountCard] = useState<DigitalCard | null>(null);
   const existing = useMemo(
-    () => (editId ? cardRepository.getById(editId) : undefined),
-    [editId]
+    () => editId && accountCard?.id === editId ? accountCard :
+      editId && !inside ? cardRepository.getById(editId) : undefined,
+    [editId, accountCard]
   );
-  const [form, setForm] = useState<CardDraft>(() =>
-    existing
-      ? {
-          slug: existing.slug,
-          photo: existing.photo,
-          companyLogo: existing.companyLogo ?? "",
-          fullName: existing.fullName,
-          position: existing.position,
-          organization: existing.organization,
-          description: existing.description,
-          translations: existing.translations ?? {},
-          phone: existing.phone,
-          secondPhone: existing.secondPhone,
-          whatsapp: existing.whatsapp,
-          telegram: existing.telegram,
-          instagram: existing.instagram,
-          facebook: existing.facebook,
-          tiktok: existing.tiktok,
-          email: existing.email,
-          website: existing.website,
-          address: existing.address,
-          language: existing.language,
-          theme: existing.theme,
-          template: existing.template
-        }
-      : emptyCard
-  );
+  const [form, setForm] = useState<CardDraft>(() => existing ? toDraft(existing) : emptyCard);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
-  const [accountCard, setAccountCard] = useState<DigitalCard | null>(null);
   const [checkingCard, setCheckingCard] = useState(Boolean(user));
   const [slugTouched, setSlugTouched] = useState(Boolean(existing));
   const [selectedPlan, setSelectedPlan] = useState<"promo" | "personal">("personal");
@@ -166,16 +170,19 @@ export default function CreatePage() {
     ru: { title: "Где найти ник или ссылку?", items: [
       ["Telegram", `Откройте профиль в Telegram → «Изменить» → «Имя пользователя». Введите ник (@ivan_ivanov или ivan_ivanov), ссылку t.me/ivan_ivanov или номер, например ${TELEGRAM_PHONE_EXAMPLE}.`],
       ["Instagram", "Откройте свой профиль в Instagram. Имя пользователя написано под именем, например ivan_ivanov. Можно вставить ссылку instagram.com/ivan_ivanov."],
+      ["TikTok", "В TikTok откройте свой профиль и скопируйте имя пользователя или ссылку на профиль."],
       ["Facebook", `Откройте свой профиль Facebook. В адресе facebook.com/raqibmurodqulov имя пользователя идёт после facebook.com/. Введите его без пробелов, например ${FACEBOOK_USERNAME_EXAMPLE} или raqibmurodqulov.`]
     ], note: "Не вставляйте пароли и личные данные, только ник или публичную ссылку." },
     tj: { title: "Ник ё пайвандро аз кучо ёбам?", items: [
       ["Telegram", `Профили худро дар Telegram кушоед → «Таҳрир» → «Номи корбар». Номи корбарро (@ivan_ivanov ё ivan_ivanov), пайванди t.me/ivan_ivanov ё рақамро, масалан ${TELEGRAM_PHONE_EXAMPLE}, ворид кунед.`],
       ["Instagram", "Профили худро дар Instagram кушоед. Номи корбар дар зери ном навишта шудааст, масалан ivan_ivanov. Пайванди instagram.com/ivan_ivanov низ мумкин аст."],
+      ["TikTok", "Профили TikTok-ро кушоед ва номи корбар ё пайванди профилро нусхабардорӣ кунед."],
       ["Facebook", `Профили худро дар Facebook кушоед. Дар суроғаи facebook.com/raqibmurodqulov номи корбар пас аз facebook.com/ меояд. Онро бе фосила нависед, масалан ${FACEBOOK_USERNAME_EXAMPLE} ё raqibmurodqulov.`]
     ], note: "Парол ва маълумоти шахсиро нанависед, танҳо ник ё пайванди ошкорро." },
     en: { title: "Where do I find my username or link?", items: [
       ["Telegram", `Open your Telegram profile → Edit → Username. Enter @ivan_ivanov or ivan_ivanov, a link such as t.me/ivan_ivanov, or a phone number such as ${TELEGRAM_PHONE_EXAMPLE}.`],
       ["Instagram", "Open your Instagram profile. Your username is shown under your name, e.g. ivan_ivanov. You can also paste instagram.com/ivan_ivanov."],
+      ["TikTok", "Open your TikTok profile and copy your username or profile link."],
       ["Facebook", `Open your Facebook profile. In facebook.com/raqibmurodqulov, the username comes after facebook.com/. Enter it without spaces, for example ${FACEBOOK_USERNAME_EXAMPLE} or raqibmurodqulov.`]
     ], note: "Never enter passwords or private data, only a username or a public link." }
   }[language];
@@ -201,6 +208,7 @@ export default function CreatePage() {
       descriptionPlaceholder: "Расскажите коротко о своей работе и преимуществах...", contactsHint: "Добавьте удобные способы связи",
       addressPlaceholder: "Душанбе, проспект Рӯдакӣ, 1", socialHint: "Соцсети необязательны. Если хотите их добавить, укажите ссылку или имя пользователя без пробелов.",
       facebookHint: `Имя пользователя без пробелов, с @ или без него. Например, ${FACEBOOK_USERNAME_EXAMPLE}.`,
+      tiktokHint: "Укажите @имя или ссылку на профиль tiktok.com/@username.",
       telegramHint: `Ник с @ или без него, ссылка или номер вида ${TELEGRAM_PHONE_EXAMPLE}.`,
       designHint: "Подберите оформление под свой образ", saving: "Сохранение...",
       previewHint: "Предпросмотр обновляется автоматически. На телефоне визитка откроется на весь экран.",
@@ -221,6 +229,7 @@ export default function CreatePage() {
       descriptionPlaceholder: "Дар бораи фаъолият ва афзалиятҳои худ кӯтоҳ нависед...", contactsHint: "Роҳҳои муносиби тамосро илова кунед",
       addressPlaceholder: "Душанбе, хиёбони Рӯдакӣ, 1", socialHint: "Пур кардани майдонҳои шабакаҳои иҷтимоӣ ихтиёрӣ аст. Барои илова кардан пайванд ё номи корбарро бе фосила ворид кунед.",
       facebookHint: `Номи корбар бе фосила, бо @ ё бе он. Масалан, ${FACEBOOK_USERNAME_EXAMPLE}.`,
+      tiktokHint: "Номи корбар ё пайванди профилро дар шакли tiktok.com/@username ворид кунед.",
       telegramHint: `Номи корбар бо @ ё бе он, пайванд ё рақам дар шакли ${TELEGRAM_PHONE_EXAMPLE}.`,
       designHint: "Ороишро мувофиқи симои худ интихоб кунед", saving: "Нигоҳдорӣ...",
       previewHint: "Пешнамоиш худкор нав мешавад. Дар телефон варақа дар тамоми экран кушода мешавад.",
@@ -241,6 +250,7 @@ export default function CreatePage() {
       descriptionPlaceholder: "Briefly describe your work and advantages...", contactsHint: "Add convenient ways to contact you",
       addressPlaceholder: "Dushanbe, Rudaki Avenue, 1", socialHint: "Social accounts are optional. To add one, enter a link or username without spaces.",
       facebookHint: `Enter your username without spaces, with or without @. For example, ${FACEBOOK_USERNAME_EXAMPLE}.`,
+      tiktokHint: "Use @username or a profile link like tiktok.com/@username.",
       telegramHint: `A username with or without @, a link, or a number like ${TELEGRAM_PHONE_EXAMPLE}.`,
       designHint: "Choose a design that matches your image", saving: "Saving...",
       previewHint: "The preview updates automatically. On a phone, the card opens full screen.",
@@ -269,13 +279,20 @@ export default function CreatePage() {
     setCheckingCard(true);
     void cardRepository.listRemote()
       .then((cards) => {
-        if (active) setAccountCard(cards.find((card) => !card.id.startsWith("demo-")) ?? null);
+        if (!active) return;
+        const owned = cards.find(card => card.id === editId) ?? cards.find(card => !card.id.startsWith("demo-"));
+        setAccountCard(owned ?? null);
+        if (owned && owned.id === editId) {
+          setForm(toDraft(owned));
+          setSlugTouched(true);
+        }
       })
+      .catch(() => { if (active) setAccountCard(null); })
       .finally(() => {
         if (active) setCheckingCard(false);
       });
     return () => { active = false; };
-  }, [user]);
+  }, [user?.id, editId]);
 
   // Carry the registration details into the builder so a new account never faces
   // an empty form: the name and email given at sign-up (or by Google, Facebook,
@@ -302,7 +319,7 @@ export default function CreatePage() {
   }, [existing, slugTouched, user]);
 
   useEffect(() => {
-    if (existing) return;
+    if (existing || inside) return;
     let active = true;
     void promoRepository.status()
       .then((status) => { if (active) setPromo(status); })
@@ -385,6 +402,9 @@ export default function CreatePage() {
       </main>
     );
   }
+
+  if (inside && (!existing || ["pending", "suspended"].includes(existing.reviewStatus ?? "")))
+    return <Navigate to="/telegram/" replace />;
 
   if (shouldShowStatus && statusCard) {
     const status = statusCard.reviewStatus;
@@ -514,6 +534,10 @@ export default function CreatePage() {
     if (form.address && form.address.trim().length < 5) next.address = builderCopy.invalidAddress;
     (["telegram", "instagram", "facebook", "tiktok"] as const).forEach((network) => {
       const value = form[network].trim();
+      if (network === "tiktok") {
+        if (value && !tiktokHandle(value)) next.tiktok = builderCopy.tiktokHint;
+        return;
+      }
       if (!value || SOCIAL_PATTERN.test(value)) return;
       if (network === "telegram" && TELEGRAM_PHONE_PATTERN.test(value)) return;
       next[network] = network === "telegram" ? builderCopy.telegramHint : builderCopy.invalidSocial;
@@ -536,10 +560,11 @@ export default function CreatePage() {
     setSaving(true);
     setSubmitError("");
     try {
-      const card = await cardRepository.save(form, existing?.id);
+      const card = await cardRepository.save({ ...form, tiktok: tiktokHandle(form.tiktok) }, existing?.id);
       if (existing && ["changes_requested", "rejected"].includes(existing.reviewStatus ?? "")) {
         const result = await cardRepository.requestPublication(card.id);
-        navigate(result.ok ? "/dashboard" : `/${card.slug}`);
+        if (inside && !result.ok) throw new Error(result.message);
+        navigate(inside ? "/telegram/" : result.ok ? "/dashboard" : `/${card.slug}`);
       } else if (!existing) {
         const remoteCards = await cardRepository.listRemote();
         const remoteCard = remoteCards.find((item) => item.slug === card.slug) ?? card;
@@ -550,7 +575,7 @@ export default function CreatePage() {
           navigate("/payment?plan=personal");
         }
       } else {
-        navigate(`/${card.slug}`);
+        navigate(inside ? "/telegram/" : `/${card.slug}`);
       }
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : (language === "ru" ? "Не удалось продолжить. Попробуйте ещё раз." : language === "tj" ? "Идома додан муяссар нашуд. Боз кӯшиш кунед." : "Could not continue. Please try again."));
@@ -585,7 +610,7 @@ export default function CreatePage() {
     <main className="builder-page pb-20">
       <section className="builder-header">
         <div className="site-container py-10 md:py-14">
-          <Link to="/dashboard" className="back-link">
+          <Link to={inside ? "/telegram/" : "/dashboard"} className="back-link">
             <ArrowLeft size={17} /> {t("dashboard")}
           </Link>
           <div className="mt-6 max-w-2xl">
@@ -599,7 +624,7 @@ export default function CreatePage() {
       </section>
 
       <nav className="site-container builder-flow" aria-label={language === "ru" ? "Этапы публикации визитки" : language === "tj" ? "Марҳилаҳои нашри варақа" : "Card publication steps"}>
-        {builderCopy.flow.map((label, index) => (
+        {(existing ? builderCopy.flow.slice(0, 3) : builderCopy.flow).map((label, index) => (
           <a key={label} className={index < 3 ? "active" : ""} href={index === 0 ? "#card-details" : index === 1 ? "#card-design" : index === 2 ? "#card-preview" : index === 3 ? "#payment-next" : "#payment-next"}>
             <span>{index + 1}</span><strong>{label}</strong>
           </a>
@@ -863,15 +888,15 @@ export default function CreatePage() {
                 <Field
                   key={network}
                   label={t(network)}
-                  icon={<AtSign size={16} />}
+                  icon={network === "tiktok" ? <TikTokIcon size={17} /> : <AtSign size={16} />}
                   error={errors[network]}
-                  hint={network === "facebook" ? builderCopy.facebookHint : network === "telegram" ? builderCopy.telegramHint : undefined}
+                  hint={network === "facebook" ? builderCopy.facebookHint : network === "telegram" ? builderCopy.telegramHint : network === "tiktok" ? builderCopy.tiktokHint : undefined}
                 >
                   <input
                     className="form-input"
                     value={form[network]}
                     onChange={(event) => update(network, event.target.value.replace(/\s+/g, ""))}
-                    placeholder={network === "telegram" ? "@ivan_ivanov / " + TELEGRAM_PHONE_EXAMPLE : network === "instagram" ? "@ivan_ivanov или instagram.com/ivan_ivanov" : network === "tiktok" ? "@ivan_ivanov или tiktok.com/@ivan_ivanov" : FACEBOOK_USERNAME_EXAMPLE}
+                    placeholder={network === "telegram" ? "@ivan_ivanov / " + TELEGRAM_PHONE_EXAMPLE : network === "instagram" ? "@ivan_ivanov или instagram.com/ivan_ivanov" : network === "tiktok" ? "@ivan_ivanov" : FACEBOOK_USERNAME_EXAMPLE}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
