@@ -6,7 +6,10 @@ import "./FreeCover.css";
 // Real Tajikistan photos for the covers that have them; the other covers stay as drawn scenes.
 const photos: Record<string, string> = {
   lake: "/newyear/covers/lake-iskanderkul.webp",
-  river: "/newyear/covers/river-tajik.webp"
+  river: "/newyear/covers/river-tajik.webp",
+  pamir: "/newyear/covers/pamir-lake-tree.webp",
+  sunrise: "/newyear/covers/sunrise-blue-lake.webp",
+  aurora: "/newyear/covers/aurora-turquoise-lake.webp"
 };
 
 export default function FreeCover({ design }: { design: string }) {
