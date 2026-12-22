@@ -5,6 +5,9 @@ import { createUuid } from "./id";
 
 export type StartPlan = "personal" | "specialist" | "pro";
 export const START_PRICES = { personal: 20, specialist: 50, pro: 100, nfc: 45 } as const;
+/** New Year promo: personal card for 5 somoni until 31 December (Dushanbe time). Server enforces the same rule. */
+export const NEW_YEAR_PROMO_PRICE = 5;
+export const newYearPromoActive = () => Date.now() < Date.parse("2027-01-01T00:00:00+05:00");
 /** NFC card price by quantity — same rule as public.nfc_unit_price on the server. */
 export const nfcUnitPrice = (qty: number) => (qty >= 5 ? 38 : qty >= 3 ? 40 : 45);
 /** Where the money goes. Shown with copy buttons on the payment step. */

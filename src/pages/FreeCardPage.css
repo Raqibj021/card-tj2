@@ -471,3 +471,33 @@
 .invite-shot-qr.is-live .invite-shot-qr-box img{opacity:1;filter:none}
 .invite-shot-qr.is-live div:last-child{min-width:0}
 .invite-shot-qr.is-live small{overflow-wrap:anywhere}
+
+/* New Year promo: gift button on /start and festive plan panel on /new-year */
+.ny-promo-btn {
+  position: relative; display: flex; align-items: center; gap: 16px; width: 100%;
+  margin: 0 0 14px; padding: 16px 20px; border-radius: 22px; text-decoration: none; color: #fff7d6;
+  background: linear-gradient(120deg, #7f1d1d 0%, #b91c1c 45%, #9a3412 100%);
+  box-shadow: 0 16px 40px rgba(185, 28, 28, 0.35), 0 0 0 1px rgba(253, 230, 138, 0.45) inset;
+  overflow: hidden; isolation: isolate;
+}
+.ny-promo-btn::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(253, 230, 138, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%); animation: ny-shine 3.2s ease-in-out infinite;
+}
+.ny-promo-gift {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 58px; height: 58px; border-radius: 18px; color: #3b2300;
+  background: linear-gradient(145deg, #fff7d6, #fbbf24);
+  box-shadow: 0 0 24px rgba(253, 230, 138, 0.7); animation: ny-glow 2.4s ease-in-out infinite;
+}
+.ny-promo-btn b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.ny-promo-btn small { display: block; margin-top: 3px; font-size: 14px; opacity: 0.9; }
+.ny-spark { position: absolute; color: #fde68a; animation: ny-twinkle 1.8s ease-in-out infinite; }
+.ny-spark.s1 { right: -6px; top: -6px; }
+.ny-spark.s2 { left: -4px; bottom: -4px; animation-delay: 0.9s; }
+.ny-promo .start-plan.on { box-shadow: 0 0 0 2px #fbbf24, 0 0 32px rgba(251, 191, 36, 0.55); }
+@keyframes ny-shine { 0%, 100% { transform: translateX(-120%); } 55% { transform: translateX(120%); } }
+@keyframes ny-glow { 0%, 100% { box-shadow: 0 0 16px rgba(253, 230, 138, 0.5); } 50% { box-shadow: 0 0 34px rgba(253, 230, 138, 0.95); } }
+@keyframes ny-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .ny-promo-btn::after, .ny-promo-gift, .ny-spark { animation: none; } }

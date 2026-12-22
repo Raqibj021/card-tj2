@@ -42,6 +42,7 @@ import AdminAccountsPage from "./pages/AdminAccountsPage";
 import AdminCardsPage from "./pages/AdminCardsPage";
 import AdminInvitesPage from "./pages/AdminInvitesPage";
 import FreeCardPage from "./pages/FreeCardPage";
+import { newYearPromoActive } from "./lib/startRepository";
 import InviteFriendsPage from "./pages/InviteFriendsPage";
 import ClaimCardPage from "./pages/ClaimCardPage";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
@@ -62,7 +63,7 @@ const PAGE_PATHS = new Set([
   "/", "/telegram", "/directory", "/organizations", "/organization", "/payment", "/notifications",
   "/support", "/services", "/about", "/akciya", "/service-order", "/contract", "/print-card",
   "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard",
-  "/verification", "/start", "/free", "/invite", "/privacy", "/terms", "/admin"
+  "/verification", "/start", "/new-year", "/free", "/invite", "/privacy", "/terms", "/admin"
 ]);
 
 /** /free became /start; the query (ref, lang, src) travels along. */
@@ -102,7 +103,7 @@ export default function App() {
     document.querySelector('link[rel="manifest"]')?.setAttribute("href", `/${key}.webmanifest`);
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", `/icons/${key}-192.png`);
   }, [location.pathname]);
-  const standaloneAuth = ["/start", "/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
+  const standaloneAuth = ["/start", "/new-year", "/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
   const standaloneAdmin = location.pathname.startsWith("/admin");
 
   const miniMode = inside || /^\/telegram\/?$/i.test(location.pathname);
@@ -147,6 +148,7 @@ export default function App() {
         <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
         <Route path="/reset-password" element={<PasswordRecoveryPage reset />} />
         <Route path="/start" element={<FreeCardPage />} />
+        <Route path="/new-year" element={newYearPromoActive() ? <FreeCardPage promo /> : <Navigate to="/start" replace />} />
         {/* the old address keeps working: links in bios, ads and messages */}
         <Route path="/free" element={<FreeRedirect />} />
         <Route path="/invite" element={<InviteFriendsPage />} />

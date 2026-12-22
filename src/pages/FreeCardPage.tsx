@@ -15,7 +15,7 @@ import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
 import { nfcCardDesigns } from "../lib/nfcCardCatalog";
-import { START_PRICES, nfcUnitPrice, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
+import { START_PRICES, NEW_YEAR_PROMO_PRICE, newYearPromoActive, nfcUnitPrice, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
 type Lang = "tj" | "ru" | "en";
@@ -193,7 +193,7 @@ const readDraft = (): Draft | null => {
 };
 const clearDraft = () => { try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ } };
 
-export default function FreeCardPage() {
+export default function FreeCardPage({ promo = false }: { promo?: boolean }) {
   const { language } = useApp();
   const [params] = useSearchParams();
   const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
@@ -238,7 +238,7 @@ export default function FreeCardPage() {
   // Someone who is already signed in does not need the account step.
   const total = t.steps.length - (user ? 1 : 0);
   const design = freeCardDesigns[designIdx];
-  const price = START_PRICES[plan];
+  const price = promo ? NEW_YEAR_PROMO_PRICE : START_PRICES[plan];
   const nfcQty = Object.values(basket).reduce((sum, n) => sum + n, 0);
   const nfcUnit = nfcUnitPrice(nfcQty);
   const nfcSum = nfc ? nfcQty * nfcUnit : 0;
@@ -623,22 +623,22 @@ export default function FreeCardPage() {
             <button type="button" className="free-resend" disabled={busy || resendLeft > 0} onClick={() => void resendCode()}>{resendLeft ? `${t.codeResend} (${resendLeft})` : t.codeResend}</button>
           </div>
         ) : phase === "plans" ? (
-          <div className="free-panel start-plans" ref={panelRef}>
+          <div className={`free-panel start-plans${promo ? " ny-promo" : ""}`} ref={panelRef}>
             <span className="free-badge"><Check size={15} /> {t.readyBadge}</span>
             <h1>{t.readyTitle}</h1>
             <p className="free-hint">{t.readyText}</p>
             {rejection && <div className="free-error">{t.rejected}{rejection.trim() ? `: ${rejection.trim()}` : ""}</div>}
             <div className="start-plan-list" role="radiogroup">
-              {(["personal", "specialist", "pro"] as const).map((p) => (
+              {(promo ? (["personal"] as const) : (["personal", "specialist", "pro"] as const)).map((p) => (
                 <button key={p} type="button" role="radio" aria-checked={plan === p} className={`start-plan ${plan === p ? "on" : ""}`} onClick={() => { setPlan(p); setError(""); }}>
                   {p === "specialist" && <span className="start-plan-best">{t.best}</span>}
                   <span className="start-plan-head">
                     <i>{plan === p && <Check size={14} />}</i>
                     <b>{planName(p)}</b>
-                    <strong>{START_PRICES[p]} <small>{t.perYear}</small></strong>
+                    <strong>{promo ? NEW_YEAR_PROMO_PRICE : START_PRICES[p]} <small>{t.perYear}</small></strong>
                   </span>
                   <span className="start-plan-text">{p === "pro" ? t.planProText : p === "specialist" ? t.planSpecialistText : t.planPersonalText}</span>
-                  <span className="start-plan-month">{t.perMonth.replace("{x}", monthly(START_PRICES[p]))}</span>
+                  <span className="start-plan-month">{t.perMonth.replace("{x}", monthly(promo ? NEW_YEAR_PROMO_PRICE : START_PRICES[p]))}</span>
                 </button>
               ))}
             </div>
@@ -652,9 +652,9 @@ export default function FreeCardPage() {
                 {category?.requiresLicense && <small>{t.licenseNote}</small>}
               </label>
             )}
-            <Link className="start-company" to="/organizations">
+            {!promo && <Link className="start-company" to="/organizations">
               <span><b>{t.companyTitle}</b><small>{t.companyText}</small></span><ArrowRight size={16} />
-            </Link>
+            </Link>}
             <button type="button" className={`free-toggle start-nfc ${nfc ? "on" : ""}`} aria-expanded={nfc} onClick={() => { setNfc((v) => !v); setError(""); }}>
               <i>{nfc && <Check size={14} />}</i>
               <span><b>+ {t.nfcTitle}</b><small>{t.nfcText}</small></span>
@@ -789,6 +789,9 @@ export default function FreeCardPage() {
             <span className="free-badge"><Sparkles size={15} /> {t.badge}</span>
             <h1>{t.heroTitle}</h1>
             <p>{t.heroText}</p>
+            {!promo && newYearPromoActive() && (
+              <a className="ny-promo-btn" href="/new-year"><span className="ny-promo-gift"><Gift size={26} /><Sparkles size={14} className="ny-spark s1" /><Sparkles size={12} className="ny-spark s2" /></span><span><b>Создать по акции</b><small>Личная визитка за {NEW_YEAR_PROMO_PRICE} сомонӣ до 31 декабря</small></span></a>
+            )}
             <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
             <StartTrust lang={lang} />
           </div>
