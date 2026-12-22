@@ -55,3 +55,7 @@ html:not(.dark) .ny-home .ny-snow i { background: #9cc3ef; box-shadow: none; }
 .ny-home > section, .ny-home > .home-promo-wrap { position: relative; z-index: 1; }
 .home-promo-slide-ny .home-promo-content::after { content: ""; position: absolute; right: 150px; bottom: -6px; width: 150px; height: 52px; background: url("/newyear/holly-lights.webp") center / contain no-repeat; opacity: .9; pointer-events: none; }
 @media (max-width: 680px) { .home-promo-slide-ny .home-promo-content::after { display: none; } }
+
+/* Home: nothing festive floats over the content; only faint snow in the background. */
+.ny-home .ny-tree, .ny-home .ny-garland { display: none !important; }
+.ny-home .ny-snow i { opacity: .35; box-shadow: none; }
