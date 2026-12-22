@@ -709,8 +709,11 @@ export default function CardPage() {
             </section>}
 
             {!isLocked && !isOwner && <div className="profile-visitor-bar">
-              <button type="button" className="profile-visitor-btn" onClick={() => void shareCard()}><Share2 size={18} /><span>{t("share")}</span></button>
-              <Link to="/start" className="profile-visitor-btn"><UserPlus size={18} /><span>{labels.createOwn}</span></Link>
+              <div className="profile-visitor-qr"><QRCodeImage value={cardUrl} size={92} /></div>
+              <div className="profile-visitor-col">
+                <button type="button" className="profile-visitor-btn" onClick={() => void shareCard()}><Share2 size={15} /><span>{t("share")}</span></button>
+                <Link to="/start" className="profile-visitor-btn"><UserPlus size={15} /><span>{labels.createOwn}</span></Link>
+              </div>
             </div>}
 
             {!isLocked && isOwner && <section className="profile-mobile-tools" aria-label={labels.qrActions}>
