@@ -15,6 +15,7 @@ import { authRedirectUrl } from "../lib/siteUrl";
 import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
 import { nfcCardDesigns } from "../lib/nfcCardCatalog";
+import { NewYearHero, NewYearSnow } from "../components/NewYearDecor";
 import { START_PRICES, NEW_YEAR_PROMO_PRICE, newYearPromoActive, nfcUnitPrice, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
@@ -193,7 +194,11 @@ const readDraft = (): Draft | null => {
 };
 const clearDraft = () => { try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ } };
 
-export default function FreeCardPage({ promo = false }: { promo?: boolean }) {
+export default function FreeCardPage({ promo: promoPage = false }: { promo?: boolean }) {
+  // the promo flow starts from the landing button on /start, same as "Начать"
+  const [promoFlow, setPromoFlow] = useState(false);
+  const festive = newYearPromoActive();
+  const promo = promoPage || (promoFlow && festive);
   const { language } = useApp();
   const [params] = useSearchParams();
   const [lang, setLang] = useState<Lang>(language === "ru" ? "ru" : language === "en" ? "en" : "tj");
@@ -555,10 +560,11 @@ export default function FreeCardPage({ promo = false }: { promo?: boolean }) {
   const planName = (p: string) => (p === "pro" ? t.planPro : p === "specialist" ? t.planSpecialist : t.planPersonal);
 
   return (
-    <main className="free-page" style={pageStyle} onKeyDown={onKey}>
+    <main className={`free-page${festive ? " ny-page" : ""}`} style={pageStyle} onKeyDown={onKey}>
       <div className="free-bg" aria-hidden>
         <i /><i />
       </div>
+      {festive && <NewYearSnow />}
 
       <header className="free-top">
         <BrandLogo light />
@@ -786,13 +792,15 @@ export default function FreeCardPage({ promo = false }: { promo?: boolean }) {
           </div>
         ) : step < 0 ? (
           <div className="free-panel free-intro">
+            {festive && <NewYearHero />}
             <span className="free-badge"><Sparkles size={15} /> {t.badge}</span>
             <h1>{t.heroTitle}</h1>
             <p>{t.heroText}</p>
-            {!promo && newYearPromoActive() && (
-              <a className="ny-promo-btn" href="/new-year"><span className="ny-promo-gift"><Gift size={26} /><Sparkles size={14} className="ny-spark s1" /><Sparkles size={12} className="ny-spark s2" /></span><span><b>Создать по акции</b><small>Личная визитка за {NEW_YEAR_PROMO_PRICE} сомонӣ до 31 декабря</small></span></a>
+            {festive && !promoPage ? (
+              <button type="button" className="ny-promo-btn" onClick={() => { setPromoFlow(true); setStep(0); }}><span className="ny-promo-gift"><Gift size={26} /><Sparkles size={14} className="ny-spark s1" /><Sparkles size={12} className="ny-spark s2" /></span><span><b>Создать по акции</b><small>Личная визитка за {NEW_YEAR_PROMO_PRICE} сомонӣ до 31 декабря</small></span></button>
+            ) : (
+              <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
             )}
-            <button type="button" className="free-btn" onClick={() => setStep(0)}>{t.start} <ArrowRight size={18} /></button>
             <StartTrust lang={lang} />
           </div>
         ) : (
