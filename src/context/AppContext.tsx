@@ -29,14 +29,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     let stored: string | null = null;
-    try { stored = localStorage.getItem("vizora.theme"); } catch { /* storage can be unavailable */ }
+    // One-time switch to dark for everyone (theme v2); after that the visitor's own choice is kept.
+    try { stored = localStorage.getItem("vizora.theme2") ? localStorage.getItem("vizora.theme") : null; } catch { /* storage can be unavailable */ }
     if (stored === "dark" || stored === "light") return stored;
     return "dark"; // new visitors start in the dark theme; the toggle switches to light
   });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    try { localStorage.setItem("vizora.theme", theme); } catch { /* keep the interface usable */ }
+    try { localStorage.setItem("vizora.theme", theme); localStorage.setItem("vizora.theme2", "1"); } catch { /* keep the interface usable */ }
   }, [theme]);
 
   useEffect(() => {

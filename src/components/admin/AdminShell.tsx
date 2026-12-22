@@ -70,7 +70,7 @@ export default function AdminShell({
     <main className={`admin-workspace${compact ? " admin-workspace-records" : ""}`}>
       <aside className="admin-workspace-sidebar">
         <Link to="/admin" className="admin-workspace-brand" aria-label="Vizora Control">
-          <BrandLogo light />
+          <BrandLogo light festive={false} />
           <span>CONTROL</span>
         </Link>
         <div className="admin-workspace-role">
@@ -93,7 +93,7 @@ export default function AdminShell({
 
       <section className="admin-workspace-body">
         <div className="admin-mobile-bar">
-          <Link to="/admin" aria-label="Vizora Admin"><BrandLogo light /></Link>
+          <Link to="/admin" aria-label="Vizora Admin"><BrandLogo light festive={false} /></Link>
           <span>ADMIN</span>
           <button type="button" onClick={() => void signOut()}><LogOut size={20} /><span>Выйти</span></button>
         </div>

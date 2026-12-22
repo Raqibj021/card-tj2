@@ -53,7 +53,7 @@
       // Same theme rule as the app, so the first screen is not a flash of the wrong colour.
       (function () {
         var t = null;
-        try { t = localStorage.getItem("vizora.theme"); } catch (e) {}
+        try { t = localStorage.getItem("vizora.theme2") ? localStorage.getItem("vizora.theme") : null; } catch (e) {}
         if (t !== "light") {
           document.documentElement.classList.add("boot-dark");
         }

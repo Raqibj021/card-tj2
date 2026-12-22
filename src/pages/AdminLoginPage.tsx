@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
   return (
     <main className="admin-login-page">
       <section className="admin-login-card">
-        <BrandLogo light />
+        <BrandLogo light festive={false} />
         <span className="admin-login-mark"><ShieldCheck size={18} /> ЗАЩИЩЁННЫЙ ДОСТУП</span>
         <h1>Кабинет администратора</h1>
         <p>Вход доступен только главному администратору Vizora.</p>

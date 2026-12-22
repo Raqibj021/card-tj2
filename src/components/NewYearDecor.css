@@ -38,3 +38,15 @@
 .home-promo-slide-ny .home-promo-eyebrow { color: #ffe39a !important; }
 .home-promo-slide-ny .ny-santa { width: 48px; } .home-promo-slide-ny .ny-gift { width: 30px; }
 .home-promo-slide-ny .home-promo-action { background: linear-gradient(135deg,#ffe39a,#f5b52e) !important; color: #7a0f1f !important; }
+
+/* Festive home page */
+.ny-home .hero-section { position: relative; }
+.ny-hero-holly { position: absolute; z-index: 2; left: 10px; top: 8px; width: min(300px, 62vw); pointer-events: none; filter: drop-shadow(0 4px 10px #0006); animation: nyLights 2.4s ease-in-out infinite; }
+@keyframes nyLights { 0%,100% { filter: drop-shadow(0 4px 10px #0006) brightness(1); } 50% { filter: drop-shadow(0 0 14px #ffd36a88) brightness(1.12); } }
+.ny-home .ny-snow { z-index: 5; }
+.ny-home .ny-snow i { opacity: .8; box-shadow: 0 0 6px #fff8; }
+.ny-home .ny-garland { display: block; top: 58px; width: min(560px, 100vw); opacity: .9; }
+html:not(.dark) .ny-home .ny-snow i { background: #9cc3ef; box-shadow: none; }
+.ny-home .site-header, .ny-home ~ * .site-header { box-shadow: inset 0 -3px 0 #ffffff12; }
+@media (max-width: 680px) { .ny-home .ny-garland { top: 54px; width: 100vw; opacity: .8; } .ny-hero-holly { width: 190px; left: 4px; top: 4px; } }
+@media (prefers-reduced-motion: reduce) { .ny-hero-holly { animation: none; } }

@@ -138,6 +138,7 @@ export default function HomePage() {
         </div>
         <section className="hero-section overflow-hidden">
           <div className="hero-grid-pattern" />
+          {newYearSeasonActive() && <img className="ny-hero-holly" src="/newyear/holly-lights.webp" alt="" aria-hidden="true" />}
           <div className="site-container hero-layout">
             <div className="hero-content">
               <div className="eyebrow">

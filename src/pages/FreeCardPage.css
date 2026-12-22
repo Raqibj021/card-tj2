@@ -589,3 +589,12 @@
   .start-intro h1 { font-size: clamp(22px,6.2vw,27px); line-height: 1.2; }
   .start-intro p { font-size: 12.5px; line-height: 1.45; margin-top: 6px; max-width: 330px; }
 }
+
+/* Mobile: the card comes first; the intro becomes a small caption under the offer button. */
+@media (max-width: 880px) {
+  .start-hero .free-card-zone { order: 1; }
+  .start-hero .start-action { order: 2; }
+  .start-hero .start-intro { order: 3; margin-top: -6px; }
+  .start-intro h1 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .start-intro p { font-size: 12px; margin-top: 3px; color: #93a7c8; }
+}
