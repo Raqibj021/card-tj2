@@ -8780,3 +8780,7 @@ body,
 /* New Year logo: decorations sit around the wordmark, so the image is drawn a bit larger without moving the layout. */
 .vizora-brand-ny .vizora-brand-full { transform: scale(1.22); transform-origin: left center; }
 .loading-brand .vizora-brand-ny .vizora-brand-full { transform: none; }
+
+/* Visitor view of a card: one quiet share button instead of the owner's tools. */
+.profile-visitor-share { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 4px 0 0; padding: 13px; border-radius: 16px; border: 1px solid rgba(127,140,170,.28); background: rgba(127,140,170,.08); color: inherit; font: 800 15px/1 inherit; cursor: pointer; }
+.profile-visitor-share:hover { background: rgba(127,140,170,.16); }
