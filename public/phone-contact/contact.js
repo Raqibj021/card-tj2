@@ -1,3 +1,5 @@
+import { tiktokUrl } from "./tiktok.js";
+
 // Real contact file for "Сохранить контакт": the phone opens it straight in Contacts.
 // Let the browser hand the contact to its registered viewer.
 const SB = "https://kzyjkvztucihkbhitrvu.supabase.co";
@@ -58,8 +60,10 @@ export async function onRequestGet({ request }) {
   const last = parts.length > 1 ? parts.pop() : ""; const first = parts.join(" ");
   const card = `https://vizora.tj/card/${row.slug}`;
   // Importers that ignore X-SOCIALPROFILE can still show these links in Notes.
+  const tiktok = tiktokUrl(c.tiktok);
   const profileNotes = ["instagram", "facebook", "telegram"].filter(kind => c[kind])
     .map(kind => social(kind, c[kind]));
+  if (tiktok) profileNotes.push(tiktok);
   if (c.whatsapp) profileNotes.push(`https://wa.me/${tel(c.whatsapp).replace("+", "")}`);
   const lines = [
     "BEGIN:VCARD", "VERSION:3.0",
@@ -75,6 +79,7 @@ export async function onRequestGet({ request }) {
     c.whatsapp && `X-SOCIALPROFILE;TYPE=whatsapp:https://wa.me/${tel(c.whatsapp).replace("+", "")}`,
     c.telegram && `X-SOCIALPROFILE;TYPE=telegram:${social("telegram", c.telegram)}`,
     c.instagram && `X-SOCIALPROFILE;TYPE=instagram:${social("instagram", c.instagram)}`,
+    tiktok && "X-SOCIALPROFILE;TYPE=tiktok:" + tiktok,
     c.facebook && `X-SOCIALPROFILE;TYPE=facebook:${social("facebook", c.facebook)}`,
     `NOTE:${esc([row.description, ...profileNotes, card].filter(Boolean).join("\n"))}`,
     await photoLine(row.photo_path),

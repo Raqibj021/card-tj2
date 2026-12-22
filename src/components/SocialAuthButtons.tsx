@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { LoaderCircle, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
   SOCIAL_NEXT,
@@ -6,37 +7,32 @@ import {
   signInWithSocial,
   signInWithTelegram,
   socialProviders,
+  type SocialProvider,
   type TelegramAuthPayload
 } from "../lib/socialAuth";
 import type { Language } from "../types/card";
 
-/**
- * One row of equal icon buttons. Telegram's own widget is a wide pill of a
- * fixed shape, so the button here is ours and it calls Telegram.Login.auth —
- * the same popup, in a square that matches Google and Facebook.
- */
-
 const copy = {
   ru: {
-    divider: "или войдите через",
-    google: "Войти через Google",
-    facebook: "Войти через Facebook",
-    telegram: "Войти через Telegram",
-    failed: "Не удалось войти через этот сервис. Попробуйте ещё раз или используйте почту."
+    divider: "или", google: "Продолжить с Google", facebook: "Продолжить с Facebook",
+    telegram: "Продолжить с Telegram", loading: "Подключаем Telegram…", retry: "Подключить Telegram снова",
+    cancel: "Отменить вход", waiting: "Подтвердите вход в Telegram",
+    failed: "Не удалось войти. Попробуйте ещё раз или выберите другой способ.",
+    unavailable: "Telegram не загрузился. Проверьте соединение или войдите по почте."
   },
   tj: {
-    divider: "ё ворид шавед тавассути",
-    google: "Ворид шудан бо Google",
-    facebook: "Ворид шудан бо Facebook",
-    telegram: "Ворид шудан бо Telegram",
-    failed: "Ворид шудан тавассути ин хизмат нашуд. Бо почта кӯшиш кунед."
+    divider: "ё", google: "Идома бо Google", facebook: "Идома бо Facebook",
+    telegram: "Идома бо Telegram", loading: "Пайвастшавӣ ба Telegram…", retry: "Пайвасти дубора ба Telegram",
+    cancel: "Бекор кардан", waiting: "Воридшавиро дар Telegram тасдиқ кунед",
+    failed: "Ворид шудан муяссар нашуд. Дубора кӯшиш кунед ё роҳи дигарро интихоб намоед.",
+    unavailable: "Telegram бор нашуд. Пайвасти интернетро санҷед ё бо почта ворид шавед."
   },
   en: {
-    divider: "or sign in with",
-    google: "Sign in with Google",
-    facebook: "Sign in with Facebook",
-    telegram: "Sign in with Telegram",
-    failed: "That service could not sign you in. Try again or use your email."
+    divider: "or", google: "Continue with Google", facebook: "Continue with Facebook",
+    telegram: "Continue with Telegram", loading: "Connecting to Telegram…", retry: "Retry Telegram",
+    cancel: "Cancel sign-in", waiting: "Confirm sign-in in Telegram",
+    failed: "Sign-in failed. Please try again or choose another method.",
+    unavailable: "Telegram could not load. Check your connection or use email."
   }
 } as const;
 
@@ -79,85 +75,104 @@ const marks = { google: <GoogleMark />, facebook: <FacebookMark />, telegram: <T
 export default function SocialAuthButtons({
   language,
   next = SOCIAL_NEXT,
-  onError,
   only,
   onSignedIn
 }: {
   language: Language;
   next?: string;
-  onError?: (message: string) => void;
-  /** Show only these providers. The free wizard offers Telegram alone: it signs
-   *  in through a popup, while the others navigate away and would take the
-   *  half-filled form with them. */
-  only?: ("google" | "facebook" | "telegram")[];
-  /** Called instead of navigating, for a page that must stay where it is. */
+  only?: SocialProvider[];
+  /** The start wizard stays on the page after Telegram verification. */
   onSignedIn?: () => void;
 }) {
   const t = copy[language];
   const navigate = useNavigate();
-  const [busy, setBusy] = useState("");
-  const [ready, setReady] = useState<string[]>(socialProviders.filter((p) => p !== "telegram"));
+  const shown = socialProviders.filter((provider) => !only || only.includes(provider));
+  const hasTelegram = shown.includes("telegram");
+  const [busy, setBusy] = useState<SocialProvider | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [botId, setBotId] = useState<number | null | undefined>();
+  const [retry, setRetry] = useState(0);
+  const [waiting, setWaiting] = useState(false);
+  const attempt = useRef(0);
 
   useEffect(() => {
-    if (!socialProviders.includes("telegram")) return;
-    let alive = true;
-    // The Telegram button appears only once its popup can actually open, so a
-    // misconfigured bot never leaves a button that goes nowhere.
-    void loadTelegramLogin().then((ok) => {
-      if (alive && ok) setReady(socialProviders);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+    if (!hasTelegram) return;
+    let active = true;
+    void loadTelegramLogin().then((id) => { if (active) setBotId(id); });
+    return () => { active = false; };
+  }, [hasTelegram, retry]);
 
-  const shown = only ? ready.filter((provider) => only.includes(provider as "google" | "facebook" | "telegram")) : ready;
-  if (shown.length === 0) return null;
+  useEffect(() => () => { attempt.current++; }, []);
 
-  const fail = () => {
-    setBusy("");
-    onError?.(t.failed);
+  if (!shown.length) return null;
+
+  const reset = (failure: boolean) => {
+    attempt.current++;
+    setBusy(null);
+    setWaiting(false);
+    setFailed(failure);
   };
 
-  const start = async (provider: "google" | "facebook") => {
-    setBusy(provider);
-    try {
-      await signInWithSocial(provider, next);
-    } catch {
-      fail();
+  const start = (provider: SocialProvider) => {
+    if (busy) return;
+    setFailed(false);
+    if (provider !== "telegram") {
+      setBusy(provider);
+      void signInWithSocial(provider, next).catch(() => reset(true));
+      return;
     }
-  };
-
-  const startTelegram = () => {
     const login = window.Telegram?.Login;
-    if (!login) return fail();
+    if (!botId || !login?.auth) {
+      setBotId(undefined);
+      setRetry((value) => value + 1);
+      return;
+    }
+
+    // A blocked popup can leave the widget without a callback. Let the user
+    // cancel, and ignore any later response from the abandoned popup.
+    const current = ++attempt.current;
     setBusy("telegram");
-    login.auth({ bot_id: window.__vizoraTelegramBotId ?? 0, request_access: "write" }, (user) => {
-      if (!user) return fail();
-      void signInWithTelegram(user as TelegramAuthPayload)
-        .then(() => (onSignedIn ? onSignedIn() : navigate(next, { replace: true })))
-        .catch(fail);
-    });
+    setWaiting(true);
+    try {
+      login.auth({ bot_id: botId, request_access: "write", lang: language === "tj" ? "tg" : language }, (user) => {
+        if (current !== attempt.current) return;
+        setWaiting(false);
+        if (!user) return reset(false);
+        void signInWithTelegram(user as TelegramAuthPayload)
+          .then(() => {
+            if (current !== attempt.current) return;
+            reset(false);
+            if (onSignedIn) onSignedIn();
+            else navigate(next, { replace: true });
+          })
+          .catch(() => reset(true));
+      });
+    } catch {
+      reset(true);
+    }
   };
 
   return (
     <div className="auth-social">
-      <div className="auth-social-divider"><span>{t.divider}</span></div>
       <div className="auth-social-row">
-        {shown.map((provider) => (
-          <button
-            key={provider}
-            type="button"
-            className="auth-social-icon"
-            disabled={busy !== ""}
-            aria-label={t[provider as keyof typeof marks]}
-            title={t[provider as keyof typeof marks]}
-            onClick={() => (provider === "telegram" ? startTelegram() : void start(provider as "google" | "facebook"))}
-          >
-            {marks[provider as keyof typeof marks]}
-          </button>
-        ))}
+        {shown.map((provider) => {
+          const loading = provider === "telegram" && botId === undefined;
+          const unavailable = provider === "telegram" && botId === null;
+          return (
+            <button key={provider} type="button" className="auth-provider" data-provider={provider}
+              disabled={Boolean(busy) || loading} aria-busy={loading || busy === provider}
+              onClick={() => start(provider)}>
+              {marks[provider]}
+              <span>{loading ? t.loading : unavailable ? t.retry : t[provider]}</span>
+              {loading || busy === provider ? <LoaderCircle size={17} className="auth-spinner" /> : unavailable && <RefreshCw size={17} />}
+            </button>
+          );
+        })}
       </div>
+      {waiting && <p role="status">{t.waiting} <button type="button" onClick={() => reset(false)}>{t.cancel}</button></p>}
+      {failed && <p role="alert">{t.failed}</p>}
+      {!failed && hasTelegram && botId === null && <p role="status">{t.unavailable}</p>}
+      <div className="auth-social-divider"><span>{t.divider}</span></div>
     </div>
   );
 }

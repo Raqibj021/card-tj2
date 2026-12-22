@@ -1,3 +1,4 @@
+import { inside } from "../lib/telegramMini";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -6,7 +7,7 @@ import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import { createServiceOrder, type OrderItem } from "../lib/commerceRepository";
 
-const catalog = [
+const allServices = [
   { id: "turnkey", category: "digital", price: 0, title: ["Визитки организации под ключ", "Варақаҳои ташкилот бо омодасозии пурра", "Turnkey organization cards"] },
   { id: "digital", category: "design", price: 80, title: ["Дизайн электронной визитки", "Дизайни варақаи электронӣ", "Digital card design"] },
   { id: "print-design", category: "design", price: 100, title: ["Дизайн печатной визитки", "Дизайни варақаи чопӣ", "Print card design"] },
@@ -22,13 +23,14 @@ const catalog = [
   { id: "delivery", category: "extras", price: 25, title: ["Доставка", "Расонидан", "Delivery"] },
   { id: "urgent", category: "extras", price: 50, title: ["Срочное изготовление", "Омодасозии фаврӣ", "Urgent production"] }
 ] as const;
+const catalog = inside ? allServices.filter(s => ["nfc", "delivery"].includes(s.id)) : allServices;
 
 export default function ServiceOrderPage() {
   const { language } = useApp();
   const { user, profile } = useAuth();
   const lang = language === "ru" ? 0 : language === "tj" ? 1 : 2;
   const [searchParams] = useSearchParams();
-  const requestedService = searchParams.get("service");
+  const requestedService = inside ? "nfc" : searchParams.get("service");
   const requestedQuantity = Math.max(1, Number(searchParams.get("qty")) || 1);
   const requestedVariant = searchParams.get("variant")?.trim() ?? "";
   const requestedImageKey = searchParams.get("image")?.trim() ?? "";
@@ -38,7 +40,7 @@ export default function ServiceOrderPage() {
     { label: "Service order", title: "Build your order", note: "Pricing is preliminary. A manager will verify specifications and confirm the final total before payment.", quantity: "Quantity", customer: "Contact details", submit: "Submit order", total: "Estimated total", success: "Order received", byAgreement: "By agreement" }
   ][lang];
   const [selected, setSelected] = useState<Record<string, number>>(() => requestedService ? { [requestedService]: requestedQuantity } : {});
-  const [customer, setCustomer] = useState({ fullName: profile?.fullName ?? "", phone: profile?.phone ?? "", email: profile?.email ?? "" });
+  const [customer, setCustomer] = useState({ fullName: profile?.fullName ?? "", phone: profile?.phone ?? "", email: profile?.email?.endsWith("@telegram.vizora.tj") ? "" : profile?.email ?? "" });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
 

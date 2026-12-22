@@ -594,14 +594,31 @@ body {
 .auth-message { border: 1px solid #a9d7c8; border-radius: 11px; background: #eefbf6; padding: 11px; color: #086448; font-size: 11px; line-height: 1.5; }
 .auth-message-note { border-color: #b9d4f7; background: #f1f7ff; color: #0753ad; }
 .dark .auth-message-note { background: rgba(20,120,238,.1); }
-.auth-social { margin-top: 22px; }
-.auth-social-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--muted); font-size: 12px; font-weight: 750; text-transform: lowercase; }
+/* Social sign-in is shared by the account pages and the /start wizard. */
+.auth-social-row { display: grid; gap: 12px; }
+.auth-provider, .auth-email-details > summary {
+  display: grid; grid-template-columns: 24px 1fr 24px; align-items: center; justify-items: center;
+  width: 100%; min-height: 56px; gap: 8px; padding: 12px 18px; border-radius: 15px;
+  cursor: pointer; font-size: 15px; line-height: 1.4; font-weight: 750; text-align: center;
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+.auth-provider { border: 1px solid #d4dfef; background: #fff; color: #10233d; }
+.auth-provider[data-provider="telegram"] { background: #087ab9; border-color: transparent; color: #fff; }
+.auth-provider[data-provider="telegram"] circle { fill: #fff; }
+.auth-provider[data-provider="telegram"] path { fill: #168ace; }
+.auth-provider:disabled { cursor: progress; }
+.auth-provider[data-provider="telegram"]:disabled { background: #376b8d; }
+.auth-provider:hover:not(:disabled), .auth-email-details:not([open]):hover { box-shadow: 0 5px 16px #045fc51a; border-color: #559eee; }
+.auth-provider[data-provider="telegram"]:hover:not(:disabled) { background: #046aab; }
+.auth-social p { margin: 12px 0 0; color: inherit; font-size: 13px; line-height: 1.5; }
+.auth-social p button { color: inherit; text-decoration: underline; cursor: pointer; font-weight: 700; }
+.auth-social-divider { display: flex; align-items: center; gap: 14px; margin: 17px 0; color: var(--muted); font-size: 13px; }
 .auth-social-divider::before, .auth-social-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.auth-social-row { display: flex; justify-content: center; gap: 12px; }
-.auth-social-icon { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 15px; background: #fff; cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease; }
-.auth-social-icon:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(10,102,194,.45); box-shadow: 0 10px 22px rgba(4,22,52,.14); }
-.auth-social-icon:disabled { opacity: .55; cursor: default; }
-.dark .auth-social-icon { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); }
+.auth-spinner { animation: profile-spin .9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-spinner { animation: none; } }
+@media (max-width: 420px) {
+  .auth-provider, .auth-email-details > summary { font-size: 14px; padding: 11px 12px; gap: 5px; }
+}
 
 .auth-benefits { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; color: var(--muted); font-size: 9px; font-weight: 700; }
 .auth-benefits span { display: inline-flex; align-items: center; gap: 4px; }
@@ -8558,7 +8575,7 @@ body,
 .card-live-avatar { display: grid; width: 90px; height: 90px; place-items: center; border: 4px solid var(--panel); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--card-accent); }
 .card-live-fallback { background: var(--card-accent); color: white; font-size: 24px; font-weight: 800; }
 .card-live-identity h3 { margin: 0; font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }.card-live-identity p { margin: 4px 0; font-size: 14px; }.card-live-identity small { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); }
-.card-live-socials { display: grid; width: 100%; max-width: 300px; grid-template-columns: repeat(4,1fr); gap: 9px; }.card-live-socials > * { box-sizing: content-box; width: 23px; height: 23px; justify-self: center; border-radius: 13px; background: var(--card-soft); padding: 12px; color: var(--card-accent); }
+.card-live-socials { display: grid; width: 100%; max-width: 300px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }.card-live-socials > * { box-sizing: border-box; width: min(100%, 47px); height: auto; aspect-ratio: 1; justify-self: center; border-radius: 13px; background: var(--card-soft); padding: 12px; color: var(--card-accent); }
 .card-live-actions { display: grid; width: 100%; grid-template-columns: repeat(4,1fr); gap: 6px; }.card-live-actions span { display: grid; justify-items: center; gap: 3px; border-radius: 12px; background: var(--card-soft); padding: 8px 2px; font-size: 10px; }.card-live-actions svg { width: 20px; color: var(--card-accent); }
 .card-live-save { display: flex; width: 100%; align-items: center; justify-content: center; gap: 7px; border-radius: 13px; background: var(--card-accent); padding: 12px; color: white; font-weight: 750; }
 .card-live-bottom { display: grid; width: 100%; grid-template-columns: 88px 1fr; gap: 9px; }.card-live-bottom > span { display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: white; color: #071f45; }.card-live-bottom > div { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }.card-live-bottom small,.card-live-bottom strong { display: grid; place-items: center; border-radius: 10px; background: var(--card-soft); padding: 7px 2px; font-size: 10px; }.card-live-bottom strong { grid-column: 1 / 3; background: var(--card-accent); color: white; }
@@ -8757,11 +8774,5 @@ body,
 .week-stats em { color: #7f93b5; font-size: 11px; font-style: normal; }
 
 /* Register page: email and password folded away behind a button */
-.auth-email-details { margin-top: 14px; border-radius: 16px; border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.6); }
-.auth-email-details > summary { cursor: pointer; list-style: none; padding: 14px 16px; font-weight: 600; text-align: center; color: #1e3a8a; }
-.auth-email-details > summary::-webkit-details-marker { display: none; }
-.auth-email-details > summary::after { content: "+"; float: right; font-size: 18px; line-height: 1; }
-.auth-email-details[open] > summary::after { content: "−"; }
-.auth-email-details[open] > form { padding: 0 16px 16px; }
 .auth-email-open > summary { display: none; }
 .auth-email-open { border: 0; background: none; margin-top: 0; }

@@ -14,6 +14,8 @@ import {
 import { useApp } from "../context/AppContext";
 import { themeColors } from "../lib/cardUtils";
 import type { CardDraft, DigitalCard } from "../types/card";
+import TikTokIcon from "./TikTokIcon";
+import { tiktokUrl } from "../../public/phone-contact/tiktok.js";
 import WhatsAppIcon from "./icons/WhatsAppIcon";
 
 interface CardPreviewProps {
@@ -75,7 +77,7 @@ export default function CardPreview({
       <div className="card-live-content">
         {card.photo ? <img className="card-live-avatar" src={card.photo} alt="" /> : <span className="card-live-avatar card-live-fallback">{initials(card.fullName)}</span>}
         <div className="card-live-identity"><h3>{displayName}</h3><p>{card.position || t("position")}</p>{card.organization && <small><Building2 size={14} /> {card.organization}</small>}</div>
-        <div className="card-live-socials" aria-hidden="true"><Send /><WhatsAppIcon size={23} /><Instagram /><Facebook /></div>
+        <div className="card-live-socials" aria-hidden="true"><Send /><WhatsAppIcon size={23} /><Instagram />{tiktokUrl(card.tiktok) && <TikTokIcon size={23} />}<Facebook /></div>
         <div className="card-live-actions" aria-hidden="true"><span><Phone />{t("call")}</span><span><Mail />E-mail</span><span><Globe2 />{t("website")}</span><span><MapPin />{t("address")}</span></div>
         <div className="card-live-save"><Check size={18} /> {t("saveContact")}</div>
         {!compact && <div className="card-live-bottom"><span><QrCode size={68} /></span><div><small>{t("copyLink")}</small><small>{t("downloadQr")}</small><strong>⌁ NFC</strong></div></div>}

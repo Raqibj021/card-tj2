@@ -1,0 +1,71 @@
+.auth-page.user-auth {
+  --auth-link: #135ccd;
+  grid-template-columns: minmax(0, 1fr) minmax(445px, 1fr);
+  min-height: 100dvh;
+  background: #f6f9fe;
+}
+.dark .user-auth { --auth-link: #86c1ff; background: #090f1c; }
+.user-auth .auth-side {
+  padding: clamp(32px, 4.5vw, 88px);
+  background: linear-gradient(175deg, #051533f2 1%, #103c7980 42%, #061533f5 83%),
+    url("/newyear/covers/sunrise-blue-lake.webp") 50% 55% / cover;
+}
+.user-auth .auth-topbar { padding: 0; background: none; box-shadow: none; border: 0; }
+.user-auth .auth-topbar .auth-language { border-color: #ffffff40; background: #0b234ea8; color: white; }
+.user-auth .auth-language { min-height: 38px; padding-inline: 12px; }
+.user-auth .auth-language:focus-within { outline: 2px solid #5199ea; }
+.user-auth .auth-side > small { color: #bdcce1; font-size: 12px; }
+.user-auth-hero { max-width: 560px; margin-block: 36px; }
+.user-auth-hero img {
+  width: min(67%, 32vh, 340px);
+  border-radius: 5.8% / 9%;
+  margin: 0 0 clamp(36px, 6vh, 65px) 2%;
+  transform: perspective(800px) rotateY(12deg) rotateZ(-9deg);
+  filter: drop-shadow(0 20px 22px #01133170);
+}
+.user-auth .auth-side h1 {
+  margin: 0 0 18px;
+  font-size: clamp(36px, 3.8vw, 62px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.09;
+  text-wrap: balance;
+}
+.user-auth .auth-side .user-auth-hero p { color: #d2e4ff; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6; }
+.user-auth .auth-form-wrap { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.user-auth .auth-form-card { width: min(100%, 410px); min-width: 0; }
+.user-auth .auth-form-card h2 { margin: 0 0 8px; font-size: clamp(29px, 5vw, 39px); font-weight: 800; line-height: 1.2; }
+.user-auth .auth-form-card > p { font-size: 15px; line-height: 1.55; margin-bottom: 28px; overflow-wrap: anywhere; }
+.user-auth .auth-form-card .auth-switch { font-size: 14px; margin: 20px 0 0 !important; }
+.user-auth .auth-switch a, .user-auth .auth-change-email { color: var(--auth-link); }
+.user-auth .auth-email-details {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.user-auth:not(.dark *) .auth-email-details { background: white; border-color: #d4dfef; }
+.auth-email-details > summary { list-style: none; min-height: 54px; }
+.auth-email-details > summary::-webkit-details-marker { display: none; }
+.auth-email-details > summary svg:last-child { transition: transform .2s; }
+.auth-email-details[open] > summary svg:last-child { transform: rotate(180deg); }
+.auth-email-details[open] > form { padding: 6px 16px 16px; }
+.user-auth .auth-input { grid-template-columns: auto minmax(0, 1fr) auto; }
+.user-auth .auth-input input { min-width: 0; font-size: 16px; }
+.user-auth .auth-input button { min-width: 32px; min-height: 40px; display: grid; place-items: center; }
+.user-auth .auth-message { overflow-wrap: anywhere; font-size: 13px; }
+.user-auth .auth-email-details .auth-message { background: #fff3f3; color: #a12337; border-color: #ffd0da; }
+@media (max-width: 900px) {
+  .auth-page.user-auth { grid-template-columns: minmax(0, 1fr); }
+  .user-auth .auth-form-wrap {
+    min-height: 100dvh; padding: 22px clamp(16px, 5vw, 44px) 40px;
+    gap: clamp(42px, 10vh, 110px);
+  }
+  .user-auth .auth-mobile-topbar { max-width: 580px; border: none; padding: 0; }
+  .user-auth .auth-form-card > p { font-size: 14px; }
+  .user-auth .auth-form-card h2 { font-size: clamp(28px, 8.8vw, 36px); }
+}
+@media (max-width: 360px), (max-height: 680px) {
+  .user-auth .auth-form-wrap { gap: 32px; }
+  .user-auth .auth-form-card > p { margin-bottom: 20px; }
+}

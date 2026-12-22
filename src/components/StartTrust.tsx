@@ -1,5 +1,6 @@
-import { QrCode, Smartphone, UserCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ContactRound, RotateCcw, SmartphoneNfc, UserRoundPlus, Wifi } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import "./StartTrust.css";
 import { supabase } from "../lib/supabase";
 
 type Lang = "ru" | "tj" | "en";
@@ -9,42 +10,77 @@ type Showcase = { cards: number; specialists: number; views: number; examples: E
 
 const copy = {
   ru: {
-    cards: "визиток уже работают", specialists: "специалистов в каталоге", views: "просмотров визиток",
-    live: "Уже на Vizora", liveHint: "Специалисты, которые уже пользуются Vizora",
-    how: "Как это работает",
+    cards: "Активные визитки", specialists: "Специалисты", views: "Просмотры",
+    live: "Уже на Vizora", liveHint: "Примеры визиток наших пользователей",
+    how: "Как это работает", replay: "Повторить", demo: "Касание NFC-карты открывает визитку на телефоне",
     steps: [
-      { t: "Создаёте за минуту", d: "Имя, фото, профессия и контакты — без дизайнера." },
-      { t: "Подносите NFC-карту или QR", d: "Клиент касается карты телефоном — визитка открывается сразу." },
-      { t: "Контакт в телефоне клиента", d: "Одним нажатием: звонок, WhatsApp, Telegram, сохранение." }
-    ],
-    tap: "Касание"
+      { t: "Заполните визитку", d: "Укажите имя, профессию и контакты. Фото можно добавить позже." },
+      { t: "Поделитесь с клиентом", d: "Поднесите NFC-карту к его телефону или покажите QR-код." },
+      { t: "Оставайтесь на связи", d: "Клиент сможет позвонить, написать вам или сохранить контакт." }
+    ]
   },
   tj: {
-    cards: "визитка аллакай кор мекунад", specialists: "мутахассис дар феҳрист", views: "тамошои визиткаҳо",
-    live: "Аллакай дар Vizora", liveHint: "Мутахассисоне, ки аллакай аз Vizora истифода мебаранд",
-    how: "Чӣ тавр кор мекунад",
+    cards: "Визиткаҳои фаъол", specialists: "Мутахассисон", views: "Боздидҳо",
+    live: "Аллакай дар Vizora", liveHint: "Намунаҳои визиткаҳои корбарони мо",
+    how: "Чӣ тавр кор мекунад", replay: "Такрор", demo: "Бо наздик кардани корти NFC визитка дар телефон кушода мешавад",
     steps: [
-      { t: "Дар 1 дақиқа месозед", d: "Ном, акс, касб ва тамосҳо — бе дизайнер." },
-      { t: "Корти NFC ё QR нишон медиҳед", d: "Мизоҷ кортро бо телефон мерасонад — визитка фавран кушода мешавад." },
-      { t: "Тамос дар телефони мизоҷ", d: "Бо як пахш: занг, WhatsApp, Telegram, захира." }
-    ],
-    tap: "Ламс"
+      { t: "Визиткаро пур кунед", d: "Ном, касб ва маълумоти тамосро нависед. Аксро баъдтар ҳам илова карда метавонед." },
+      { t: "Ба муштарӣ нишон диҳед", d: "Корти NFC-ро ба телефони муштарӣ наздик кунед ё рамзи QR-ро нишон диҳед." },
+      { t: "Дар тамос бошед", d: "Муштарӣ метавонад занг занад, паём фиристад ё маълумоти тамосро захира кунад." }
+    ]
   },
   en: {
-    cards: "cards already live", specialists: "specialists in the directory", views: "card views",
-    live: "Already on Vizora", liveHint: "Specialists already using Vizora",
-    how: "How it works",
+    cards: "Active cards", specialists: "Specialists", views: "Card views",
+    live: "Already on Vizora", liveHint: "Explore cards created by our users",
+    how: "How it works", replay: "Replay", demo: "Tapping the NFC card opens the profile on a phone",
     steps: [
-      { t: "Create it in a minute", d: "Name, photo, profession and contacts — no designer needed." },
-      { t: "Tap an NFC card or show the QR", d: "A client touches the card with a phone — your card opens at once." },
-      { t: "You're in their phone", d: "One tap to call, WhatsApp, Telegram or save the contact." }
-    ],
-    tap: "Tap"
+      { t: "Fill in your card", d: "Add your name, profession and contact details. A photo is optional." },
+      { t: "Share with a client", d: "Hold your NFC card near their phone or show your QR code." },
+      { t: "Stay in touch", d: "They can call, send a message or save your details to their contacts." }
+    ]
   }
 } satisfies Record<Lang, unknown>;
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 const cleanTitle = (title: string) => title.replace(/^[\s,.\-–—]+/, "").trim();
+
+function NfcDemo({ lang }: { lang: Lang }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [take, setTake] = useState(0);
+  const t = copy[lang];
+
+  // Play once when the scene is actually visible. The resting frame shows
+  // the full profile, including when motion is disabled or unsupported.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.6) return;
+      setTake((n) => n || 1);
+      observer.disconnect();
+    }, { threshold: 0.6 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="start-nfc-demo" ref={stage}>
+      <div className={take ? "tap-scene playing" : "tap-scene"} key={take} role="img" aria-label={t.demo}>
+        <div className="tap-card"><img src="/start/demo-card.webp" alt="" width="640" height="414" /></div>
+        <div className="tap-phone">
+          <div className="tap-display">
+            <div className="tap-idle"><Wifi size={32} /><b>NFC</b></div>
+            <img src="/start/demo-screen.webp" alt="" width="464" height="926" />
+          </div>
+        </div>
+        <span className="tap-wave" /><span className="tap-wave echo" />
+      </div>
+      <button type="button" className="tap-replay" onClick={() => setTake((n) => n + 1)}>
+        <RotateCcw size={15} />{t.replay}
+      </button>
+    </div>
+  );
+}
 
 /** Social proof and a 3-step explainer under the /start intro. Only real, already public data. */
 export default function StartTrust({ lang }: { lang: Lang }) {
@@ -53,7 +89,7 @@ export default function StartTrust({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     if (!supabase) return;
-    void supabase.rpc("get_start_showcase").then(({ data: d }) => { if (d) setData(d as Showcase); }, () => undefined);
+    void supabase.rpc("get_start_showcase").then(({ data: d }) => { if (d && Array.isArray(d.examples)) setData(d as Showcase); }, () => undefined);
   }, []);
 
   const stats = data ? [
@@ -64,29 +100,29 @@ export default function StartTrust({ lang }: { lang: Lang }) {
 
   return (
     <section className="start-trust" aria-label={t.live}>
-      {stats.length > 0 && (
-        <div className="start-trust-stats">
-          {stats.map((s) => (
-            <div key={s.label}><b>{s.n.toLocaleString("ru-RU")}+</b><span>{s.label}</span></div>
-          ))}
-        </div>
-      )}
-
       <div className="start-how">
         <h2>{t.how}</h2>
-        <div className="start-nfc-demo" aria-hidden="true">
-          <div className="demo-card demo-card-real"><img src="/start/demo-card.webp" alt="" /></div>
-          <div className="demo-phone"><i /><span className="demo-screen demo-screen-real"><img src="/start/demo-screen.webp" alt="" /></span></div>
-          <span className="demo-wave" /><span className="demo-wave w2" />
-          <span className="demo-label">{t.tap}</span>
-        </div>
+        <NfcDemo lang={lang} />
         <ol className="start-steps">
-          {t.steps.map((s, i) => {
-            const Icon = [UserCheck, Smartphone, QrCode][i];
-            return <li key={s.t}><span><Icon size={17} /></span><div><b>{s.t}</b><small>{s.d}</small></div></li>;
+          {t.steps.map((step, i) => {
+            const Icon = [UserRoundPlus, SmartphoneNfc, ContactRound][i];
+            return (
+              <li key={step.t}>
+                <span><Icon size={21} /></span>
+                <div><b>{step.t}</b><small>{step.d}</small></div>
+              </li>
+            );
           })}
         </ol>
       </div>
+
+      {stats.length > 0 && (
+        <div className="start-trust-stats">
+          {stats.map((s) => (
+            <div key={s.label}><b>{s.n.toLocaleString(lang === "tj" ? "tg" : lang)}</b><span>{s.label}</span></div>
+          ))}
+        </div>
+      )}
 
       {data && data.examples.length > 0 && (
         <div className="start-live">

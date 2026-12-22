@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { tiktokUrl } from "../../public/phone-contact/tiktok.js";
 import type { DigitalCard } from "../types/card";
 
 export const themeColors = {
@@ -24,6 +25,7 @@ export const socialUrl = (
   type: "telegram" | "instagram" | "facebook" | "tiktok",
   value: string
 ) => {
+  if (type === "tiktok") return tiktokUrl(value);
   const trimmed = value.trim();
   if (!trimmed || /^https?:\/\//i.test(trimmed)) return trimmed;
   const clean = trimmed.replace(/^@/, "");
@@ -34,7 +36,6 @@ export const socialUrl = (
       : `https://t.me/${clean}`;
   }
   if (type === "instagram") return `https://instagram.com/${clean}`;
-  if (type === "tiktok") return `https://www.tiktok.com/@${clean}`;
   return `https://facebook.com/${clean}`;
 };
 
@@ -100,6 +101,7 @@ const escapeVCard = (value: string) =>
     .replace(/;/g, "\\;");
 
 export const buildVCard = (card: DigitalCard) => {
+  const tiktok = tiktokUrl(card.tiktok);
   const nameParts = card.fullName.trim().split(/\s+/);
   const lastName = nameParts.length > 1 ? nameParts.pop() ?? "" : "";
   const firstName = nameParts.join(" ");
@@ -121,7 +123,7 @@ export const buildVCard = (card: DigitalCard) => {
     card.whatsapp ? `X-SOCIALPROFILE;TYPE=whatsapp:https://wa.me/${sanitizePhone(card.whatsapp).replace("+", "")}` : "",
     card.telegram ? `X-SOCIALPROFILE;TYPE=telegram:${socialUrl("telegram", card.telegram)}` : "",
     card.instagram ? `X-SOCIALPROFILE;TYPE=instagram:${socialUrl("instagram", card.instagram)}` : "",
-    card.tiktok ? `X-SOCIALPROFILE;TYPE=tiktok:${socialUrl("tiktok", card.tiktok)}` : "",
+    tiktok ? `X-SOCIALPROFILE;TYPE=tiktok:${tiktok}` : "",
     card.facebook ? `X-SOCIALPROFILE;TYPE=facebook:${socialUrl("facebook", card.facebook)}` : "",
     card.description ? `NOTE:${escapeVCard(card.description)}` : "",
     "END:VCARD"

@@ -465,3 +465,49 @@
     padding: 18px;
   }
 }
+
+.vm-shell footer { display: none; }
+.vm-shell:has(.free-page) { padding-bottom: 0; }
+.vm-welcome .vm-sample {
+  display: block;
+  width: min(74%, 220px);
+  aspect-ratio: 1.58;
+  object-fit: cover;
+  margin: 32px auto;
+  transform: rotate(-8deg);
+  border-radius: 13px;
+  box-shadow: 0 16px 23px -12px #071333a6;
+}
+.vm-welcome .vm-btn { width: 100%; margin-top: 12px; }
+.vm-existing, .vm-request {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 8px;
+  min-height: 46px;
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.vm-connect, .vm-message {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  margin-bottom: 16px;
+}
+.vm-connect h1 { font-size: 22px; font-weight: 750; line-height: 1.23; }
+.vm-connect p, .vm-message { color: var(--quiet); font-size: 14px; line-height: 1.5; }
+.vm-connect p[role=alert] { color: #dc4452; }
+.vm-connect label { font-size: 14px; font-weight: 650; }
+.vm-request { background: var(--tint); border-radius: 14px; margin: 0; }
+.vm-connect .vm-btn { margin-top: 6px; }
+.vm-shell .free-page .vm-phone { margin-top: 12px; color: #a6d9ff; }
+.vm-shell .vm-actions { min-height: 56px; }
+.vm-shell .vm-top a { min-width: 0; overflow-wrap: anywhere; }
+.vm-shell .vm-qr { max-height: calc(100dvh - 36px); overflow-y: auto; }
+.vm-shell .vm-qr img { max-height: 42dvh; object-fit: contain; }
+.vm-shell .vm-face .vm-identity h1 { overflow-wrap: anywhere; }

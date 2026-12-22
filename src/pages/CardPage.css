@@ -262,8 +262,9 @@
     display: grid;
     width: min(360px, 100%);
     margin: 0 auto;
-    gap: 12px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(6px, 2.4vw, 10px);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     justify-items: center;
   }
   .profile-page .profile-social-primary a {
@@ -361,7 +362,7 @@
   .card-modal-window .profile-identity h1 { font-size: 30px; overflow-wrap: anywhere; }
   .card-modal-window .profile-company { justify-content: center; }
   .card-modal-window .profile-description { display: none; }
-  .card-modal-window .profile-social-primary { display: grid; width: min(360px,100%); margin: 0; grid-template-columns: repeat(4,1fr); }
+  .card-modal-window .profile-social-primary { display: grid; width: min(360px,100%); margin: 0; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
   .card-modal-window .profile-social-primary a { display: grid; width: 100%; height: 52px; place-items: center; }
   .card-modal-window .profile-contact-actions { width: min(360px,100%); margin: 0; gap: 8px; grid-template-columns: repeat(auto-fit,minmax(60px,1fr)); }
   .card-modal-window .profile-contact-action { min-height: 60px; }
@@ -702,7 +703,7 @@
 }
 .profile-page.profile-creative .profile-company { justify-content: center; color: #475569 !important; }
 .profile-page.profile-creative .profile-company svg { color: #b58a45 !important; }
-.profile-page.profile-creative .profile-social-row a { border-radius: 50% !important; aspect-ratio: 1; }
+.profile-page.profile-creative .profile-social-row a { border-radius: 50% !important; aspect-ratio: 1; width: min(100%, 52px); height: auto; justify-self: center; }
 .profile-page.profile-creative .profile-main-card :is(.profile-contact-action, .profile-mobile-qr-actions button, .profile-mobile-qr-actions a) {
   border-color: #ead9b4 !important; background: linear-gradient(180deg, #fffdf8, #f8f1e2) !important; color: #2a2316 !important;
 }

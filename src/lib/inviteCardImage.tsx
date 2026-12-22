@@ -37,7 +37,7 @@ function Shot({ inv, qr, placesLeft, liveUrl }: { inv: CardInvite; qr: string; p
           <span className="free-window-flags"><Flag code="tj" /><Flag code="ru" /><Flag code="en" /></span>
         </div>
         <div className="free-cover">
-          <div className="free-cover-img" style={{ transform: "scale(1.06)" }}><FreeCover design={design.key} /></div>
+          <div className="free-cover-img"><FreeCover design={design.key} /></div>
           <div className="free-photo">{inv.photo_data ? <img src={inv.photo_data} alt="" /> : <span>{initials(inv.full_name)}</span>}</div>
         </div>
         <div className="free-window-body">

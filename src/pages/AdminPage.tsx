@@ -14,7 +14,6 @@ import {
 import { useEffect, useState, type ComponentType } from "react";
 import { Link } from "react-router";
 import AdminShell from "../components/admin/AdminShell";
-import AdminTelegramLink from "../components/admin/AdminTelegramLink";
 import AdminFunnel from "../components/admin/AdminFunnel";
 import { adminRepository, type AdminSnapshot, type LaunchPreview } from "../lib/adminRepository";
 
@@ -92,7 +91,6 @@ export default function AdminPage() {
         </div>
       </section>
 
-      <AdminTelegramLink />
       <AdminFunnel />
 
       <p className="ah-auto"><CheckCircle2 size={14} /> Автоматически: писем в очереди {data.queuedEmails} · лидов {data.leads} · сотрудников {data.employees}</p>

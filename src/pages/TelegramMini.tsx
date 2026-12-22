@@ -1,13 +1,10 @@
 import BrandLogo from "../components/BrandLogo";
 import QRCode from "qrcode";
 import { useRef, useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Navigate, Link, useLocation, useNavigate } from "react-router";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
-  Building2,
-  ContactRound,
-  Gift,
   Headphones,
   House,
   Bell,
@@ -20,14 +17,14 @@ import {
   ChevronRight,
   Package,
   Plus,
-  Search,
   Send,
   SmartphoneNfc,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
-import { mini, enter, bind, inside, contact } from "../lib/telegramMini";
+import { mini, enter, bind, inside, contact, linked, requestCode } from "../lib/telegramMini";
 import { supabase } from "../lib/supabase";
+import { allowedInMini, miniDestination } from "../lib/miniRoutes";
 import "./TelegramMini.css";
 
 const words = {
@@ -51,7 +48,7 @@ const words = {
     "Войти и привязать",
     "Не удалось войти. Откройте приложение заново через бота.",
     "Открыть бота",
-    "Проверьте данные. Привязка доступна для свободного аккаунта без визиток.",
+    "Проверьте почту, пароль и срок действия кода. Уже привязанный аккаунт подключить повторно нельзя.",
     "Подставить номер из Telegram",
     "Введите номер вручную",
     "Войти через Telegram",
@@ -81,7 +78,7 @@ const words = {
     "Ворид шудан ва пайваст кардан",
     "Воридшавӣ нашуд. Барномаро аз бот боз кушоед.",
     "Кушодани бот",
-    "Маълумотро санҷед. Пайвастшавӣ танҳо бе визитка имконпазир аст.",
+    "Почта, ниҳонвожа ва рамзро санҷед. Ҳисоб набояд қаблан пайваст шуда бошад.",
     "Рақам аз Telegram",
     "Рақамро ворид кунед",
     "Вуруд бо Telegram",
@@ -111,7 +108,7 @@ const words = {
     "Sign in and connect",
     "Sign-in failed. Reopen the app from the bot.",
     "Open bot",
-    "Check credentials. Only accounts without cards can be connected.",
+    "Check your email, password and code. The account must not already be linked.",
     "Use Telegram phone",
     "Enter number manually",
     "Sign in via Telegram",
@@ -185,7 +182,13 @@ function Logo() {
   const { theme } = useApp();
   return <BrandLogo light={theme === "dark"} className="vm-logo" />;
 }
-function CardFace({ c }: { c: Card }) {
+function published(c: Card) {
+  return Boolean(c.slug && !c.pending_claim && c.review_status === "approved" &&
+    ["public", "public_organization"].includes(c.visibility) &&
+    (!c.plan_expires_at || Date.parse(c.plan_expires_at) > Date.now()));
+}
+function CardFace({ c, showQr }: { c: Card; showQr: boolean }) {
+  const nav = useNavigate();
   const { language } = useApp(),
     w = useLabels(),
     t = labels[language];
@@ -195,10 +198,12 @@ function CardFace({ c }: { c: Card }) {
   const ref = useRef<HTMLDialogElement>(null);
   const expired =
     c.plan_expires_at && Date.parse(c.plan_expires_at) <= Date.now();
-  const live =
-    c.review_status === "approved" &&
-    ["public", "public_organization"].includes(c.visibility) &&
-    !expired;
+  const live = published(c);
+  const pending = ["pending", "suspended"].includes(c.review_status);
+  const g = guidance[language];
+  useEffect(() => {
+    if (showQr && live && qr && !ref.current?.open) ref.current?.showModal();
+  }, [showQr, live, qr]);
   const url = "https://vizora.tj/card/" + encodeURIComponent(c.slug);
   const state = live
     ? 0
@@ -243,7 +248,7 @@ function CardFace({ c }: { c: Card }) {
       setManual(true);
     }
   }
-  const edit = "/create?edit=" + encodeURIComponent(c.id);
+  const edit = c.review_status === "draft" ? "/start" : "/create?edit=" + encodeURIComponent(c.id);
   return (
     <div className="vm-block">
       <article className="vm-face">
@@ -260,13 +265,14 @@ function CardFace({ c }: { c: Card }) {
         </div>
         <div className="vm-top">
           <Link
-            to={live ? "/card/" + encodeURIComponent(c.slug) : "/dashboard"}
+            to={live ? "/card/" + encodeURIComponent(c.slug) + "?shot=1" : pending ? "/notifications" : edit}
           >
-            {live ? "vizora.tj/" + c.slug : w[4]} <ArrowUpRight size={15} />
+            {live ? "vizora.tj/" + c.slug : pending ? w[14] : t[4]} <ArrowUpRight size={15} />
           </Link>
           <BrandLogo compact light />
         </div>
       </article>
+      {!live && <p role="status">{state === 1 ? g.pending : state === 2 ? g.draft : t[state]}</p>}
       <div className="vm-actions">
         {live && (
           <>
@@ -281,7 +287,7 @@ function CardFace({ c }: { c: Card }) {
               <Send />
               {w[6]}
             </button>
-            <button disabled={!qr} onClick={() => ref.current?.showModal()}>
+            <button disabled={!qr} onClick={() => { mini?.BackButton?.show(); ref.current?.showModal(); }}>
               <QrCode />
               QR
             </button>
@@ -291,11 +297,11 @@ function CardFace({ c }: { c: Card }) {
           </>
         )}
         <Link
-          aria-label={t[4]}
-          to={c.review_status === "pending" ? "/dashboard" : edit}
+          aria-label={pending ? w[14] : t[4]}
+          to={pending ? "/notifications" : edit}
         >
-          <Pencil />
-          {!live && (c.review_status === "pending" ? w[4] : t[4])}
+          {pending ? <Bell /> : <Pencil />}
+          {!live && (pending ? w[14] : t[4])}
         </Link>
       </div>
       {copied && <p role="status">{t[6]}</p>}
@@ -311,6 +317,10 @@ function CardFace({ c }: { c: Card }) {
         <dialog
           ref={ref}
           className="vm-qr"
+          onClose={() => {
+            mini?.BackButton?.hide();
+            if (showQr) nav("/telegram/", { replace: true });
+          }}
           aria-label={t[10]}
           onClick={(e) => {
             if (e.target === ref.current) e.currentTarget.close();
@@ -341,28 +351,72 @@ function CardFace({ c }: { c: Card }) {
 }
 
 const bot = "https://t.me/vizora_tj_bot?start=app";
-const routes = ["/telegram", "/dashboard", "/directory", "/dashboard/orders"];
-const icons = [House, ContactRound, Search, Package];
+const tabs = [
+  { to: "/telegram/", Icon: House, label: 0 },
+  { to: "/dashboard/leads", Icon: BriefcaseBusiness, label: 11 },
+  { to: "/dashboard/orders", Icon: Package, label: 3 },
+  { to: "/support", Icon: Headphones, label: 13 },
+];
+const guidance = {
+  ru: {
+    intro: "Соберите визитку на телефоне. После публикации её можно отправить в чат или показать QR-код.",
+    existing: "У меня уже есть аккаунт", request: "Получить код в Telegram", sent: "Код отправлен в чат с ботом и действует 3 минуты.",
+    manual: "Если код не пришёл, отправьте /link в чат с ботом.", code: "Код из чата", waiting: "Проверяем вход…",
+    draft: "Черновик сохранён. Пока он виден только вам.", qr: "QR-код появится после публикации визитки.",
+    pending: "Мы сообщим о результате проверки в уведомлениях.", link: "Введите почту и пароль от Vizora. Код подтверждает привязку к этому Telegram.",
+  },
+  tj: {
+    intro: "Дар телефон визитка созед. Пас аз нашр онро ба чат фиристед ё рамзи QR-ро нишон диҳед.",
+    existing: "Ман аллакай ҳисоб дорам", request: "Гирифтани рамз дар Telegram", sent: "Рамз ба чати бот фиристода шуд ва 3 дақиқа эътибор дорад.",
+    manual: "Агар рамз нарасад, ба чати бот /link фиристед.", code: "Рамз аз чат", waiting: "Вурудро месанҷем…",
+    draft: "Сиёҳнавис сабт шуд. Онро ҳоло танҳо шумо мебинед.", qr: "Рамзи QR пас аз нашри визитка пайдо мешавад.",
+    pending: "Натиҷаи санҷишро дар бахши огоҳиҳо мефиристем.", link: "Почтаи электронӣ ва ниҳонвожаи Vizora-ро ворид кунед. Рамз пайвастшавиро ба Telegram тасдиқ мекунад.",
+  },
+  en: {
+    intro: "Create your digital card on your phone. Once published, share it in a chat or show a QR code.",
+    existing: "I already have an account", request: "Get code in Telegram", sent: "Check the bot chat. Your code is valid for 3 minutes.",
+    manual: "If the code doesn’t arrive, send /link to the bot.", code: "Code from chat", waiting: "Checking sign-in…",
+    draft: "Draft saved. Only you can see it for now.", qr: "Your QR code will appear after publication.",
+    pending: "Check Notifications for the result of your review.", link: "Enter your Vizora email and password. The code confirms the link with this Telegram account.",
+  },
+};
+
 export function MiniShell({ children }: { children: ReactNode }) {
-  const w = useLabels(),
-    { pathname } = useLocation(),
-    nav = useNavigate();
-  const { theme, toggleTheme } = useApp();
-  const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
+  const nav = useNavigate();
+  const { theme, toggleTheme, language, setLanguage } = useApp();
+  const { user, loading, isAdmin, isModerator } = useAuth();
+  const w = useLabels(), t = labels[language], g = guidance[language];
   const [state, set] = useState(inside ? "busy" : "outside");
+  const [attempt, retry] = useState(0);
+  const [launch] = useState(() => new URLSearchParams(search));
+  const home = pathname.replace(/\/$/, "") === "/telegram";
+  const view = new URLSearchParams(search).get("view") || "";
+  const destination = home && miniDestination(view);
   useEffect(() => {
     if (!inside || !mini) return;
     mini.ready();
     mini.expand();
-    enter().then(
-      () => set("ready"),
-      () => set("failed"),
-    );
-  }, []);
+    const lang = launch.get("lang");
+    if (lang === "tj" || lang === "en" || lang === "ru") setLanguage(lang);
+    let active = true;
+    async function open() {
+      const initial = launch.get("view");
+      if ((!initial || initial === "app") && !(await linked())) {
+        if (active) set("welcome");
+        return;
+      }
+      if (!active) return;
+      await enter();
+      if (active) set("ready");
+    }
+    void open().catch(() => { if (active) set("failed"); });
+    return () => { active = false; };
+  }, [launch, attempt, setLanguage]);
   useEffect(() => {
     if (!mini || !inside) return;
     const sync = () => {
-      if (mini?.colorScheme !== theme) toggleTheme();
+      if (mini?.colorScheme && mini.colorScheme !== theme) toggleTheme();
     };
     sync();
     mini.onEvent("themeChanged", sync);
@@ -370,81 +424,64 @@ export function MiniShell({ children }: { children: ReactNode }) {
   }, [theme, toggleTheme]);
   useEffect(() => {
     if (!inside || !mini?.BackButton) return;
+    const b = mini.BackButton;
     const back = () => {
       const popup = document.querySelector<HTMLDialogElement>(".vm-qr[open]");
-      if (popup) {
-        popup.close();
-        return;
-      }
-      if (window.history.state?.idx > 0) nav(-1);
-      else nav("/telegram", { replace: true });
+      if (popup) { popup.close(); return; }
+      if (!home && window.history.state?.idx > 0) nav(-1);
+      else nav("/telegram/", { replace: true });
     };
-    const b = mini.BackButton;
-    if (pathname.replace(/\/$/, "") === "/telegram") b.hide();
+    if (home && !["login", "qr"].includes(view)) b.hide();
     else b.show();
     b.onClick(back);
     return () => b.offClick(back);
-  }, [pathname, nav]);
-  const t = labels[useApp().language];
+  }, [home, pathname, nav, view]);
   const busy = state === "busy" || loading;
-  if (!inside || state !== "ready" || !user)
+  const choose = async (target: string) => {
+    set("busy");
+    try {
+      await enter();
+      nav("/telegram/?view=" + target, { replace: true });
+      set("ready");
+    } catch { set("failed"); }
+  };
+  if (!inside || state !== "ready" || !user || isAdmin || isModerator)
     return (
       <div className="vm-center">
-        <div className="vm-welcome">
+        <section className="vm-welcome">
           <Logo />
-          <div className="vm-plastic">
-            <BrandLogo light />
-            <SmartphoneNfc />
-          </div>
+          <img className="vm-sample" src="/start/demo-card.webp" alt="" />
           <h1>{t[11]}</h1>
-          <p role="status">{busy ? "•••" : inside ? w[17] : t[12]}</p>
-          {!busy && (
-            <a className="vm-btn" href={bot}>
-              <Send />
-              {w[18]}
-            </a>
-          )}
-        </div>
+          <p role="status">{busy ? g.waiting : state === "welcome" ? g.intro : inside ? w[17] : t[12]}</p>
+          {!busy && (state === "welcome" ? <>
+            <button className="vm-btn" onClick={() => void choose("create")}><Plus />{w[5]}</button>
+            <button className="vm-existing" onClick={() => void choose("login")}>{g.existing}</button>
+          </> : <>
+            {inside && <button className="vm-btn" onClick={() => { set("busy"); retry(n => n + 1); }}>{w[27]}</button>}
+            <a className={inside ? "vm-existing" : "vm-btn"} href={bot}><Send size={18} />{w[18]}</a>
+          </>)}
+        </section>
       </div>
     );
-  const blocked = ["/payment", "/start", "/free", "/akciya"].includes(
-    pathname.replace(/\/$/, ""),
-  );
+  if (destination) return <Navigate to={destination} replace />;
+  if (!allowedInMini(pathname, search)) return <Navigate to="/telegram/" replace />;
   return (
     <div className="vm-shell">
-      {blocked ? (
-        <div className="vm-center">
-          <p>{w[23]}</p>
-          <Link className="vm-btn" to="/telegram">
-            {w[0]}
-          </Link>
-        </div>
-      ) : (
-        children
-      )}
-      <nav className="vm-bar">
-        {routes.map((to, i) => {
-          const Icon = icons[i];
-          return (
-            <Link
-              key={to}
-              to={to}
-              aria-current={
-                pathname.replace(/\/$/, "") === to ||
-                (to === "/dashboard" && pathname === "/create")
-                  ? "page"
-                  : undefined
-              }
-            >
+      {children}
+      {pathname !== "/start" && pathname !== "/create" && (
+        <nav className="vm-bar">
+          {tabs.map(({to, Icon, label}) => (
+            <Link key={to} to={to} aria-current={(home ? to === "/telegram/" : pathname === to) ? "page" : undefined}>
               <Icon size={21} />
-              {w[i]}
+              {w[label]}
             </Link>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }
+
 export function TelegramPhone({ fill }: { fill: (v: string) => void }) {
   const w = useLabels(),
     [status, set] = useState("");
@@ -473,9 +510,13 @@ type Card = {
   views: number;
   visibility: string;
   review_status: string;
+  pending_claim: boolean | null;
   plan_expires_at: string | null;
 };
 export function MiniHome() {
+  const { search } = useLocation();
+  const view = new URLSearchParams(search).get("view");
+  const [delivery, setDelivery] = useState<"idle" | "sending" | "sent" | "manual">("idle");
   const { user } = useAuth(),
     { language, setLanguage } = useApp(),
     w = useLabels();
@@ -492,7 +533,7 @@ export function MiniHome() {
     void supabase
       .from("cards")
       .select(
-        "id,slug,full_name,position,views,visibility,review_status,plan_expires_at",
+        "id,slug,full_name,position,views,visibility,review_status,pending_claim,plan_expires_at",
       )
       .eq("owner_id", user.id)
       .order("updated_at", { ascending: false })
@@ -506,15 +547,11 @@ export function MiniHome() {
       active = false;
     };
   }, [user?.id, retry]);
-  const links = [
-    "/services/nfc-cards",
-    "/directory",
-    "/organizations",
-    "/dashboard/leads",
-    "/invite",
-    "/support",
-    "/notifications",
-  ];
+  const g = guidance[language];
+  if (view === "create" && cards && !cards.length) return <Navigate to="/start" replace />;
+  const firstLive = cards?.find(published);
+  const canConnect = !!user?.email?.endsWith("@telegram.vizora.tj");
+  const connecting = canConnect && cards?.length === 0 && view === "login";
   return (
     <main className="vm">
       <header>
@@ -534,15 +571,16 @@ export function MiniHome() {
           <Bell size={20} />
         </Link>
       </header>
+      {view === "qr" && cards && !firstLive && <p className="vm-message" role="status">{g.qr}</p>}
       {failed ? (
         <button onClick={() => reload(retry + 1)}>{w[27]}</button>
       ) : !cards ? (
         <p>•••</p>
       ) : cards.length ? (
-        cards.map((c) => <CardFace key={c.id} c={c} />)
+        cards.map((c) => <CardFace key={c.id} c={c} showQr={view === "qr" && c === firstLive} />)
       ) : (
         <>
-          <article className="vm-face">
+          {!connecting && <article className="vm-face">
             <div className="vm-top">
               <span>{labels[language][11]}</span>
               <SmartphoneNfc />
@@ -551,14 +589,15 @@ export function MiniHome() {
               <h1>{String(user?.user_metadata?.full_name || w[4])}</h1>
               <p>{labels[language][12]}</p>
             </div>
-            <Link className="vm-create" to="/create">
+            <Link className="vm-create" to="/start">
               <Plus size={18} />
               {w[5]}
             </Link>
-          </article>
-          {user?.email?.endsWith("@telegram.vizora.tj") && (
-            <details>
-              <summary>{w[15]}</summary>
+          </article>}
+          {canConnect && !connecting && <Link className="vm-existing" to="/telegram/?view=login">{g.existing}</Link>}
+          {connecting && (
+            <div className="vm-connect">
+              <h1>{w[15]}</h1>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -575,12 +614,11 @@ export function MiniHome() {
                   } catch {
                     setError(true);
                   } finally {
-                    f.reset();
                     setSaving(false);
                   }
                 }}
               >
-                <p>{w[26]}</p>
+                <p>{g.link}</p>
                 <input
                   name="email"
                   placeholder="Email"
@@ -595,17 +633,17 @@ export function MiniHome() {
                   required
                   autoComplete="current-password"
                 />
-                <label>
-                  {
-                    {
-                      ru: "Отправьте /link этому боту и вставьте полученный код",
-                      tj: "Ба ҳамин бот /link фиристед ва рамзро ворид кунед",
-                      en: "Send /link to this bot and paste your code",
-                    }[language]
-                  }
+                <button type="button" className="vm-request" disabled={delivery === "sending" || delivery === "sent"}
+                  onClick={async () => {
+                    setDelivery("sending");
+                    try { await requestCode(language); setDelivery("sent"); }
+                    catch { setDelivery("manual"); }
+                  }}>{delivery === "sending" ? "…" : g.request}</button>
+                <p role="status">{delivery === "sent" && g.sent + " "}{g.manual}</p>
+                <label>{g.code}
                   <input
                     name="code"
-                    placeholder="/link"
+                    placeholder="••••••••••••"
                     autoComplete="one-time-code"
                     required
                     pattern="[A-Fa-f0-9]{12}"
@@ -616,11 +654,12 @@ export function MiniHome() {
                 </button>
                 {error && <p role="alert">{w[19]}</p>}
               </form>
-            </details>
+              <Link className="vm-existing" to="/telegram/">{w[24]}</Link>
+            </div>
           )}
         </>
       )}
-      <Link className="vm-store" to={links[0]}>
+      {!connecting && <Link className="vm-store" to="/services/nfc-cards">
         <div>
           <strong>{w[8]}</strong>
           <small>
@@ -631,19 +670,7 @@ export function MiniHome() {
           <BrandLogo light />
           <SmartphoneNfc />
         </div>
-      </Link>
-      <h2>{labels[language][9]}</h2>
-      <section>
-        {[Search, Building2, BriefcaseBusiness, Gift, Headphones].map(
-          (Icon, i) => (
-            <Link key={links[i + 1]} to={links[i + 1]}>
-              <Icon size={22} />
-              {w[i + 9]}
-              <ChevronRight size={17} />
-            </Link>
-          ),
-        )}
-      </section>
+      </Link>}
     </main>
   );
 }

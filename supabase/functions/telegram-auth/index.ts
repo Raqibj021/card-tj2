@@ -68,6 +68,7 @@ Deno.serve(async (req: Request) => {
   const action = mini ? payload.action : "";
   const code = mini ? String(payload.code || "").trim().toLowerCase() : "";
   const binding = mini ? payload.binding : null;
+  const locale = payload?.lang === "tj" || payload?.lang === "en" ? payload.lang : "ru";
   if (mini) {
     const launch = await verifyLaunch(String(payload.initData), botToken);
     if (!launch) return json({ error: "invalid_launch" }, 401);
@@ -101,7 +102,37 @@ Deno.serve(async (req: Request) => {
 
   const accounts = admin.from("telegram_mini_accounts");
   const {data: mapping,error: lookupError}=await accounts.select("user_id,contact_phone,contact_at").eq("telegram_id",id).maybeSingle();
-  if(lookupError && mini) return json({error:"unavailable"},503);
+  if (lookupError) return json({ error: "unavailable" }, 503);
+  const activeCustomer = async (userId: string) => {
+    const { data } = await admin.from("profiles").select("role,account_status").eq("id", userId).single();
+    return data?.role === "user" && data.account_status === "active";
+  };
+  if (mapping && !await activeCustomer(mapping.user_id)) return json({ error: "unavailable" }, 403);
+  if (action === "status") return json({ linked: !!mapping });
+  if (action === "request_code") {
+    if (!mapping) return json({ error: "not_linked" }, 409);
+    const { data: source } = await admin.auth.admin.getUserById(mapping.user_id);
+    if (source.user?.email !== email) return json({ error: "unavailable" }, 403);
+    const key = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+    const { data: issued } = await accounts.update({
+      link_code: key, link_until: new Date(Date.now() + 180000).toISOString(),
+    }).eq("telegram_id", id).eq("user_id", mapping.user_id)
+      .or("link_until.is.null,link_until.lt." + new Date(Date.now() + 120000).toISOString())
+      .select("user_id").maybeSingle();
+    if (!issued) return json({ error: "wait" }, 429);
+    const instructions = {
+      ru: "Ваш код для привязки Vizora действует 3 минуты. Никому не передавайте его.",
+      tj: "Рамзи пайвастшавии Vizora 3 дақиқа эътибор дорад. Ба касе надиҳед.",
+      en: "Your Vizora linking code is valid for 3 minutes. Never share it.",
+    };
+    const sent = await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: id, text: instructions[locale] + "\n<code>" + key + "</code>",
+        parse_mode: "HTML", protect_content: true }),
+    });
+    if (!sent.ok) return json({ error: "delivery_failed" }, 502);
+    return json({ sent: true });
+  }
   if(action==="phone"){
     const recent = mapping?.contact_at && Date.parse(mapping.contact_at)>Date.now()-60000;
     if(!recent || !mapping?.contact_phone) return json({phone:null});
@@ -117,15 +148,16 @@ Deno.serve(async (req: Request) => {
        !target.user.email || target.user.email.endsWith("@telegram.vizora.tj") ||
        Date.parse(target.user.last_sign_in_at||"") < Date.now()-120000 || !target.user.last_sign_in_at)
       return json({error:"invalid_binding"},403);
-    const {data:profile}=await admin.from("profiles").select("role").eq("id",target.user.id).single();
+
     const {count,error:cardError}=await admin.from("cards").select("id",{count:"exact",head:true}).eq("owner_id",mapping.user_id);
-    if(profile?.role!=="user" || cardError || count!==0)return json({error:"conflict"},409);
+    if(!await activeCustomer(target.user.id) || cardError || count!==0)return json({error:"conflict"},409);
     const {data:linked,error:conflict}=await accounts.update({user_id:target.user.id,link_code:null,link_until:null})
       .eq("link_code",code).gt("link_until",new Date().toISOString())
       .eq("telegram_id",id).eq("user_id",mapping.user_id).select("user_id").single();
     if(conflict || !linked)return json({error:"conflict"},409);
     return json({linked:true});
   }
+  if (mini && action !== "login") return json({ error: "invalid_action" }, 400);
   if(mapping){
     const {data}=await admin.auth.admin.getUserById(mapping.user_id);
     const address=data.user?.email;
@@ -152,10 +184,10 @@ Deno.serve(async (req: Request) => {
   const tokenHash = link.data?.properties?.hashed_token;
   if (link.error || !tokenHash) return json({ error: "sign_in_failed" }, 500);
 
-  if (mini) {
-    const { error } = await accounts.insert({ telegram_id:id, user_id:link.data.user.id });
-    if(error)return json({error:"retry"},409);
-  }
+  if (!await activeCustomer(link.data.user.id)) return json({ error: "unavailable" }, 403);
+  // A Telegram login on the website also belongs to the same Mini App account.
+  const { error } = await accounts.insert({ telegram_id:id, user_id:link.data.user.id });
+  if (error) return json({ error:"retry" }, 409);
   return json({ token_hash: tokenHash });
 });
 

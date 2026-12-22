@@ -55,8 +55,9 @@ export function googlePerson(card: DigitalCard) {
   const phones = [...new Set([card.phone, card.secondPhone].filter(Boolean).map(sanitizePhone).filter(Boolean))];
   const urls = [{ type: "Vizora", value: new URL("/" + encodeURIComponent(card.slug), location.origin).href }];
   if (card.website) urls.push({ type: "work", value: normalizeUrl(card.website) });
-  for (const type of ["instagram", "facebook", "telegram"] as const) {
-    if (card[type]?.trim()) urls.push({ type, value: socialUrl(type, card[type]) });
+  for (const type of ["instagram", "facebook", "telegram", "tiktok"] as const) {
+    const value = socialUrl(type, card[type] ?? "");
+    if (value) urls.push({ type, value });
   }
   if (card.whatsapp) urls.push({ type: "WhatsApp", value: "https://wa.me/" + sanitizePhone(card.whatsapp).replace(/^\+/, "") });
   return {

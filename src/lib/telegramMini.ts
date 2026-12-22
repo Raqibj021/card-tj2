@@ -21,13 +21,19 @@ interface Mini {
 export const mini = (window as unknown as { Telegram?: { WebApp?: Mini } })
   .Telegram?.WebApp;
 export const inside = Boolean(mini?.initData);
-async function invoke(action: string, binding?: string, code?: string) {
+async function invoke(action: string, binding?: string, code?: string, lang?: string) {
   if (!supabase || !mini?.initData) throw Error("unavailable");
   const { data, error } = await supabase.functions.invoke("telegram-auth", {
-    body: { initData: mini.initData, action, binding, code },
+    body: { initData: mini.initData, action, binding, code, lang },
   });
   if (error || !data) throw Error("unavailable");
   return data;
+}
+export async function linked() {
+  return (await invoke("status")).linked === true;
+}
+export async function requestCode(lang: string) {
+  await invoke("request_code", undefined, undefined, lang);
 }
 let current: Promise<void> | undefined;
 export function enter() {
