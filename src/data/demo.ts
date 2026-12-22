@@ -14,7 +14,8 @@ export const emptyCard: CardDraft = {
   secondPhone: "",
   whatsapp: "",
   telegram: "",
-  instagram: "",
+  instagram: "", tiktok: "",
+ 
   facebook: "",
   email: "",
   website: "",
@@ -39,7 +40,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "+992 93 033 07 97",
     whatsapp: "+992909111849",
     telegram: "@abdullozoda_abdullo",
-    instagram: "@abdullozoda.abdullo",
+    instagram: "@abdullozoda.abdullo", tiktok: "",
+   
     facebook: "abdullozoda.abdullo",
     email: "abdullozoda.abdullo@example.com",
     website: "",
@@ -65,7 +67,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "",
     whatsapp: "+992985354460",
     telegram: "@ashurov_shahboz",
-    instagram: "@ashurov.shahboz",
+    instagram: "@ashurov.shahboz", tiktok: "",
+   
     facebook: "shahboz.ashurov",
     email: "shahboz.ashurov@example.com",
     website: "",
@@ -90,7 +93,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "",
     whatsapp: "+992933007921",
     telegram: "@rizoev_hojimuhammad",
-    instagram: "@rizoev.hojimuhammad",
+    instagram: "@rizoev.hojimuhammad", tiktok: "",
+   
     facebook: "hojimuhammad.rizoev",
     email: "hojimuhammad.rizoev@vizora.tj",
     website: "https://vizora.tj",
@@ -115,7 +119,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "",
     whatsapp: "+992902808188",
     telegram: "@sharifzoda_sunnatullo",
-    instagram: "@sharifzoda.sunnatullo",
+    instagram: "@sharifzoda.sunnatullo", tiktok: "",
+   
     facebook: "sunnatullo.sharifzoda",
     email: "sunnatullo.sharifzoda@example.com",
     website: "",
@@ -140,7 +145,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "",
     whatsapp: "+992901105180",
     telegram: "@abdulloev_abdulaziz",
-    instagram: "@abdulloev.abdulaziz",
+    instagram: "@abdulloev.abdulaziz", tiktok: "",
+   
     facebook: "abdulaziz.abdulloev",
     email: "abdulaziz.abdulloev@example.com",
     website: "",
@@ -165,7 +171,8 @@ export const demoCards: DigitalCard[] = [
     secondPhone: "",
     whatsapp: "+992987242495",
     telegram: "@saimuhammad_safarov",
-    instagram: "@saimuhammad.safarov",
+    instagram: "@saimuhammad.safarov", tiktok: "",
+   
     facebook: "saimuhammad.safarov",
     email: "saimuhammad.safarov@example.com",
     website: "",
@@ -187,7 +194,7 @@ export const demoCards: DigitalCard[] = [
     organization: "ИП «Джумахмадов Хусрав»",
     description: "Развитие частного бизнеса, деловое сотрудничество и реализация предпринимательских проектов.",
     phone: "+992 94 404 74 04", secondPhone: "", whatsapp: "+992944047404",
-    telegram: "@khusrav_jumakhmadov", instagram: "@khusrav.jumakhmadov", facebook: "khusrav.jumakhmadov",
+    telegram: "@khusrav_jumakhmadov", instagram: "@khusrav.jumakhmadov", tiktok: "", facebook: "khusrav.jumakhmadov",
     email: "khusrav.jumakhmadov@example.com", website: "jumakhmadov.tj",
     address: "Душанбе, Тоҷикистон", language: "ru", theme: "navy",
     template: "minimal", views: 493, createdAt: now, updatedAt: now
@@ -202,7 +209,7 @@ export const demoCards: DigitalCard[] = [
     organization: "Актив Бонк",
     description: "Машварат оид ба қарзҳо, интихоби шартҳои мувофиқ ва хизматрасонии босифати бонкӣ.",
     phone: "+992 00 030 00 23", secondPhone: "+992 98 781 24 81", whatsapp: "+992000300023",
-    telegram: "@bakhtovar_boboev", instagram: "@bakhtovar.boboev", facebook: "bakhtovar.boboev",
+    telegram: "@bakhtovar_boboev", instagram: "@bakhtovar.boboev", tiktok: "", facebook: "bakhtovar.boboev",
     email: "bakhtovar.boboev@example.com", website: "aktivbank.tj",
     address: "Душанбе, Тоҷикистон", language: "tj", theme: "violet",
     template: "creative", views: 457, createdAt: now, updatedAt: now
@@ -217,7 +224,7 @@ export const demoCards: DigitalCard[] = [
     organization: "AutoExpert TJ",
     description: "Проверка, диагностика и профессиональный подбор автомобиля перед покупкой.",
     phone: "+992 00 920 50 60", secondPhone: "", whatsapp: "+992009205060",
-    telegram: "@autoexpert_tj", instagram: "@autoexpert.tj", facebook: "",
+    telegram: "@autoexpert_tj", instagram: "@autoexpert.tj", tiktok: "", facebook: "",
     email: "rustam@autoexpert.tj", website: "autoexpert.tj",
     address: "Душанбе, улица Каххорова, 75", language: "ru", theme: "graphite",
     template: "minimal", views: 419, createdAt: now, updatedAt: now
@@ -232,7 +239,7 @@ export const demoCards: DigitalCard[] = [
     organization: "Finance Lab",
     description: "Бухгалтерский учёт, финансовое планирование и понятная аналитика для малого бизнеса.",
     phone: "+992 77 330 80 90", secondPhone: "", whatsapp: "+992773308090",
-    telegram: "@zuhro_finance", instagram: "@financelab.tj", facebook: "",
+    telegram: "@zuhro_finance", instagram: "@financelab.tj", tiktok: "", facebook: "",
     email: "zuhro@financelab.tj", website: "financelab.tj",
     address: "Душанбе, улица Пулоди, 43", language: "tj", theme: "amber",
     template: "executive", views: 386, createdAt: now, updatedAt: now
