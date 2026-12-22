@@ -33,6 +33,11 @@
       })();
     </script>
     <script>
+      // Messages sent by the old bot used /start directly. Keep Telegram's signed
+      // fragment, initialize the isolated session and enter the same wizard.
+      if (/^\/start\/?$/i.test(location.pathname) && /(?:^#|&)tgWebAppData=/.test(location.hash)) {
+        history.replaceState(null, "", "/telegram/?view=create" + location.hash);
+      }
       if (/^\/telegram\/?$/i.test(location.pathname)) {
         document.write('<script src="https://telegram.org/js/telegram-web-app.js?61"><\/script>');
       }
@@ -60,8 +65,8 @@
     </style>
     <link rel="manifest" href="/vizora.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
-    <script type="module" crossorigin src="/assets/index-B5hl9UH0.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DDMd3LLZ.css">
+    <script type="module" crossorigin src="/assets/index-0ukp1krE.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BmJ6ohhj.css">
   </head>
   <body>
     <div id="root"></div>
