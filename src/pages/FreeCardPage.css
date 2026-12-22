@@ -598,3 +598,7 @@
   .start-intro h1 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
   .start-intro p { font-size: 12px; margin-top: 3px; color: #93a7c8; }
 }
+
+/* Start: the header sits on its own plate, separate from the card window. */
+.free-page .free-top { max-width: 1000px; margin: 10px auto 0; padding: 10px 14px; border-radius: 18px; background: rgba(6,14,34,.62); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@media (max-width: 880px) { .free-page .free-top { margin: 8px 12px 6px; padding: 8px 10px; border-radius: 15px; } }
