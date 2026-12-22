@@ -334,6 +334,12 @@ export default function CardPage() {
     return () => { active = false; };
   }, [card?.professionCategoryId, isSpecialistView, language]);
 
+  useEffect(() => {
+    setIsOwner(false);
+    if (!supabase || !user || !card?.id) return;
+    void supabase.from("cards").select("id").eq("id", card.id).eq("owner_id", user.id).maybeSingle().then(({ data }) => setIsOwner(Boolean(data)));
+  }, [user, card?.id]);
+
   if (loading) {
     return (
       <main className="card-missing">
@@ -438,11 +444,6 @@ export default function CardPage() {
     await copyLink();
   };
 
-  useEffect(() => {
-    setIsOwner(false);
-    if (!supabase || !user || !card?.id) return;
-    void supabase.from("cards").select("id").eq("id", card.id).eq("owner_id", user.id).maybeSingle().then(({ data }) => setIsOwner(Boolean(data)));
-  }, [user, card?.id]);
 
   const addToWallet = async () => {
     if (!card) return;
