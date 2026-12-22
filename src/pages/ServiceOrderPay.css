@@ -1,0 +1,11 @@
+.svc-pay{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid var(--line,rgba(127,140,170,.25));border-radius:16px}
+.svc-pay h3{margin:0;font-size:16px;font-weight:900}
+.svc-pay p{margin:0;font-size:13px;line-height:1.45;opacity:.8}
+.svc-wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(127,140,170,.1)}
+.svc-wallet span{display:grid}
+.svc-wallet small{font-size:11px;opacity:.7;font-weight:700}
+.svc-wallet b{font-size:17px;letter-spacing:.04em}
+.svc-wallet button{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:0;border-radius:10px;background:var(--primary,#1d64d8);color:#fff;font:800 12.5px/1 inherit;cursor:pointer}
+.svc-receipt{position:relative;display:flex;align-items:center;gap:9px;padding:13px;border:2px dashed rgba(127,140,170,.4);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer}
+.svc-receipt.on{border-style:solid;border-color:#16a34a;color:#16a34a}
+.svc-receipt input{position:absolute;inset:0;opacity:0;cursor:pointer}

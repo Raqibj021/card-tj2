@@ -202,6 +202,15 @@ export default function AdminCommercePage() {
                           </div>
                         </div>
 
+                        {order.receipt_path && <div className="admin-action-group">
+                          <small>Чек{order.payer_name ? ` · плательщик: ${order.payer_name}` : ""}</small>
+                          <div className="admin-action-row">
+                            <button type="button" className="admin-action" onClick={() => void (async () => {
+                              const { data } = await adminSupabase!.storage.from("payment-receipts").createSignedUrl(order.receipt_path!, 300);
+                              if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                            })()}>Открыть чек</button>
+                          </div>
+                        </div>}
                         <label className="admin-comment-field">
                           <small>Комментарий клиенту</small>
                           <input

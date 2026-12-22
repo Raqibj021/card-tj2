@@ -1,11 +1,13 @@
 import { inside } from "../lib/telegramMini";
-import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Check, Copy, Minus, Plus, ShoppingBag, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import Footer from "../components/layout/Footer";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
-import { createServiceOrder, type OrderItem } from "../lib/commerceRepository";
+import { createServiceOrder, submitServicePayment, type OrderItem } from "../lib/commerceRepository";
+import { nfcUnitPrice, WALLETS } from "../lib/startRepository";
+import "./ServiceOrderPay.css";
 
 const allServices = [
   { id: "turnkey", category: "digital", price: 0, title: ["Визитки организации под ключ", "Варақаҳои ташкилот бо омодасозии пурра", "Turnkey organization cards"] },
@@ -35,28 +37,44 @@ export default function ServiceOrderPage() {
   const requestedVariant = searchParams.get("variant")?.trim() ?? "";
   const requestedImageKey = searchParams.get("image")?.trim() ?? "";
   const text = [
-    { label: "Заказ услуг", title: "Соберите заказ", note: "Стоимость предварительная. Менеджер проверит параметры и согласует итог до оплаты.", quantity: "Количество", customer: "Контактные данные", submit: "Отправить заказ", total: "Предварительный итог", success: "Заказ принят", byAgreement: "По договору" },
-    { label: "Фармоиши хизмат", title: "Фармоишро ҷамъ кунед", note: "Арзиш пешакӣ аст. Менеҷер параметрҳоро месанҷад ва маблағи ниҳоиро тасдиқ мекунад.", quantity: "Миқдор", customer: "Маълумоти тамос", submit: "Фиристодани фармоиш", total: "Ҷамъбасти пешакӣ", success: "Фармоиш қабул шуд", byAgreement: "Бо шартнома" },
-    { label: "Service order", title: "Build your order", note: "Pricing is preliminary. A manager will verify specifications and confirm the final total before payment.", quantity: "Quantity", customer: "Contact details", submit: "Submit order", total: "Estimated total", success: "Order received", byAgreement: "By agreement" }
+    { label: "Заказ услуг", title: "Соберите заказ", note: "Цены указаны. Для услуг «по договорённости» менеджер согласует стоимость, остальное оплачивается сразу с чеком.", quantity: "Количество", customer: "Контактные данные", submit: "Отправить заказ", total: "Предварительный итог", success: "Заказ принят", byAgreement: "По договору" },
+    { label: "Фармоиши хизмат", title: "Фармоишро ҷамъ кунед", note: "Нархҳо нишон дода шудаанд. Барои хизматҳои «бо мувофиқа» менеҷер нархро мувофиқа мекунад, боқимонда фавран бо чек пардохт мешавад.", quantity: "Миқдор", customer: "Маълумоти тамос", submit: "Фиристодани фармоиш", total: "Ҷамъбасти пешакӣ", success: "Фармоиш қабул шуд", byAgreement: "Бо шартнома" },
+    { label: "Service order", title: "Build your order", note: "Prices are listed. For “by agreement” services a manager confirms the price; everything else is paid right away with a receipt.", quantity: "Quantity", customer: "Contact details", submit: "Submit order", total: "Estimated total", success: "Order received", byAgreement: "By agreement" }
   ][lang];
   const [selected, setSelected] = useState<Record<string, number>>(() => requestedService ? { [requestedService]: requestedQuantity } : {});
   const [customer, setCustomer] = useState({ fullName: profile?.fullName ?? "", phone: profile?.phone ?? "", email: profile?.email?.endsWith("@telegram.vizora.tj") ? "" : profile?.email ?? "" });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+  const [payer, setPayer] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [done, setDone] = useState(false);
+  const pay = [
+    { title: "Оплата", text: "Переведите сумму на один из кошельков и прикрепите чек. Заказ уйдёт в работу после проверки оплаты.", payer: "Имя плательщика (как в банке)", receipt: "Прикрепить чек (PNG, JPG или PDF до 5 МБ)", submit: "Отправить заказ с чеком", copy: "Копировать", done: "Заказ и чек получены. Мы проверим оплату и сообщим вам." },
+    { title: "Пардохт", text: "Маблағро ба яке аз ҳамёнҳо гузаронед ва чекро замима кунед. Фармоиш баъди санҷиши пардохт ба кор меравад.", payer: "Номи пардохткунанда (мисли бонк)", receipt: "Чекро замима кунед (PNG, JPG ё PDF то 5 МБ)", submit: "Фиристодани фармоиш бо чек", copy: "Нусха", done: "Фармоиш ва чек гирифта шуд. Мо пардохтро месанҷем ва ба шумо хабар медиҳем." },
+    { title: "Payment", text: "Transfer the amount to one of the wallets and attach the receipt. The order starts once the payment is checked.", payer: "Payer name (as in the bank)", receipt: "Attach receipt (PNG, JPG or PDF up to 5 MB)", submit: "Send order with receipt", copy: "Copy", done: "Order and receipt received. We will check the payment and let you know." }
+  ][lang];
 
   const items = useMemo<OrderItem[]>(() => catalog.flatMap((service) => {
     const quantity = selected[service.id] ?? 0;
     const title = requestedVariant && service.id === requestedService ? `${service.title[lang]} — ${requestedVariant}` : service.title[lang];
-    return quantity ? [{ id: service.id, title, category: service.category, quantity, unitPrice: service.price, imageKey: service.id === requestedService ? requestedImageKey || undefined : undefined }] : [];
+    return quantity ? [{ id: service.id, title, category: service.category, quantity, unitPrice: service.id === "nfc" ? nfcUnitPrice(quantity) : service.price, imageKey: service.id === requestedService ? requestedImageKey || undefined : undefined }] : [];
   }), [selected, lang, requestedService, requestedVariant, requestedImageKey]);
   const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const payable = items.length > 0 && items.every((item) => item.unitPrice > 0);
 
   const submit = async () => {
     if (!user || !items.length || !customer.fullName || !customer.phone) return;
     setBusy(true);
     try {
-      const order = await createServiceOrder(user.id, customer, items);
-      setResult(`${text.success}: ${order.order_number}`);
+      if (payable) {
+        if (!receipt || payer.trim().length < 2) return;
+        const order = await submitServicePayment(customer, items, payer.trim(), receipt);
+        setResult(`${pay.done} № ${order.order_number}`);
+        setDone(true);
+      } else {
+        const order = await createServiceOrder(user.id, customer, items);
+        setResult(`${text.success}: ${order.order_number}`);
+      }
     } catch (error) {
       setResult(error instanceof Error ? error.message : "Ошибка");
     } finally {
@@ -97,7 +115,18 @@ export default function ServiceOrderPage() {
               <input value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} placeholder="email@example.com" type="email" />
               <div className="summary-lines">{items.map((item) => <div key={item.id}><span>{item.title} × {item.quantity}</span><b>{item.unitPrice ? `${item.unitPrice * item.quantity} c.` : text.byAgreement}</b></div>)}</div>
               <div className="summary-total"><span>{text.total}</span><strong>{total} c.</strong></div>
-              <button type="button" className="button button-primary w-full" disabled={busy || !items.length} onClick={submit}>{busy ? "…" : text.submit}</button>
+              {payable && !done && <div className="svc-pay">
+                <h3>{pay.title}</h3>
+                <p>{pay.text}</p>
+                {([["DC Next", WALLETS.dc], ["Alif", WALLETS.alif]] as const).map(([name, num]) => (
+                  <div className="svc-wallet" key={name}><span><small>{name}</small><b>{num.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3")}</b></span>
+                    <button type="button" onClick={() => void navigator.clipboard?.writeText(num)}><Copy size={14} /> {pay.copy}</button></div>
+                ))}
+                <input value={payer} onChange={(e) => setPayer(e.target.value)} placeholder={pay.payer} maxLength={100} />
+                <label className={`svc-receipt${receipt ? " on" : ""}`}><Upload size={18} /><span>{receipt ? receipt.name : pay.receipt}</span>
+                  <input type="file" accept="image/png,image/jpeg,application/pdf" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ""; setReceipt(f && f.size <= 5 * 1024 * 1024 ? f : null); }} /></label>
+              </div>}
+              {!done && <button type="button" className="button button-primary w-full" disabled={busy || !items.length || !customer.fullName || !customer.phone || (payable && (!receipt || payer.trim().length < 2))} onClick={submit}>{busy ? "…" : payable ? pay.submit : text.submit}</button>}
               {result && <p className="form-notice">{result}</p>}
             </aside>
           </div>
