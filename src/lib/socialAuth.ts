@@ -42,7 +42,8 @@ declare global {
 }
 
 let telegramLogin: Promise<number | null> | undefined;
-const timeout = 12000;
+const timeout = 20000;
+let knownBotId: number | undefined;
 
 function loadWidget() {
   if (window.Telegram?.Login?.auth) return Promise.resolve(true);
@@ -64,15 +65,21 @@ function loadWidget() {
 }
 
 async function publicBotId() {
+  if (knownBotId) return knownBotId;
   if (!supabase) return null;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeout);
   try {
-    const { data, error } = await supabase.functions.invoke<{ bot_id?: number }>("telegram-auth", {
-      method: "GET", signal: controller.signal
+    // Public metadata needs no cookies or session headers. A simple GET also
+    // avoids an extra CORS round trip on a slow mobile connection.
+    const result = await fetch(import.meta.env.VITE_SUPABASE_URL + "/functions/v1/telegram-auth", {
+      credentials: "omit", signal: controller.signal
     });
-    const id = Number(data?.bot_id);
-    return !error && Number.isSafeInteger(id) && id > 0 ? id : null;
+    if (!result.ok) return null;
+    const id = Number((await result.json())?.bot_id);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    knownBotId = id;
+    return id;
   } catch {
     return null;
   } finally {

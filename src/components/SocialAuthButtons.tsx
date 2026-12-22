@@ -98,8 +98,17 @@ export default function SocialAuthButtons({
   useEffect(() => {
     if (!hasTelegram) return;
     let active = true;
-    void loadTelegramLogin().then((id) => { if (active) setBotId(id); });
-    return () => { active = false; };
+    const started = Date.now();
+    let timer: number | undefined;
+    const show = (id: number | null) => { if (active) setBotId(id); };
+    void loadTelegramLogin().then((id) => {
+      if (!active) return;
+      if (id || retry > 0 || Date.now() - started > 8000) return show(id);
+      // Recover once from a transient network failure. A manual retry stays
+      // available if the network still cannot reach Telegram.
+      timer = window.setTimeout(() => { void loadTelegramLogin().then(show); }, 750);
+    });
+    return () => { active = false; window.clearTimeout(timer); };
   }, [hasTelegram, retry]);
 
   useEffect(() => () => { attempt.current++; }, []);
