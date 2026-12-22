@@ -24,6 +24,7 @@ export interface DigitalCard {
   whatsapp: string;
   telegram: string;
   instagram: string;
+  tiktok: string;
   facebook: string;
   email: string;
   website: string;

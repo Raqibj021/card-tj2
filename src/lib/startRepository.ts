@@ -62,6 +62,7 @@ export interface StartCardInput {
   whatsapp: string; // 992 + 9 digits, or "" when it is the same number
   telegram: string;
   instagram: string;
+  tiktok: string;
   language: "tj" | "ru" | "en";
   design: string;
   photo: string; // public storage URL or ""
@@ -163,6 +164,7 @@ export const startRepository = {
       p_whatsapp: input.whatsapp,
       p_telegram: input.telegram,
       p_instagram: input.instagram,
+      p_tiktok: input.tiktok,
       p_language: input.language,
       p_design: input.design,
       p_photo: input.photo,

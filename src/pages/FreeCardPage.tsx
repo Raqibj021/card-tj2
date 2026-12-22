@@ -8,6 +8,7 @@ import FreeCover from "../components/FreeCover";
 import StartTrust from "../components/StartTrust";
 import { freeCardDesigns } from "../lib/freeCardDesigns";
 import SocialAuthButtons from "../components/SocialAuthButtons";
+import TikTokIcon from "../components/TikTokIcon";
 import { useAuth } from "../context/AuthContext";
 import { isUnreliableMail, unreliableMailNotice } from "../lib/mailDomains";
 import { inviteRepository } from "../lib/inviteRepository";
@@ -179,8 +180,8 @@ const fmtWallet = (v: string) => v.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3"
 const monthly = (price: number) => (Math.round((price / 12) * 10) / 10).toString().replace(".", ",");
 
 type Phase = "form" | "plans" | "pay" | "sent" | "exists";
-type StartForm = { fullName: string; profession: string; city: string; phone: string; waSame: boolean; whatsapp: string; tgMode: "nick" | "phone"; telegram: string; tgSame: boolean; tgPhone: string; instagram: string; about: string; consent: boolean; photo: string; email: string; password: string };
-const emptyForm: StartForm = { fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick", telegram: "", tgSame: true, tgPhone: "", instagram: "", about: "", consent: true, photo: "", email: "", password: "" };
+type StartForm = { fullName: string; profession: string; city: string; phone: string; waSame: boolean; whatsapp: string; tgMode: "nick" | "phone"; telegram: string; tgSame: boolean; tgPhone: string; instagram: string; tiktok: string; about: string; consent: boolean; photo: string; email: string; password: string };
+const emptyForm: StartForm = { fullName: "", profession: "", city: "", phone: "", waSame: true, whatsapp: "", tgMode: "nick", telegram: "", tgSame: true, tgPhone: "", instagram: "", tiktok: "", about: "", consent: true, photo: "", email: "", password: "" };
 
 /** What the person typed survives a reload and the trip to Google and back. The password never does. */
 type Draft = { form: Omit<StartForm, "password">; designIdx: number; step: number; reached: boolean };
@@ -352,7 +353,8 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
       telegram: tg.startsWith("+") ? f.telegram : tg.replace(/^@/, ""),
       tgSame: tg.startsWith("+") ? digits(tg) === phone : f.tgSame,
       tgPhone: tg.startsWith("+") && digits(tg) !== phone ? digits(tg) : f.tgPhone,
-      instagram: String(card.contacts?.instagram ?? f.instagram)
+      instagram: String(card.contacts?.instagram ?? f.instagram),
+      tiktok: String(card.contacts?.tiktok ?? f.tiktok)
     }));
     setCardSlug(card.slug);
   };
@@ -388,6 +390,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
         whatsapp: form.waSame ? "" : "992" + digits(form.whatsapp),
         telegram: hasTelegram ? telegramValue : "",
         instagram: form.instagram.trim().replace(/^@/, ""),
+        tiktok: form.tiktok.trim().replace(/^@/, ""),
         language: lang, design: design.key, photo: photo.startsWith("http") ? photo : "",
         slug: createSlug(form.fullName) || "card", ref
       });
@@ -606,6 +609,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
                 <em className={hasTelegram ? "on" : ""}><TelegramIcon size={22} /></em>
                 <em className={digits(form.phone).length ? "on wa" : "wa"}><WhatsAppIcon size={22} /></em>
                 <em className={form.instagram ? "on" : ""}><InstagramIcon size={22} /></em>
+                <em className={form.tiktok ? "on" : ""}><TikTokIcon size={20} /></em>
               </div>
               <div className="free-acts">
                 <span className={digits(form.phone).length ? "on" : ""}><Phone size={16} />{t.call}</span>
@@ -853,6 +857,7 @@ export default function FreeCardPage({ promo: promoPage = false }: { promo?: boo
               </>)}
               <div className="free-social-head free-social-gap"><InstagramIcon size={22} /><b>Instagram</b></div>
               <label className="free-phone"><span>@</span><input value={form.instagram.replace(/^@/, "")} placeholder="username" maxLength={40} onChange={(e) => set("instagram", e.target.value.replace(/\s/g, ""))} /></label>
+              <label className="free-phone"><span>@</span><input value={form.tiktok.replace(/^@/, "")} placeholder="username (TikTok)" maxLength={40} onChange={(e) => set("tiktok", e.target.value.replace(/\s/g, ""))} /></label>
             </>)}
 
             {step === 6 && (<>
