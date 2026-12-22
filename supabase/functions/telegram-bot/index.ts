@@ -113,9 +113,9 @@ async function onCallback(q: Record<string, any>) {
 }
 
 const translations = {
- ru:{open:"Открыть Vizora",create:"Создать визитку",newCard:"Создайте цифровую визитку и делитесь ею по ссылке или QR-коду. До 31 декабря личная визитка стоит всего 5 сомони — нажмите «Создать визитку».",link:"Получить код привязки",help:"Как пользоваться Vizora",description:"Создайте цифровую визитку и делитесь ею по ссылке или QR-коду. В приложении можно выбрать NFC-карту, посмотреть заказы и ответить на заявки. Тарифы в год: Личная 20, Специалист 50, PRO 100 сомони (PRO — с портфолио и товарами).",short:"Цифровые визитки и NFC-карты в Таджикистане • vizora.tj",guide:"Нажмите «Открыть Vizora». Если у вас уже есть аккаунт, выберите «Привязать аккаунт Vizora» до создания визитки. Команда /link выдаёт код на 3 минуты. Для связи с нами откройте раздел «Поддержка».",code:"Код привязки на 3 минуты. Введите его только в приложении этого бота. Никому не передавайте код.",first:"Откройте приложение через /app, затем отправьте /link."},
- tg:{open:"Кушодани Vizora",create:"Сохтани визитка",newCard:"Визиткаи рақамӣ созед ва онро тавассути пайванд ё рамзи QR фиристед. То 31 декабр визиткаи шахсӣ танҳо 5 сомонӣ — «Сохтани визитка»-ро пахш кунед.",link:"Гирифтани рамзи пайвастшавӣ",help:"Тарзи истифодаи Vizora",description:"Визиткаи рақамӣ созед ва онро тавассути пайванд ё рамзи QR фиристед. Дар барнома корти NFC интихоб кунед, фармоишҳоро бинед ва ба дархостҳо ҷавоб диҳед. Тарифҳо дар як сол: Шахсӣ 20, Мутахассис 50, PRO 100 сомонӣ (PRO — бо портфолио ва маҳсулотҳо).",short:"Визиткаҳои рақамӣ ва кортҳои NFC дар Тоҷикистон • vizora.tj",guide:"«Кушодани Vizora»-ро пахш кунед. Агар ҳисоб дошта бошед, пеш аз сохтани визитка онро пайваст кунед. Фармони /link рамзеро медиҳад, ки 3 дақиқа эътибор дорад. Бо мо тавассути бахши «Дастгирӣ» тамос гиред.",code:"Рамз 3 дақиқа эътибор дорад. Онро танҳо дар барномаи ҳамин бот ворид кунед. Ба касе надиҳед.",first:"Аввал барномаро бо /app кушоед ва баъд /link фиристед."},
- en:{open:"Open Vizora",create:"Create a card",newCard:"Create your digital business card and share it by link or QR code. Until December 31 a personal card costs only 5 somoni — tap “Create a card”.",link:"Get a linking code",help:"How to use Vizora",description:"Create a digital business card and share it by link or QR code. Choose an NFC card, check orders and respond to leads in the app. Yearly plans: Personal 20, Specialist 50, PRO 100 somoni (PRO includes a portfolio and products).",short:"Digital business cards and NFC cards in Tajikistan • vizora.tj",guide:"Tap Open Vizora. If you already have an account, connect it before creating a card. Use /link for a code valid for three minutes. For assistance, open Support in the app.",code:"Your linking code is valid for 3 minutes. Enter it only in this bot’s app. Never share it.",first:"Open the app with /app first, then send /link."}
+ ru:{open:"Открыть Vizora",login:"Войти",create:"Создать визитку",unlinked:"Если визитка уже создана, нажмите «Войти» — приложение привяжет ваш аккаунт. Новую визитку можно создать по кнопке «Создать визитку» (до 31 декабря личная визитка за 5 сомонӣ).",newCard:"Создайте цифровую визитку и делитесь ею по ссылке или QR-коду. До 31 декабря личная визитка стоит всего 5 сомони — нажмите «Создать визитку».",link:"Получить код привязки",help:"Как пользоваться Vizora",description:"Создайте цифровую визитку и делитесь ею по ссылке или QR-коду. В приложении можно выбрать NFC-карту, посмотреть заказы и ответить на заявки. Тарифы в год: Личная 20, Специалист 50, PRO 100 сомони (PRO — с портфолио и товарами).",short:"Цифровые визитки и NFC-карты в Таджикистане • vizora.tj",guide:"Нажмите «Открыть Vizora». Если у вас уже есть аккаунт, выберите «Привязать аккаунт Vizora» до создания визитки. Команда /link выдаёт код на 3 минуты. Для связи с нами откройте раздел «Поддержка».",code:"Код привязки на 3 минуты. Введите его только в приложении этого бота. Никому не передавайте код.",first:"Откройте приложение через /app, затем отправьте /link."},
+ tg:{open:"Кушодани Vizora",login:"Ворид",create:"Сохтани визитка",unlinked:"Агар визитка аллакай сохта шуда бошад, «Ворид»-ро пахш кунед — барнома ҳисобро пайваст мекунад. Визиткаи нав бо тугмаи «Сохтани визитка» (то 31 декабр 5 сомонӣ).",newCard:"Визиткаи рақамӣ созед ва онро тавассути пайванд ё рамзи QR фиристед. То 31 декабр визиткаи шахсӣ танҳо 5 сомонӣ — «Сохтани визитка»-ро пахш кунед.",link:"Гирифтани рамзи пайвастшавӣ",help:"Тарзи истифодаи Vizora",description:"Визиткаи рақамӣ созед ва онро тавассути пайванд ё рамзи QR фиристед. Дар барнома корти NFC интихоб кунед, фармоишҳоро бинед ва ба дархостҳо ҷавоб диҳед. Тарифҳо дар як сол: Шахсӣ 20, Мутахассис 50, PRO 100 сомонӣ (PRO — бо портфолио ва маҳсулотҳо).",short:"Визиткаҳои рақамӣ ва кортҳои NFC дар Тоҷикистон • vizora.tj",guide:"«Кушодани Vizora»-ро пахш кунед. Агар ҳисоб дошта бошед, пеш аз сохтани визитка онро пайваст кунед. Фармони /link рамзеро медиҳад, ки 3 дақиқа эътибор дорад. Бо мо тавассути бахши «Дастгирӣ» тамос гиред.",code:"Рамз 3 дақиқа эътибор дорад. Онро танҳо дар барномаи ҳамин бот ворид кунед. Ба касе надиҳед.",first:"Аввал барномаро бо /app кушоед ва баъд /link фиристед."},
+ en:{open:"Open Vizora",login:"Sign in",create:"Create a card",unlinked:"If you already have a card, tap “Sign in” and the app will link your account. To make a new card, tap “Create a card” (until December 31 a personal card is 5 somoni).",newCard:"Create your digital business card and share it by link or QR code. Until December 31 a personal card costs only 5 somoni — tap “Create a card”.",link:"Get a linking code",help:"How to use Vizora",description:"Create a digital business card and share it by link or QR code. Choose an NFC card, check orders and respond to leads in the app. Yearly plans: Personal 20, Specialist 50, PRO 100 somoni (PRO includes a portfolio and products).",short:"Digital business cards and NFC cards in Tajikistan • vizora.tj",guide:"Tap Open Vizora. If you already have an account, connect it before creating a card. Use /link for a code valid for three minutes. For assistance, open Support in the app.",code:"Your linking code is valid for 3 minutes. Enter it only in this bot’s app. Never share it.",first:"Open the app with /app first, then send /link."}
 };
 
 const menu = {type:"web_app",text:"Vizora",web_app:{url:SITE+"/telegram/"}};
@@ -175,16 +175,23 @@ async function onMessage(m: Record<string, any>) {
     // no card yet → open the card creation page; has a card → open the Vizora mini app
     const client = db();
     const { data: account } = await client.from("telegram_mini_accounts").select("user_id").eq("telegram_id", chatId).maybeSingle();
-    let hasCard = false;
-    if (account?.user_id) {
-      const { count } = await client.from("cards").select("id", { count: "exact", head: true }).eq("owner_id", account.user_id);
-      hasCard = (count ?? 0) > 0;
+    const createButton = { text: copy.create, web_app: { url: SITE + "/start" } };
+    const loginButton = { text: copy.login, web_app: menu.web_app };
+    if (text === "/help") {
+      await tg("sendMessage", { chat_id: chatId, text: copy.guide, reply_markup: { inline_keyboard: [[loginButton]] } });
+      return;
     }
-    const button = hasCard ? { text: copy.open, web_app: menu.web_app } : { text: copy.create, web_app: { url: SITE + "/start" } };
+    if (!account?.user_id) {
+      // Telegram is not linked: the card may still exist, so offer login (the app links the account) and creation
+      await tg("sendMessage", { chat_id: chatId, text: copy.unlinked, reply_markup: { inline_keyboard: [[loginButton], [createButton]] } });
+      return;
+    }
+    const { count } = await client.from("cards").select("id", { count: "exact", head: true }).eq("owner_id", account.user_id);
+    const hasCard = (count ?? 0) > 0;
     await tg("sendMessage", {
       chat_id: chatId,
-      text: text==="/help" ? copy.guide : hasCard ? copy.description : copy.newCard,
-      reply_markup: { inline_keyboard: [[button]] }
+      text: hasCard ? copy.description : copy.newCard,
+      reply_markup: { inline_keyboard: [[hasCard ? loginButton : createButton]] }
     });
   }
 }
