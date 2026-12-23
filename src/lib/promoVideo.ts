@@ -157,7 +157,7 @@ export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: nu
     if (kb > 0) { g.save(); g.translate(W / 2, 420); g.scale(kb, kb); text(t.big, 0, 0, fitFont(t.big, 800, 140, 960), gold(-120, 0)); g.restore(); }
     // place pill
     const pa = ease((s - 1) / 0.5);
-    if (pa > 0) { g.globalAlpha = pa; const rr = new Path2D(); rr.roundRect(W / 2 - 230, 470, 460, 72, 18); g.fillStyle = "rgba(255,255,255,.1)"; g.fill(rr); g.strokeStyle = "rgba(253,230,138,.7)"; g.lineWidth = 2; g.stroke(rr); g.globalAlpha = 1; text(t.place(String(w.place).padStart(2, "0")), W / 2, 518, font(800, 34), "#fde68a", pa); }
+    if (pa > 0) { g.globalAlpha = pa; const rr = new Path2D(); rr.roundRect(W / 2 - 230, 470, 460, 72, 18); g.fillStyle = "rgba(255,255,255,.1)"; g.fill(rr); g.strokeStyle = "rgba(253,230,138,.7)"; g.lineWidth = 2; g.stroke(rr); g.globalAlpha = 1; text(w.place ? t.place(String(w.place).padStart(2, "0")) : (lang === "tj" ? "★ Ғолиби аксия" : "★ Победитель акции"), W / 2, 518, font(800, 34), "#fde68a", pa); }
     // photo with a turning gold ring and a confetti burst
     const pk = back((s - 1.3) / 0.8), cx = W / 2, cy = 820, R = 230;
     if (pk > 0) {
@@ -193,7 +193,7 @@ export async function makeWinnerVideo(w: Winner, lang: Lang, onProgress?: (p: nu
     text(`vizora.tj/${w.slug}`, W / 2, 1830, fitFont(`vizora.tj/${w.slug}`, 800, 40, 980), "#fff", la);
     if (w.igs.length) text(w.igs.map((h) => "@" + h).join("  "), W / 2, 1880, font(700, 34), "#93c5fd", la);
   };
-  return record(cv, frame, D, onProgress, `vizora-${String(w.place).padStart(2, "0")}-${w.slug}-${lang}`);
+  return record(cv, frame, D, onProgress, `vizora-${w.place ? String(w.place).padStart(2, "0") : "pobeditel"}-${w.slug}-${lang}`);
 }
 
 async function record(cv: HTMLCanvasElement, frame: (s: number) => void, dur: number, onProgress: ((p: number) => void) | undefined, name: string): Promise<File> {
