@@ -5,7 +5,7 @@ export async function captureLiveCard(slug: string, lang: string, timeoutMs = 45
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   // kept inside the screen (invisible): phones pause frames that are far off-screen
-  frame.style.cssText = "position:fixed;left:0;top:0;width:420px;height:1100px;border:0;opacity:0.01;pointer-events:none;z-index:-1";
+  frame.style.cssText = "position:fixed;left:0;top:0;width:390px;height:844px;border:0;opacity:0.01;pointer-events:none;z-index:-1";
   frame.src = `/${encodeURIComponent(slug)}?shot=1&lang=${encodeURIComponent(lang)}`;
   document.body.appendChild(frame);
   try {
