@@ -15,6 +15,7 @@ export type AdminServiceOrder = {
   id: string; orderNumber: string; customer: { fullName?: string; phone?: string };
   items: Array<{ title?: string; quantity?: number }>; total: number; status: string;
   paymentStatus: string; managerComment: string; createdAt: string;
+  receiptPath?: string; payerName?: string;
 };
 export type AdminContract = {
   id: string; number: string; customer: { fullName?: string; phone?: string };
@@ -37,7 +38,15 @@ export const commerceAdminRepository = {
     if (!supabase) return empty;
     const { data, error } = await supabase.rpc("get_admin_unified_commerce_workspace");
     if (error) throw new Error(error.message || "Не удалось загрузить заявки и оплаты.");
-    return (data ?? empty) as CommerceWorkspace;
+    const ws = (data ?? empty) as CommerceWorkspace;
+    // Paid service orders carry a receipt; the workspace RPC does not return it, so add it here.
+    const ids = (ws.serviceOrders ?? []).map((o) => o.id);
+    if (ids.length) {
+      const { data: rows } = await supabase.from("service_orders").select("id,receipt_path,payer_name").in("id", ids);
+      const byId = new Map((rows ?? []).map((r) => [String(r.id), r]));
+      ws.serviceOrders = ws.serviceOrders.map((o) => ({ ...o, receiptPath: String(byId.get(o.id)?.receipt_path ?? ""), payerName: String(byId.get(o.id)?.payer_name ?? "") }));
+    }
+    return ws;
   },
   async receiptUrl(path: string) {
     if (!supabase || !path) throw new Error("Чек не найден");
@@ -62,6 +71,23 @@ export const commerceAdminRepository = {
     if (!supabase) throw new Error("Supabase не подключён");
     const { error } = await supabase.rpc("admin_reject_payment", { target_order_id: id, reason });
     if (error) throw new Error(error.message || "Сервер не смог отклонить оплату.");
+    signalAdminCountsChanged();
+  },
+  /** Deletes an unneeded payment request together with its receipt file. Activated payments are refused by the server. */
+  async deletePayment(id: string) {
+    if (!supabase) throw new Error("Supabase не подключён");
+    const { data, error } = await supabase.rpc("admin_delete_payment", { target_order_id: id });
+    if (error) throw new Error(error.message || "Не удалось удалить заявку.");
+    const paths = (data as string[] | null) ?? [];
+    if (paths.length) await supabase.storage.from("payment-receipts").remove(paths);
+    signalAdminCountsChanged();
+  },
+  async deleteServiceOrder(id: string) {
+    if (!supabase) throw new Error("Supabase не подключён");
+    const { data, error } = await supabase.rpc("admin_delete_service_order", { target_order_id: id });
+    if (error) throw new Error(error.message || "Не удалось удалить заказ.");
+    const paths = (data as string[] | null) ?? [];
+    if (paths.length) await supabase.storage.from("payment-receipts").remove(paths);
     signalAdminCountsChanged();
   },
   async requestCardChanges(cardId: string, note: string) {
