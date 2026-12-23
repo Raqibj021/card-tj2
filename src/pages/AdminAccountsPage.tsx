@@ -1,6 +1,7 @@
 import {
   Ban, Building2, CheckCircle2, ChevronRight, ContactRound, FilePenLine,
-  RefreshCw, Search, ShieldAlert, Undo2, UsersRound, WalletCards, X
+  RefreshCw, Search, ShieldAlert, Undo2, UsersRound, WalletCards, X,
+  Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
@@ -79,6 +80,19 @@ export default function AdminAccountsPage() {
       await refresh();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Не удалось изменить статус.");
+    }
+  };
+
+  const removeAccount = async (account: AdminAccount) => {
+    if (!window.confirm(`Удалить аккаунт ${account.email} полностью? Удалятся вход, визитки, заявки, чеки и файлы. Ссылки его визиток перестанут работать. Это нельзя отменить.`)) return;
+    if (window.prompt("Для подтверждения введите УДАЛИТЬ") !== "УДАЛИТЬ") return;
+    try {
+      await adminRepository.deleteAccount(account.id);
+      setSelectedAccount(null);
+      setNotice(`Аккаунт ${account.email} удалён.`);
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Не удалось удалить аккаунт.");
     }
   };
 
@@ -182,6 +196,7 @@ export default function AdminAccountsPage() {
           <button className={selectedAccount.status === "blocked" ? "restore" : "block"} onClick={() => void changeStatus(selectedAccount)}>
             {selectedAccount.status === "blocked" ? <><Undo2 size={17} /> Восстановить доступ</> : <><Ban size={17} /> Заблокировать аккаунт</>}
           </button>
+          {selectedAccount.role !== "admin" && <button className="block" onClick={() => void removeAccount(selectedAccount)}><Trash2 size={17} /> Удалить аккаунт</button>}
         </aside>
       )}
 

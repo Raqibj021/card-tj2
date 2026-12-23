@@ -1,6 +1,6 @@
 import { getNfcCardDesign } from "../lib/nfcCardCatalog";
 import { VisaSettingsPanel } from "../components/admin/VisaSettingsPanel";
-import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, Search, ChevronDown, X } from "lucide-react";
+import { Banknote, Check, ClipboardList, ExternalLink, FileSearch, FileSignature, History, RefreshCw, Search, ChevronDown, X, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import { commerceAdminRepository, type CommerceWorkspace } from "../lib/commerceAdminRepository";
@@ -77,6 +77,20 @@ export default function AdminPaymentsPage() {
     catch (error) { setNotice(error instanceof Error ? error.message : "Ошибка отклонения"); }
     finally { setBusy(""); }
   };
+  const removePayment = async (id: string, number: string) => {
+    if (!window.confirm(`Удалить заявку ${number} вместе с чеком? Это нельзя отменить.`)) return;
+    setBusy(id);
+    try { await commerceAdminRepository.deletePayment(id); await refresh(); setNotice(`Заявка ${number} и её чек удалены.`); }
+    catch (error) { setNotice(error instanceof Error ? error.message : "Не удалось удалить заявку"); }
+    finally { setBusy(""); }
+  };
+  const removeServiceOrder = async (id: string, number: string) => {
+    if (!window.confirm(`Удалить заказ ${number}${" "}вместе с чеком? Это нельзя отменить.`)) return;
+    setBusy(id);
+    try { await commerceAdminRepository.deleteServiceOrder(id); await refresh(); setNotice(`Заказ ${number} удалён.`); }
+    catch (error) { setNotice(error instanceof Error ? error.message : "Не удалось удалить заказ"); }
+    finally { setBusy(""); }
+  };
   const openReceipt = async (path: string) => {
     try { window.open(await commerceAdminRepository.receiptUrl(path), "_blank", "noopener,noreferrer"); }
     catch (error) { setNotice(error instanceof Error ? error.message : "Чек не найден"); }
@@ -145,6 +159,7 @@ export default function AdminPaymentsPage() {
             <div className="commerce-payment-buttons"><button className="receipt" onClick={() => void openReceipt(item.receiptPath)}><ExternalLink size={16}/> Чек</button>
               {item.cardSlug && <a className="receipt" href={`/${item.cardSlug}`} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Визитка</a>}
               {(item.documentPaths ?? []).map((path, index) => <button className="receipt" key={path} onClick={() => void openDocument(path)}><FileSearch size={16}/> Документ {index + 1}</button>)}
+              {item.status !== "active" && <button className="reject" disabled={busy===item.id} onClick={() => void removePayment(item.id, item.orderNumber)}><Trash2 size={16}/> Удалить</button>}
               {awaiting && <><button className="approve" disabled={busy===item.id || (!item.cardId && !item.organization)} onClick={() => void approve(item.id, Boolean(item.cardId))}><Check size={16}/> {item.cardId ? "Подтвердить и опубликовать" : "Подтвердить оплату"}</button>{item.cardId && <button disabled={busy===item.cardId} onClick={() => void requestChanges(item.cardId!)}>Исправить визитку</button>}<button className="reject" disabled={busy===item.id} onClick={() => void reject(item.id)}><X size={16}/> Отклонить оплату</button></>}
             </div>
             {item.cardId && <p className="record-card-status">Визитка: {item.cardName || "Без названия"} · {statusNames[item.cardStatus ?? ""] ?? item.cardStatus}</p>}
@@ -158,6 +173,7 @@ export default function AdminPaymentsPage() {
       {tab === "orders" && <section className="commerce-section"><header><div><h2>Производственные заказы</h2><p>Дизайн, печать, QR-таблички, NFC-карты и связанные услуги.</p></div></header>
         <div className="commerce-order-list">{orderPage.items.map((order) => <article key={order.id}><header><div><span>{statusNames[order.status]}</span><strong>{order.orderNumber}</strong><small>{order.customer?.fullName} · {order.customer?.phone}</small></div><b>{Number(order.total).toLocaleString()} c.</b></header>
           <p>{order.items?.map((i) => `${i.title ?? "Услуга"} × ${i.quantity ?? 1}`).join(" · ") || "Состав заказа уточняется"}</p>
+          <div className="commerce-payment-buttons">{order.receiptPath && <button className="receipt" onClick={() => void openReceipt(order.receiptPath!)}><ExternalLink size={16}/> Чек{order.payerName ? ` · ${order.payerName}` : ""}</button>}<button className="reject" disabled={busy===order.id} onClick={() => void removeServiceOrder(order.id, order.orderNumber)}><Trash2 size={16}/> Удалить</button></div>
           <div className="commerce-order-controls"><label>Выполнение<select defaultValue={order.status} data-kind="status">{serviceStatuses.map(s=><option key={s} value={s}>{statusNames[s]}</option>)}</select></label>
             <label>Оплата<select defaultValue={order.paymentStatus} data-kind="payment">{paymentStatuses.map(s=><option key={s} value={s}>{statusNames[s]}</option>)}</select></label>
             <label>Комментарий<input defaultValue={order.managerComment} placeholder="Сообщение клиенту"/></label>

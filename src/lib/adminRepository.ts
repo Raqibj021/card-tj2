@@ -213,5 +213,17 @@ export const adminRepository = {
       reason: reason.trim()
     });
     if (error) throw error;
+  },
+
+  /** Deletes the account completely (cards, payments, requests, sign-in) and its files. */
+  async deleteAccount(profileId: string) {
+    if (!supabase) throw new Error("Supabase не подключён.");
+    const { data, error } = await supabase.rpc("admin_delete_account", { target_profile_id: profileId });
+    if (error) throw new Error(error.message || "Не удалось удалить аккаунт.");
+    const byBucket = new Map<string, string[]>();
+    for (const [bucket, path] of (data as Array<[string, string]> | null) ?? []) byBucket.set(bucket, [...(byBucket.get(bucket) ?? []), path]);
+    for (const [bucket, paths] of byBucket) {
+      for (let i = 0; i < paths.length; i += 100) await supabase.storage.from(bucket).remove(paths.slice(i, i + 100));
+    }
   }
 };
