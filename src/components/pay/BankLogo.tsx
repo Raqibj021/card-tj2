@@ -22,7 +22,7 @@ const images: Record<string,string[]> = {
  development:["/banks/development.png","https://banki.tj/Content/logo/bank_razvitiya_tj.png"],
  active:["/banks/active.png","https://banki.tj/Content/logo/activbank.png"],
  tejarat:["/banks/tejarat.png"],
- freedom:["/banks/freedom.png"],
+ freedom:["/banks/freedom.jpg","/banks/freedom.png"],
  vasl:["/banks/vasl.jpg","/banks/vasl.png"]
 };
 const labels:Record<string,string>={
