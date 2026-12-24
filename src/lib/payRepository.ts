@@ -68,6 +68,8 @@ export const payRepository={
  }
 };
 export const payAdminRepository={
+ pendingCount:async()=>{const {count,error}=await client(true).from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new");if(error)throw error;return count??0;},
+ latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
  merchants:()=>select<Merchant>("pay_merchants",true),
  branches:()=>select<Branch>("pay_branches",true),
  registers:()=>select<Register>("pay_registers",true),
