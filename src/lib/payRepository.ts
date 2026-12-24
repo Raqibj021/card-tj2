@@ -79,6 +79,7 @@ export const payAdminRepository={
   const {error}=await client(true).rpc("pay_admin_review",{p_kind:kind,p_id:id,p_status:status,p_note:note});
   if(error)throw error;
  },
+ quoteOrder:async(id:string,total:number)=>{const {error}=await client(true).rpc("pay_admin_quote_order",{p_id:id,p_total:total});if(error)throw error;},
  setPrice:async(kind:string,price:number|null)=>{
   const {error}=await client(true).rpc("pay_admin_set_price",{p_kind:kind,p_price:price});if(error)throw error;
  }
