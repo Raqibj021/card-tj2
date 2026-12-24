@@ -51,6 +51,7 @@ const VizoraPayDashboard = lazy(() => import("./pages/VizoraPayDashboard"));
 const VizoraPayPublicPage = lazy(() => import("./pages/VizoraPayPublicPage"));
 const AdminVizoraPayPage = lazy(() => import("./pages/AdminVizoraPayPage"));
 const VizoraPayPage = lazy(() => import("./pages/VizoraPayPage"));
+const VizoraPayOrderPage = lazy(() => import("./pages/VizoraPayOrderPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
 function ScrollToTop() {
@@ -120,6 +121,7 @@ export default function App() {
       <Routes location={modalCard ? background : location}>
         <Route path="/pay/m/:slug" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPublicPage /></Suspense>} />
         <Route path="/pay/dashboard" element={<ProtectedRoute><Suspense fallback={<div aria-busy="true" />}><VizoraPayDashboard /></Suspense></ProtectedRoute>} />
+        <Route path="/pay/order" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayOrderPage /></Suspense>} />
         <Route path="/pay" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPage /></Suspense>} />
         <Route path="/telegram" element={<MiniHome />} />
         <Route path="/" element={inside ? <Navigate to="/telegram" replace /> : <HomePage />} />
