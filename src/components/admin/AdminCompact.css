@@ -68,3 +68,49 @@
 .inv-list .inv-pill{grid-column:auto!important;justify-self:end;margin:0!important;font-size:10.5px!important}
 .inv-list time{display:none!important}
 .invites-workspace .inv-list .inv-ava,.invites-workspace .inv-list .inv-name,.invites-workspace .inv-list .inv-pill{grid-row:1!important;grid-column:auto!important}
+
+
+/* Admin mobile navigation: five priority tabs + accessible full three-line menu. */
+@media (max-width:720px) {
+  .admin-workspace-sidebar nav {
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    width:100%;
+  }
+  .admin-workspace-sidebar nav > a:not(:nth-child(1)):not(:nth-child(3)):not(:nth-child(5)):not(:nth-child(8)):not(:last-child){
+    display:none!important;
+  }
+  .admin-workspace-sidebar { height:74px!important; padding:6px!important; }
+  .admin-workspace-sidebar nav > a{min-width:0!important;min-height:58px!important;padding:4px 2px!important;font-size:10px!important;text-align:center;gap:4px!important;}
+  .admin-workspace-sidebar nav > a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .admin-mobile-bar .admin-mobile-menu-trigger{
+    margin-left:auto!important;display:flex!important;align-items:center;gap:6px;
+    color:#dbedff;font-weight:800;
+  }
+  .admin-mobile-bar .admin-mobile-logout { margin-left:7px!important; }
+  .admin-mobile-bar .admin-mobile-logout span { display:none!important; }
+  .admin-mobile-drawer-backdrop{
+    position:fixed;inset:64px 0 0;z-index:70;display:flex;align-items:flex-start;
+    background:rgba(2,8,23,.72);backdrop-filter:blur(5px);
+  }
+  .admin-mobile-drawer {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+    width:100%;max-height:calc(100dvh - 64px);overflow:auto;
+    padding:16px 14px 96px;background:#071827;color:#ecf5ff;
+    box-shadow:0 12px 45px rgba(0,0,0,.33);
+  }
+  .admin-mobile-drawer-title{
+    grid-column:1/-1;margin-bottom:3px;font-size:14px;letter-spacing:.02em;
+  }
+  .admin-mobile-drawer-link{
+    display:flex;align-items:center;gap:10px;min-width:0;min-height:53px;
+    padding:11px;border:1px solid #293c55;border-radius:13px;
+    color:#d1deee;font-size:12px;font-weight:800;text-decoration:none;
+    background:#122239;
+  }
+  .admin-mobile-drawer-link.selected{border-color:#3f9bfd;background:#173458;color:#fff;}
+  .admin-mobile-drawer-link .admin-nav-badge{margin-left:auto;}
+}
+@media (min-width:721px) {
+  .admin-mobile-drawer-backdrop{display:none!important;}
+}

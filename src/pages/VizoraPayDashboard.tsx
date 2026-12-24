@@ -19,12 +19,16 @@ export default function VizoraPayDashboard(){
  const [merchantName,setMerchantName]=useState(""),[branchName,setBranchName]=useState(""),[branchAddress,setBranchAddress]=useState("");
  const [registerName,setRegisterName]=useState("Касса 1"),[branchId,setBranchId]=useState("");
  const [bank,setBank]=useState("dc"),[recipient,setRecipient]=useState(""),[qr,setQr]=useState("");
+ const [enabledBankCodes,setEnabledBankCodes]=useState<string[]|null>(null);
  const [message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [activeTab,setActiveTab]=useState<"registers"|"branches"|"orders"|"history">("registers");
  const ru=language==="ru",tj=language==="tj";
  const tr=(r:string,t:string,e:string)=>ru?r:tj?t:e;
  const load=useCallback(async()=>{
-  const [m,b,r,w,o,h]=await Promise.all([api.merchants(),api.branches(),api.registers(),api.wallets(),api.orders(),api.events()]);
+  const [m,b,r,w,o,h,settings]=await Promise.all([api.merchants(),api.branches(),api.registers(),api.wallets(),api.orders(),api.events(),api.bankSettings()]);
+  const enabled=settings.filter(item=>item.enabled).map(item=>item.code);
+  setEnabledBankCodes(enabled);
+  setBank(old=>enabled.includes(old)?old:enabled[0]??"");
   setMerchants(m);setBranches(b);setRegisters(r);setWallets(w);setOrders(o);setEvents(h);
   setMerchantId(old=>m.some(x=>x.id===old)?old:m[0]?.id??"");
   setRegisterId(old=>r.some(x=>x.id===old)?old:r[0]?.id??"");
@@ -38,6 +42,7 @@ export default function VizoraPayDashboard(){
  const merchantBranches=branches.filter(x=>x.merchant_id===merchantId);
  const merchantRegisters=registers.filter(x=>x.merchant_id===merchantId);
  const selectedRegister=registers.find(x=>x.id===registerId&&x.merchant_id===merchantId);
+ const enabledBanks=PAY_BANKS.filter(b=>enabledBankCodes?.includes(b.code));
  const currentWallets=wallets.filter(x=>x.register_id===selectedRegister?.id).sort((a,b)=>a.sort_order-b.sort_order);
  const publicUrl=selectedRegister?`${window.location.origin}/pay/m/${selectedRegister.slug}`:"";
  useEffect(()=>{let alive=true;if(!publicUrl){setQr("");return;}void QRCode.toDataURL(publicUrl,{width:420,margin:2,errorCorrectionLevel:"H"}).then(v=>{if(alive)setQr(v);}).catch(()=>setQr(""));return()=>{alive=false;};},[publicUrl]);
@@ -58,6 +63,8 @@ export default function VizoraPayDashboard(){
    <div className="flex flex-wrap items-center justify-between gap-3"><div><VizoraPayBrand/><h1 className="mt-1 text-2xl font-bold">{tr("Кабинет бизнеса","Ҳисоби тиҷоратӣ","Business dashboard")}</h1><p className="mt-1 text-xs text-slate-300 sm:text-sm">{tr("Управление филиалами, кассами и NFC","Идораи филиалҳо, хазинаҳо ва NFC","Manage branches, registers and NFC")}</p></div><div className="flex gap-2"><button onClick={()=>void load().catch(e=>setMessage(String(e)))} className="rounded-xl bg-white/10 p-3" aria-label="Обновить"><RefreshCw size={19}/></button><Link to="/pay/order" className="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-900">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link></div></div>
   </section>
   <nav aria-label={tr("Разделы Vizora Pay","Бахшҳои Vizora Pay","Vizora Pay sections")} className="grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-400/20 p-1.5 sm:gap-3 sm:p-2">{([{id:"registers",icon:WalletCards,ru:"Кассы",tj:"Хазинаҳо",en:"Registers",count:merchantRegisters.length},{id:"branches",icon:Store,ru:"Филиалы",tj:"Филиалҳо",en:"Branches",count:merchantBranches.length},{id:"orders",icon:ShoppingBag,ru:"Заказы",tj:"Фармоишҳо",en:"Orders",count:orders.length},{id:"history",icon:History,ru:"История",tj:"Таърих",en:"History",count:0}] as const).map(tab=>{const Icon=tab.icon;return <button type="button" key={tab.id} aria-current={activeTab===tab.id?"page":undefined} onClick={()=>setActiveTab(tab.id)} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${activeTab===tab.id?"bg-emerald-500 text-white shadow-md":"opacity-70 hover:bg-slate-500/10 hover:opacity-100"}`}><Icon size={17}/><span>{tab[language]}</span>{tab.count>0&&<small className={activeTab===tab.id?"text-white/80":"opacity-60"}>{tab.count}</small>}</button>})}</nav>
+  {merchants.length===0&&<section className="rounded-xl border border-emerald-500/25 bg-emerald-500/[.07] px-4 py-3 text-sm"><b>{tr("Начните с создания бизнеса","Аввал тиҷорат эҷод кунед","Start by creating your business")}</b><p className="mt-1 opacity-75">{tr("Откройте «Добавить новый бизнес» ниже. Затем создайте кассу, добавьте кошелёк и дождитесь проверки администратора.","Дар поён тиҷорат, хазина ва ҳамён эҷод кунед.","Create a business below, then a register and wallet. An administrator will approve it.")}</p></section>}
+  {merchant?.status!=="active"&&merchant&&<section className="rounded-xl border border-amber-500/25 bg-amber-500/[.07] px-4 py-3 text-xs"><b>{tr("Бизнес ещё не активирован","Тиҷорат ҳанӯз фаъол нест","Your business is not yet active")}</b><p className="mt-1 opacity-75">{tr("Реквизиты можно настроить заранее, но NFC-оплата откроется после одобрения бизнеса и кассы.","Реквизитҳоро метавон пешакӣ танзим кард.","You can set up wallets now; your public payment page activates after approval.")}</p></section>}
   {message&&<p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">{message}</p>}
   {(activeTab==="registers"||activeTab==="branches")&&<section className={`grid gap-3 ${activeTab==="branches"?"md:grid-cols-2":"md:grid-cols-1"}`}>
    <article className="rounded-2xl border border-slate-400/25 p-4 space-y-2"><h2 className="flex items-center gap-2 text-sm font-semibold"><Building2 size={18}/> {tr("Мой бизнес","Тиҷорати ман","My business")}</h2>
@@ -82,9 +89,9 @@ export default function VizoraPayDashboard(){
      <div className="space-y-4">
       <h3 className="font-semibold">{tr("Банки и кошельки","Бонкҳо ва ҳамёнҳо","Banks and wallets")}</h3>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-       <select className={field} value={bank} onChange={e=>setBank(e.target.value)}>{PAY_BANKS.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select>
+       <select className={field} value={bank} onChange={e=>setBank(e.target.value)}>{enabledBanks.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select>
        <input className={field} maxLength={80} placeholder={tr("Номер получателя","Рақами қабулкунанда","Recipient")} value={recipient} onChange={e=>setRecipient(e.target.value)}/>
-       <button disabled={busy||!recipient.trim()||currentWallets.some(w=>w.bank_code===bank)} className={action} onClick={()=>void run(async()=>{await api.saveWallet(selectedRegister.id,bank,recipient.trim(),currentWallets.length);setRecipient("");},tr("Кошелёк добавлен. Повторная проверка","Ҳамён илова шуд","Wallet added, pending review"))}><Plus size={18}/></button>
+       <button disabled={busy||!recipient.trim()||!bank||!enabledBankCodes?.includes(bank)||currentWallets.some(w=>w.bank_code===bank)} className={action} onClick={()=>void run(async()=>{await api.saveWallet(selectedRegister.id,bank,recipient.trim(),currentWallets.length);setRecipient("");},tr("Кошелёк добавлен. Повторная проверка","Ҳамён илова шуд","Wallet added, pending review"))}><Plus size={18}/></button>
       </div>
       <p className="text-xs opacity-70">{tr("Для банков без проверенной прямой ссылки номер копируется покупателем вручную.","Барои бонкҳои бе пайванди санҷидашуда рақам нусхабардорӣ мешавад.","For banks without a tested link, customers copy the recipient manually.")}</p>
       {currentWallets.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-400/20 p-3 text-sm">

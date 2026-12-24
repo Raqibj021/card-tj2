@@ -8,6 +8,7 @@ import {
   Bell,
   Sun,
   UserRound,
+  Nfc,
   X
 } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
@@ -24,15 +25,16 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const copy = {
-    ru: { home: "Главная", directory: "Специалисты", organizations: "Организации", services: "Услуги", about: "О нас", dashboard: "Кабинет", leads: "Лиды", notifications: "Уведомления", login: "Войти", account: "Личный кабинет", mainNav: "Основная навигация", mobileNav: "Мобильная навигация" },
-    tj: { home: "Асосӣ", directory: "Мутахассисон", organizations: "Ташкилотҳо", services: "Хизматҳо", about: "Дар бораи мо", dashboard: "Утоқи шахсӣ", leads: "Дархостҳо", notifications: "Огоҳиномаҳо", login: "Ворид шудан", account: "Утоқи шахсӣ", mainNav: "Менюи асосӣ", mobileNav: "Менюи мобилӣ" },
-    en: { home: "Home", directory: "Specialists", organizations: "Organizations", services: "Services", about: "About", dashboard: "Dashboard", leads: "Leads", notifications: "Notifications", login: "Sign in", account: "Personal account", mainNav: "Main navigation", mobileNav: "Mobile navigation" }
+    ru: { home: "Главная", directory: "Специалисты", organizations: "Организации", services: "Услуги", pay: "Vizora Pay", about: "О нас", dashboard: "Кабинет", leads: "Лиды", notifications: "Уведомления", login: "Войти", account: "Личный кабинет", mainNav: "Основная навигация", mobileNav: "Мобильная навигация" },
+    tj: { home: "Асосӣ", directory: "Мутахассисон", organizations: "Ташкилотҳо", services: "Хизматҳо", pay: "Vizora Pay", about: "Дар бораи мо", dashboard: "Утоқи шахсӣ", leads: "Дархостҳо", notifications: "Огоҳиномаҳо", login: "Ворид шудан", account: "Утоқи шахсӣ", mainNav: "Менюи асосӣ", mobileNav: "Менюи мобилӣ" },
+    en: { home: "Home", directory: "Specialists", organizations: "Organizations", services: "Services", pay: "Vizora Pay", about: "About", dashboard: "Dashboard", leads: "Leads", notifications: "Notifications", login: "Sign in", account: "Personal account", mainNav: "Main navigation", mobileNav: "Mobile navigation" }
   }[language];
   const navItems = [
     { to: "/", text: copy.home },
     { to: "/directory", text: copy.directory, icon: Search },
     { to: "/organizations", text: copy.organizations, icon: Building2 },
     { to: "/services", text: copy.services },
+    { to: "/pay", text: copy.pay, icon: Nfc },
     { to: "/about", text: copy.about },
     { to: "/dashboard", text: copy.dashboard, icon: LayoutDashboard },
     ...(user ? [{ to: "/dashboard/leads", text: copy.leads }] : [])
@@ -120,14 +122,14 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="mobile-menu xl:hidden">
+        <div className="mobile-menu max-h-[calc(100dvh-80px)] overflow-y-auto xl:hidden">
           <nav className="grid gap-1" aria-label={copy.mobileNav}>
             {navItems.map(({ to, text, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""}`
+                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""} ${to === "/pay" ? "border border-emerald-500/30 bg-emerald-500/[.08] font-bold" : ""}`
                 }
               >
                 {Icon && <Icon size={18} />}

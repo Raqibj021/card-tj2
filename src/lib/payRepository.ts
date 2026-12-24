@@ -13,11 +13,17 @@ export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;veri
  {code:"freedom",name:"Freedom Bank",verified:false},{code:"vasl",name:"Васл",verified:false}
 ];
 export type PayBankCode = string;
-export type Merchant = {id:string;name:string;description:string;status:string;review_note:string};
+export type BankSetting = {code:string;enabled:boolean;updated_at:string};
+export type PayOwnerProfile = {id:string;full_name:string|null;email:string|null;phone:string|null};
+export async function getPayBankSettings():Promise<BankSetting[]>{
+ const {data,error}=await client().from("pay_bank_settings").select("code,enabled,updated_at");
+ if(error)throw error;return (data??[]) as BankSetting[];
+}
+export type Merchant = {id:string;owner_id:string;name:string;description:string;status:string;review_note:string};
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string};
 export type PayEvent = {id:string;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
 export type PublicPayRegister = {id:string;label:string;business:string;branch:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
 type PayTable = "pay_merchants"|"pay_branches"|"pay_registers"|"pay_wallets"|"pay_orders"|"pay_prices"|"pay_events";
@@ -34,6 +40,7 @@ async function mutate<T>(table:PayTable,method:"insert"|"update"|"delete",value:
  if(result.error)throw result.error;return (result.data??null) as T|null;
 }
 export const payRepository={
+ bankSettings:getPayBankSettings,
  merchants:()=>select<Merchant>("pay_merchants"),
  branches:()=>select<Branch>("pay_branches"),
  registers:()=>select<Register>("pay_registers"),
@@ -68,7 +75,10 @@ export const payRepository={
  }
 };
 export const payAdminRepository={
- pendingCount:async()=>{const {count,error}=await client(true).from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new");if(error)throw error;return count??0;},
+ ownerProfiles:async():Promise<PayOwnerProfile[]>=>{const {data,error}=await client(true).from("profiles").select("id,full_name,email,phone").limit(1000);if(error)throw error;return (data??[]) as PayOwnerProfile[];},
+ bankSettings:async()=>{const {data,error}=await client(true).from("pay_bank_settings").select("code,enabled,updated_at");if(error)throw error;return (data??[]) as BankSetting[];},
+ setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
+ pendingCount:async()=>{const db=client(true);const results=await Promise.all([db.from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new"),db.from("pay_merchants").select("id",{head:true,count:"exact"}).eq("status","pending"),db.from("pay_registers").select("id",{head:true,count:"exact"}).eq("status","pending")]);for(const item of results)if(item.error)throw item.error;return results.reduce((sum,item)=>sum+(item.count??0),0);},
  latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
  merchants:()=>select<Merchant>("pay_merchants",true),
  branches:()=>select<Branch>("pay_branches",true),

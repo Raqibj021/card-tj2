@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, ArrowUpRight, ChevronDown, Check, CreditCard, Nfc, QrCode, ShieldCheck, Smartphone, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import BankLogo from "../components/pay/BankLogo";
-import { PAY_BANKS } from "../lib/payRepository";
+import { PAY_BANKS, payRepository } from "../lib/payRepository";
 import { useApp } from "../context/AppContext";
 
 export default function VizoraPayPage(){
  const {language}=useApp();
  const [showBanks,setShowBanks]=useState(false);
+ const [enabled,setEnabled]=useState<string[]|null>(null);
+ useEffect(()=>{void payRepository.bankSettings().then(rows=>setEnabled(rows.filter(row=>row.enabled).map(row=>row.code))).catch(()=>setEnabled(null));},[]);
+ const availableBanks=PAY_BANKS.filter(b=>enabled===null||enabled.includes(b.code));
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const featured=["dc","alif","humo","eskhata","amonat","spitamen"];
  const steps=[
@@ -49,11 +52,11 @@ export default function VizoraPayPage(){
    <div className="flex flex-wrap items-center justify-between gap-2">
     <div><h2 className="text-lg font-bold">{tr("Поддерживаемые банки","Бонкҳои дастрас","Available banks")}</h2><p className="mt-0.5 text-xs opacity-60">{tr("Выбираются при заказе или настройке кассы","Ҳангоми фармоиш ё танзими хазина интихоб мешаванд","Choose them when ordering or setting up a register")}</p></div>
     <button type="button" aria-expanded={showBanks} aria-controls="pay-bank-directory" onClick={()=>setShowBanks(s=>!s)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/25 px-3 py-2 text-xs font-semibold hover:bg-slate-500/10">
-     {showBanks?tr("Свернуть","Пӯшидан","Show less"):tr("Все банки","Ҳамаи бонкҳо","All banks")} ({PAY_BANKS.length})<ChevronDown size={15} className={showBanks?"rotate-180 transition":"transition"}/>
+     {showBanks?tr("Свернуть","Пӯшидан","Show less"):tr("Все банки","Ҳамаи бонкҳо","All banks")} ({availableBanks.length})<ChevronDown size={15} className={showBanks?"rotate-180 transition":"transition"}/>
     </button>
    </div>
    <div id="pay-bank-directory" className={`mt-3 grid gap-2 ${showBanks?"grid-cols-2 sm:grid-cols-3 lg:grid-cols-6":"grid-cols-3 sm:grid-cols-6"}`}>
-    {(showBanks?PAY_BANKS:PAY_BANKS.filter(b=>featured.includes(b.code))).map(b=><div key={b.code} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-slate-500/[.055] p-2 text-center sm:flex-row sm:text-left">
+    {(showBanks?availableBanks:availableBanks.filter(b=>featured.includes(b.code))).map(b=><div key={b.code} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-slate-500/[.055] p-2 text-center sm:flex-row sm:text-left">
      <BankLogo code={b.code} size={38}/><span className="line-clamp-2 text-[11px] font-semibold leading-tight sm:text-xs">{b.name}</span>
     </div>)}
    </div>

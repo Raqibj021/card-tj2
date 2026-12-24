@@ -9,13 +9,15 @@ import {
   Rocket,
   ShoppingBag,
   UsersRound,
-  WalletCards
+  WalletCards,
+  QrCode
 } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
 import { Link } from "react-router";
 import AdminShell from "../components/admin/AdminShell";
 import AdminFunnel from "../components/admin/AdminFunnel";
 import { adminRepository, type AdminSnapshot, type LaunchPreview } from "../lib/adminRepository";
+import { payAdminRepository } from "../lib/payRepository";
 
 import "../components/admin/AdminRecords.css";
 import "./AdminWorkspacePolish.css";
@@ -27,12 +29,15 @@ export default function AdminPage() {
   const [previewError, setPreviewError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
+  const [payPending,setPayPending] = useState(0);
   const [confirmText, setConfirmText] = useState("");
 
   const refresh = async (success = "") => {
     setLoading(true);
     try {
-      setData(await adminRepository.snapshot());
+      const [snapshot,pending]=await Promise.all([adminRepository.snapshot(),payAdminRepository.pendingCount().catch(()=>0)]);
+      setData(snapshot);
+      setPayPending(pending);
       setNotice(success);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Не удалось загрузить панель.");
@@ -55,7 +60,8 @@ export default function AdminPage() {
     { title: "Оплаты", text: "", count: data.pendingPayments, to: "/admin/payments", icon: Banknote, tone: "amber" },
     { title: "Визитки на проверке", text: "", count: data.pendingReviews, to: "/admin/moderation", icon: BadgeCheck, tone: "violet" },
     { title: "Вопросы пользователей", text: "", count: data.openTickets, to: "/admin/support", icon: BellRing, tone: "blue" },
-    { title: "Заказы: печать и NFC", text: "", count: data.serviceOrders, to: "/admin/commerce", icon: ShoppingBag, tone: "green" }
+    { title: "Заказы: печать и NFC", text: "", count: data.serviceOrders, to: "/admin/commerce", icon: ShoppingBag, tone: "green" },
+    { title: "Vizora Pay — проверки, кассы и заказы", text: "", count: payPending, to: "/admin/pay", icon: QrCode, tone: "blue" }
   ] : [];
   const attention = actions.reduce((total, action) => total + action.count, 0);
 
