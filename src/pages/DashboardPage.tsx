@@ -1,6 +1,7 @@
 import { PlanCountdown } from "../components/PlanCountdown";
 import WeekStats from "../components/WeekStats";
 import {
+  CreditCard,
   BarChart3,
   Check,
   Copy,
@@ -253,6 +254,7 @@ export default function DashboardPage() {
           </div>
         )}
         <WeekStats lang={language === "tj" ? "tj" : language === "en" ? "en" : "ru"} enabled={activeCards > 0} />
+        <div className="dashboard-crm-banner mb-3"><div><CreditCard size={22} /><span><strong>Vizora Pay</strong><small>{language === "ru" ? "NFC-таблички, банки и торговые точки" : language === "tj" ? "Лавҳаҳои NFC, бонкҳо ва нуқтаҳои савдо" : "NFC signs, banks and stores"}</small></span></div><Link to="/pay/dashboard" className="button button-secondary">{language === "ru" ? "Управление" : language === "tj" ? "Идоракунӣ" : "Manage"}</Link><Link to="/pay" className="button button-primary">{language === "ru" ? "Заказать" : language === "tj" ? "Фармоиш" : "Order"}</Link></div>
         <div className="dashboard-crm-banner">
           <div><MessageSquareText size={22} /><span><strong>{dashboardCopy.crm}</strong><small>{dashboardCopy.crmText}</small></span></div>
           <Link to="/dashboard/leads" className="button button-secondary">{dashboardCopy.openLeads}</Link>
