@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import { useApp } from "../context/AppContext";
 import { Wallet, Store, QrCode, CreditCard, History, ShieldCheck, Star, Contact, ShoppingBag } from "lucide-react";
-export const payBanks = ["DC Next","Alif","Humo","Эсхата","Амонатбанк","Ориёнбанк","Спитамен","Арванд","IBT","Саноатсодиротбонк","Тавхидбанк","Коммерцбанк","Имон Интернешнл","Финка"];
+export const bankDomains: Record<string,string> = {"DC Next":"dc.tj","Alif":"alif.tj","Humo":"humo.tj","Эсхата":"eskhata.com","Амонатбанк":"amonatbonk.tj","Ориёнбанк":"orienbank.com","Спитамен":"spitamen.com","Арванд":"arvand.tj","IBT":"ibt.tj","Саноатсодиротбонк":"ssb.tj","Тавхидбанк":"tawhidbank.tj","Коммерцбанк":"cbt.tj","ICB":"icb.tj","Банк развития":"dbt.tj","Актив Банк":"activbank.tj","Тиджорат":"tejaratbank.tj","Freedom Bank":"freedombank.tj","Васл":"vasl.tj"};
+export const payBanks = Object.keys(bankDomains);
 export default function VizoraPayDashboard(){
  const {language}=useApp();
  const ru=language==="ru",tj=language==="tj";
