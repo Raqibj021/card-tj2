@@ -12,21 +12,21 @@ const bankiRoot="https://banki.tj/Content/logo/";
 const npmRoot="https://npm.tj/en/members";
 const records=[
  {code:"humo",match:["humo"],files:["humo.PNG","humo.png"]},
- {code:"eskhata",match:["eskhata","eshkata","eskhat"],files:["eskhata.png","eshkata.png","eskhata.PNG","eskhata.jpg"]},
+ {code:"eskhata",match:["eskhata","eshkata","eskhat"],files:["eshata.png","esxata.PNG","eskhata.png","eshkata.png"]},
  {code:"amonat",match:["amonat","ammonat"],files:["amonatbank.png","amonatt.PNG","amb.PNG"]},
  {code:"orien",match:["oriyon","orien","orion"],files:["oriyonbank.png","oriyon.png","orienbank.png","orionbank.png"]},
  {code:"spitamen",match:["spitamen"],files:["spitamen.png","spitamen.PNG","spitamenbank.png"],official:["https://www.spitamenbank.tj/local/templates/sb-main-template/files/brand/logos/horizontal/svg/logo-horizontal-tj.svg"]},
- {code:"arvand",match:["arvand"],files:["arvand.png","arvand.PNG"]},
+ {code:"arvand",match:["arvand"],files:["MDO ARVAND.png","arvand.png","arvand.PNG"]},
  {code:"ibt",match:["international bank","internationalbank"],files:["ibt.png","ibtt.png"]},
- {code:"ssb",match:["sanoat","sanoatsodirot"],files:["ssb.png","sanoat.png"]},
- {code:"tawhid",match:["tawhid","tavhid"],files:["tawhid.png","tavhid.png","tavhid.PNG"]},
+ {code:"ssb",match:["sanoat","sanoatsodirot"],files:["sanoatsodirotbank.png","sodirotbank.png","ssb.png"]},
+ {code:"tawhid",match:["tawhid","tavhid"],files:["tavhidbank.png","tawhid.png","tavhid.png"]},
  {code:"commerce",match:["commerce","komers","коммерц"],files:["komersbank.PNG"]},
  {code:"icb",match:["investment","credit","инвестиционно"],files:["icb.png","ikbt.png","investcreditbank.png"]},
  {code:"development",match:["development bank","banki rushd","банк развития"],files:["bank_razvitiya_tj.png","Bonki rushdi Tojikiston.jpg"]},
  {code:"active",match:["activbank","active bank"],files:["activbank.png"]},
  {code:"tejarat",match:["tejarat","тиджорат"],files:["tejarat.png","tijorat.png"]},
  {code:"freedom",match:["freedom"],files:["freedom.png","freedombank.png"]},
- {code:"vasl",match:["vasl"],files:["vasl.png","vaslbank.png"]}
+ {code:"vasl",match:["vasl"],files:["Васл_лого.jpg","vasl.png","vaslbank.png"]}
 ];
 
 async function fetchSafe(url,ms=12000){
@@ -67,7 +67,7 @@ for(const record of records){
  const candidates=[...(record.official??[])];
  for(const file of record.files){
   const item=listed.find(n=>n.toLowerCase()===file.toLowerCase())??file;
-  candidates.push(new URL(encodeURIComponent(item),bankiRoot).href);
+  candidates.push(new URL(encodeURIComponent(decodeURIComponent(item)),bankiRoot).href);
  }
  for(const item of npmImages){
   if(record.match.some(n=>item.alt.includes(n)))candidates.push(new URL(item.src,npmRoot).href);
