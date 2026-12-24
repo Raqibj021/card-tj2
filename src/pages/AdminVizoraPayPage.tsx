@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Activity, ArrowUpRight, Ban, CheckCircle2, Copy, CreditCard, FileText, Landmark, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, WalletCards } from "lucide-react";
 import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
-import { PAY_BANKS, payAdminRepository as api, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent } from "../lib/payRepository";
+import { PAY_BANKS, payAdminRepository as api, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting } from "../lib/payRepository";
 
 type Tab = "overview" | "orders" | "merchants" | "registers" | "banks" | "prices" | "history";
 type ItemStatus = "all" | "pending" | "active" | "blocked" | "new" | "processing" | "completed" | "cancelled";
@@ -34,6 +34,7 @@ export default function AdminVizoraPayPage(){
  const [orders,setOrders]=useState<PayOrder[]>([]);
  const [prices,setPrices]=useState<{kind:string;price_tjs:number|null}[]>([]);
  const [events,setEvents]=useState<PayEvent[]>([]);
+ const [bankSettings,setBankSettings]=useState<BankSetting[]>([]);
  const [query,setQuery]=useState("");
  const [filter,setFilter]=useState<ItemStatus>("all");
  const [page,setPage]=useState(1);
@@ -43,7 +44,7 @@ export default function AdminVizoraPayPage(){
  const [message,setMessage]=useState("");
 
  const load=useCallback(async()=>{
-  const tasks=[api.merchants(),api.registers(),api.wallets(),api.orders(),api.prices(),api.events()] as const;
+  const tasks=[api.merchants(),api.registers(),api.wallets(),api.orders(),api.prices(),api.events(),api.bankSettings()] as const;
   const results=await Promise.allSettled(tasks);
   // Each section loads independently: an error in one tab never hides orders or prices.
   for(let i=0;i<results.length;i++){
@@ -55,9 +56,10 @@ export default function AdminVizoraPayPage(){
     if(i===3)setOrders(item.value as PayOrder[]);
     if(i===4)setPrices(item.value as {kind:string;price_tjs:number|null}[]);
     if(i===5)setEvents(item.value as PayEvent[]);
+    if(i===6)setBankSettings(item.value as BankSetting[]);
    }
   }
-  const failures=results.map((x,i)=>x.status==="rejected"?`${["Бизнесы","Кассы","Кошельки","Заказы","Цены","История"][i]}: ${x.reason instanceof Error?x.reason.message:String(x.reason)}`:"").filter(Boolean);
+  const failures=results.map((x,i)=>x.status==="rejected"?`${["Бизнесы","Кассы","Кошельки","Заказы","Цены","История","Банки"][i]}: ${x.reason instanceof Error?x.reason.message:String(x.reason)}`:"").filter(Boolean);
   setError(failures.join("; "));
   setLoading(false);
  },[]);
@@ -84,6 +86,7 @@ export default function AdminVizoraPayPage(){
  const pendingRegisters=registers.filter(x=>x.status==="pending").length;
  const activeRegisters=registers.filter(x=>x.status==="active").length;
  const blockedRegisters=registers.filter(x=>x.status==="blocked").length;
+ const bankEnabled=(code:string)=>bankSettings.find(b=>b.code===code)?.enabled??false;
  const count=Object.fromEntries([["orders",pendingOrders],["merchants",pendingMerchants],["registers",pendingRegisters]]);
  const data=useMemo(()=>{
   const q=query.trim().toLocaleLowerCase();
@@ -168,8 +171,8 @@ export default function AdminVizoraPayPage(){
 
    {tab==="banks"&&<section className={shell}>
     <header className="flex items-center justify-between gap-2"><div><h2 className="font-bold text-slate-900">Банковский каталог</h2><p className="text-xs text-slate-500">Логотипы и текущая поддержка прямого открытия платежа.</p></div><span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{PAY_BANKS.length}</span></header>
-    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{PAY_BANKS.map(b=><article key={b.code} className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 p-2.5"><BankLogo code={b.code} size={40}/><div className="min-w-0"><strong className="block truncate text-xs text-slate-800">{b.name}</strong><small className={b.verified?"text-emerald-700":"text-slate-500"}>{b.verified?"Прямая ссылка":"Ввод номера вручную"}</small></div></article>)}</div>
-    <p className="mt-4 text-xs text-slate-500">Прямое подключение к банковскому приложению доступно только для подтверждённых ссылок. Фиктивные схемы оплаты не используются.</p>
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{PAY_BANKS.map(b=><article key={b.code} className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 p-2.5"><BankLogo code={b.code} size={40}/><div className="min-w-0"><strong className="block truncate text-xs text-slate-800">{b.name}</strong><small className={b.verified?"text-emerald-700":"text-slate-500"}>{b.verified?"Прямая ссылка":"Ввод номера вручную"}</small></div><button type="button" disabled={busy||loading} aria-pressed={bankEnabled(b.code)} aria-label={`${b.name}: ${bankEnabled(b.code)?"Выключить":"Включить"}`} onClick={()=>{if(bankEnabled(b.code)&&!window.confirm(`Отключить ${b.name}? Банк исчезнет с NFC-страниц покупателей до повторного включения.`))return;void execute(()=>api.setBankEnabled(b.code,!bankEnabled(b.code)),`Банк ${b.name}: ${bankEnabled(b.code)?"выключен":"включён"}`);}} className={`ml-auto shrink-0 rounded-lg px-2 py-1.5 text-[10px] font-bold ${bankEnabled(b.code)?"bg-emerald-100 text-emerald-800":"bg-slate-200 text-slate-600"}`}>{bankEnabled(b.code)?"Вкл.":"Выкл."}</button></article>)}</div>
+    <p className="mt-4 text-xs text-slate-500">Выключенный банк скрывается из выбора заказа и с публичных NFC-страниц. Прямое подключение доступно только по проверенной ссылке.</p>
    </section>}
 
    {tab==="prices"&&<section className="grid gap-3 sm:grid-cols-2">{prices.map(p=><form key={p.kind} className={shell+" flex flex-col gap-2"} onSubmit={event=>{event.preventDefault();const fd=new FormData(event.currentTarget);const raw=String(fd.get("price")??"").trim();const sum=raw===""?null:Number(raw.replace(",","."));if(sum!==null&&(!Number.isFinite(sum)||sum<0)){setError("Некорректная стоимость");return;}void execute(()=>api.setPrice(p.kind,sum),"Стоимость обновлена");}}><label className="text-sm font-bold text-slate-800">{formatNames[p.kind]??p.kind}</label><span className="text-xs text-slate-500">Цена за 1 единицу, сомони. Пустое поле — по запросу.</span><input name="price" type="number" min={0} step=".01" defaultValue={p.price_tjs??""} className={input} placeholder="По согласованию"/><button type="submit" disabled={busy} className={outline}>Сохранить цену</button></form>)}</section>}
