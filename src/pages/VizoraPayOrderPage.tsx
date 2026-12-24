@@ -15,7 +15,6 @@ const formats: {code:Format; icon:typeof CreditCard; ru:string; tj:string; en:st
 ];
 const field="w-full min-w-0 rounded-xl border border-slate-400/25 bg-transparent px-3.5 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15";
 const primary="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50";
-const outline="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-400/25 px-3 py-2 text-sm font-semibold transition hover:bg-slate-500/10";
 
 export default function VizoraPayOrderPage(){
  const {language}=useApp();
@@ -70,7 +69,6 @@ export default function VizoraPayOrderPage(){
    setSavedId(record.id);
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  };
- const label=tr("Оформление заказа","Оформлениеи фармоиш","Place an order");
  if(savedId)return <main className="mx-auto max-w-xl space-y-4 px-4 py-10">
   <section className="rounded-3xl border border-emerald-500/30 p-8 text-center"><span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500"><CheckCircle2 size={34}/></span><h1 className="mt-4 text-2xl font-bold">{tr("Заказ принят!","Фармоиш қабул шуд!","Order received!")}</h1><p className="mt-2 text-sm opacity-70">{tr("Мы сохранили вашу заявку. Статус можно посмотреть в кабинете Vizora Pay.","Дархости шумо сабт шуд. Ҳолати фармоиш дар ҳисоб аст.","Your order was saved. Track its status in your Vizora Pay dashboard.")}</p><p className="mt-3 font-mono text-xs opacity-60">№ {savedId.slice(0,8).toUpperCase()}</p><Link className={`${primary} mt-6 w-full`} to="/pay/dashboard">{tr("Мои заказы","Фармоишҳои ман","My orders")}<ArrowRight size={17}/></Link></section>
   <Link to="/pay" className="block text-center text-sm underline">{tr("Назад в Vizora Pay","Бозгашт ба Vizora Pay","Back to Vizora Pay")}</Link>
