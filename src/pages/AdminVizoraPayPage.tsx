@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Activity, ArrowUpRight, Ban, CheckCircle2, Copy, CreditCard, FileText, Landmark, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, WalletCards } from "lucide-react";
 import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
-import { PAY_BANKS, payAdminRepository as api, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting } from "../lib/payRepository";
+import { PAY_BANKS, payAdminRepository as api, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting, type PayOwnerProfile } from "../lib/payRepository";
 
 type Tab = "overview" | "orders" | "merchants" | "registers" | "banks" | "prices" | "history";
 type ItemStatus = "all" | "pending" | "active" | "blocked" | "new" | "processing" | "completed" | "cancelled";
@@ -35,6 +35,7 @@ export default function AdminVizoraPayPage(){
  const [prices,setPrices]=useState<{kind:string;price_tjs:number|null}[]>([]);
  const [events,setEvents]=useState<PayEvent[]>([]);
  const [bankSettings,setBankSettings]=useState<BankSetting[]>([]);
+ const [owners,setOwners]=useState<PayOwnerProfile[]>([]);
  const [query,setQuery]=useState("");
  const [filter,setFilter]=useState<ItemStatus>("all");
  const [page,setPage]=useState(1);
@@ -44,7 +45,7 @@ export default function AdminVizoraPayPage(){
  const [message,setMessage]=useState("");
 
  const load=useCallback(async()=>{
-  const tasks=[api.merchants(),api.registers(),api.wallets(),api.orders(),api.prices(),api.events(),api.bankSettings()] as const;
+  const tasks=[api.merchants(),api.registers(),api.wallets(),api.orders(),api.prices(),api.events(),api.bankSettings(),api.ownerProfiles()] as const;
   const results=await Promise.allSettled(tasks);
   // Each section loads independently: an error in one tab never hides orders or prices.
   for(let i=0;i<results.length;i++){
@@ -57,9 +58,10 @@ export default function AdminVizoraPayPage(){
     if(i===4)setPrices(item.value as {kind:string;price_tjs:number|null}[]);
     if(i===5)setEvents(item.value as PayEvent[]);
     if(i===6)setBankSettings(item.value as BankSetting[]);
+    if(i===7)setOwners(item.value as PayOwnerProfile[]);
    }
   }
-  const failures=results.map((x,i)=>x.status==="rejected"?`${["Бизнесы","Кассы","Кошельки","Заказы","Цены","История","Банки"][i]}: ${x.reason instanceof Error?x.reason.message:String(x.reason)}`:"").filter(Boolean);
+  const failures=results.map((x,i)=>x.status==="rejected"?`${["Бизнесы","Кассы","Кошельки","Заказы","Цены","История","Банки","Владельцы"][i]}: ${x.reason instanceof Error?x.reason.message:String(x.reason)}`:"").filter(Boolean);
   setError(failures.join("; "));
   setLoading(false);
  },[]);
@@ -80,6 +82,7 @@ export default function AdminVizoraPayPage(){
  };
  const copy=async(value:string)=>{try{await navigator.clipboard.writeText(value);setMessage("Скопировано");}catch{setError("Браузер не разрешил копирование");}};
  const merchantName=(id:string)=>merchants.find(m=>m.id===id)?.name??"Неизвестный бизнес";
+ const owner=(id:string)=>owners.find(p=>p.id===id);
  const walletsFor=(id:string)=>wallets.filter(w=>w.register_id===id);
  const pendingOrders=orders.filter(x=>x.status==="new").length;
  const pendingMerchants=merchants.filter(x=>x.status==="pending").length;
@@ -139,7 +142,7 @@ export default function AdminVizoraPayPage(){
    {tab==="orders"&&<div className="space-y-2">{(visible as PayOrder[]).map(o=><article key={o.id} className={shell}>
     <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><ShoppingBag size={19} className="text-sky-700"/><strong className="text-sm text-slate-900">{formatNames[o.kind]??o.kind} · {o.quantity} шт.</strong></div><Status value={o.status}/></div>
     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500"><span>№ {o.id.slice(0,8)}</span><span>{displayDate(o.created_at)}</span><span>{o.bank_codes.length} банк(ов)</span><strong className="text-slate-800">{money(o.price_tjs)}</strong></div>
-    {o.notes&&<div className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{o.notes}</div>}
+    {owner(o.owner_id)&&<p className="mt-2 text-xs text-slate-600">Заказчик: {owner(o.owner_id)?.full_name||owner(o.owner_id)?.email} · {owner(o.owner_id)?.phone||"телефон указан в заявке"}</p>}{o.notes&&<div className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{o.notes}</div>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
      {o.status!=="cancelled"&&o.status!=="completed"&&<>
       <button className={outline} disabled={busy} onClick={()=>{const s=window.prompt("Итоговая стоимость заказа в сомони",String(o.price_tjs??""));if(s===null)return;const n=Number(s.replace(",","."));if(!s.trim()||!Number.isFinite(n)||n<0){setError("Введите положительную сумму или ноль.");return;}void execute(()=>api.quoteOrder(o.id,n),"Стоимость заказа сохранена");}}>Указать сумму</button>
@@ -152,7 +155,7 @@ export default function AdminVizoraPayPage(){
    </article>)}</div>}
 
    {tab==="merchants"&&<div className="space-y-2">{(visible as Merchant[]).map(m=><article key={m.id} className={shell}>
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><strong className="text-sm text-slate-900">{m.name}</strong>{m.description&&<p className="mt-1 text-xs text-slate-600">{m.description}</p>}</div><Status value={m.status}/></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><strong className="text-sm text-slate-900">{m.name}</strong>{m.description&&<p className="mt-1 text-xs text-slate-600">{m.description}</p>}{owner(m.owner_id)&&<p className="mt-1 text-xs text-slate-500">Владелец: {owner(m.owner_id)?.full_name||"—"} · {owner(m.owner_id)?.email||"—"}{owner(m.owner_id)?.phone&&" · "+owner(m.owner_id)?.phone}</p>}</div><Status value={m.status}/></div>
     {m.review_note&&<p className="mt-2 text-xs text-slate-600">Примечание: {m.review_note}</p>}
     <div className="mt-3 flex flex-wrap gap-2">{m.status!=="active"&&<button className={outline} disabled={busy} onClick={()=>review("merchant",m.id,"active")}><CheckCircle2 size={15}/>Одобрить</button>}{m.status!=="pending"&&<button className={outline} disabled={busy} onClick={()=>review("merchant",m.id,"pending")}>На проверку</button>}{m.status!=="blocked"&&<button className={outline} disabled={busy} onClick={()=>review("merchant",m.id,"blocked")}><Ban size={15}/>Блокировать</button>}</div>
    </article>)}</div>}
