@@ -1,3 +1,4 @@
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowUpRight, Copy, ShieldCheck, Wallet, AlertTriangle } from "lucide-react";
@@ -30,7 +31,7 @@ export default function VizoraPayPublicPage(){
  const logo=(code:string)=>PAY_BANKS.find(b=>b.code===code)?.logo;
  const copy=async(value:string)=>{try{await navigator.clipboard.writeText(value);setCopied(true);}catch{setCopied(false);}};
  return <main className="mx-auto min-h-[80vh] max-w-xl px-4 py-9 space-y-5">
-  <section className="rounded-3xl bg-[#071b35] text-white p-7 text-center"><p className="text-emerald-300 text-sm font-bold tracking-[.2em]">VIZORA PAY</p><h1 className="mt-5 text-3xl font-bold">{data.business}</h1><p className="mt-2 text-white/80">{data.branch&&data.branch+" · "}{data.label}</p><div className="mt-6 flex items-center justify-center gap-2 text-sm text-emerald-200"><ShieldCheck size={16}/>{tr("Проверенная торговая точка","Нуқтаи тасдиқшуда","Verified merchant")}</div></section>
+  <section className="rounded-3xl bg-[#071b35] text-white p-7 text-center"><div className="flex justify-center"><VizoraPayBrand/></div><h1 className="mt-5 text-3xl font-bold">{data.business}</h1><p className="mt-2 text-white/80">{data.branch&&data.branch+" · "}{data.label}</p><div className="mt-6 flex items-center justify-center gap-2 text-sm text-emerald-200"><ShieldCheck size={16}/>{tr("Проверенная торговая точка","Нуқтаи тасдиқшуда","Verified merchant")}</div></section>
   {data.payment&&<section className="rounded-3xl border border-slate-400/20 p-5 space-y-4"><h2 className="flex items-center gap-2 text-xl font-bold"><Wallet className="text-emerald-500"/>{tr("Выберите банк для оплаты","Бонкро барои пардохт интихоб намоед","Choose your bank")}</h2>
    {!wallets.length&&<p className="text-sm opacity-70">{tr("Реквизиты пока не добавлены","Реквизитҳо дастрас нестанд","No payment destinations available")}</p>}
    <div className="grid gap-2 sm:grid-cols-2">{wallets.map(w=><button type="button" key={w.bank} onClick={()=>{setSelected(w.bank);setCopied(false);}} className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${selected===w.bank?"border-emerald-500 bg-emerald-500/10":"border-slate-400/20"}`}>
