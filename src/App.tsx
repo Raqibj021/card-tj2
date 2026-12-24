@@ -48,6 +48,8 @@ import ClaimCardPage from "./pages/ClaimCardPage";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 
 const VizoraPayDashboard = lazy(() => import("./pages/VizoraPayDashboard"));
+const VizoraPayPublicPage = lazy(() => import("./pages/VizoraPayPublicPage"));
+const AdminVizoraPayPage = lazy(() => import("./pages/AdminVizoraPayPage"));
 const VizoraPayPage = lazy(() => import("./pages/VizoraPayPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
@@ -116,6 +118,7 @@ export default function App() {
       {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
       <Routes location={modalCard ? background : location}>
+        <Route path="/pay/m/:slug" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPublicPage /></Suspense>} />
         <Route path="/pay/dashboard" element={<ProtectedRoute><Suspense fallback={<div aria-busy="true" />}><VizoraPayDashboard /></Suspense></ProtectedRoute>} />
         <Route path="/pay" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPage /></Suspense>} />
         <Route path="/telegram" element={<MiniHome />} />
@@ -166,6 +169,7 @@ export default function App() {
         <Route path="/admin" element={<AdminProtectedRoute><AdminPage /></AdminProtectedRoute>} />
         <Route path="/admin/accounts" element={<AdminProtectedRoute><AdminAccountsPage /></AdminProtectedRoute>} />
         <Route path="/admin/cards" element={<AdminProtectedRoute><AdminCardsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/pay" element={<AdminProtectedRoute><Suspense fallback={<div aria-busy="true" />}><AdminVizoraPayPage /></Suspense></AdminProtectedRoute>} />
         <Route path="/admin/payments" element={<AdminProtectedRoute><AdminPaymentsPage /></AdminProtectedRoute>} />
         <Route path="/admin/promo-posts" element={<AdminProtectedRoute><AdminPromoPostsPage /></AdminProtectedRoute>} />
         <Route path="/admin/moderation" element={<AdminProtectedRoute><ModerationPage /></AdminProtectedRoute>} />
