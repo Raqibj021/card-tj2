@@ -1,3 +1,4 @@
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, ShieldCheck, CreditCard, QrCode, Smartphone, ShoppingBag, Check } from "lucide-react";
@@ -25,7 +26,7 @@ export default function VizoraPayPage(){
  const valid=/^\d{16}$/.test(recipient);
  return <main className="mx-auto max-w-6xl px-4 py-8 space-y-7">
   <section className="overflow-hidden rounded-3xl bg-[#071b35] p-6 text-white md:p-12">
-   <div className="text-2xl font-black tracking-tight">VIZORA<span className="text-emerald-400"> PAY</span></div>
+   <VizoraPayBrand/>
    <div className="mt-9 grid items-center gap-8 md:grid-cols-2">
     <div><p className="text-sm font-semibold uppercase tracking-[.2em] text-emerald-300">NFC + QR</p><h1 className="mt-4 text-4xl font-bold leading-tight md:text-5xl">{tr("Приложи телефон. Оплати. Готово!","Телефонро гузор. Пардохт кун. Тайёр!","Tap your phone. Pay. Done!")}</h1><p className="mt-5 text-slate-300">{tr("Одна NFC-ссылка, любые кассы, несколько банков и удобное управление.","Як NFC барои бонкҳо ва хазинаҳо.","One permanent NFC link, multiple banks and registers.")}</p><Link to="/pay/dashboard" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-semibold text-[#071b35]">{tr("Мой кабинет Vizora Pay","Ҳисоби Vizora Pay","My Vizora Pay dashboard")}<ArrowUpRight size={17}/></Link></div>
     <div className="mx-auto w-56 rotate-3 rounded-3xl bg-white p-6 text-center text-slate-900 shadow-2xl"><div className="font-black">VIZORA <span className="text-emerald-600">PAY</span></div><Smartphone className="mx-auto my-5 text-blue-600" size={72}/><QrCode className="mx-auto" size={48}/><p className="mt-3 text-xs">NFC / QR</p></div>
