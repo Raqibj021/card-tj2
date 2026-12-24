@@ -1,6 +1,6 @@
 import { supabase, adminSupabase } from "./supabase";
 
-export const PAY_BANKS = [
+export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;verified:boolean}> = [
  {code:"dc",name:"DC Next",logo:"/banks/dc-bank.svg",verified:true},
  {code:"alif",name:"Alif Bank",logo:"/banks/alif.svg",verified:false},
  {code:"humo",name:"Humo",verified:false},{code:"eskhata",name:"Эсхата",verified:false},
@@ -11,8 +11,8 @@ export const PAY_BANKS = [
  {code:"icb",name:"ICB",verified:false},{code:"development",name:"Банк развития",verified:false},
  {code:"active",name:"Актив Банк",verified:false},{code:"tejarat",name:"Тиджорат",verified:false},
  {code:"freedom",name:"Freedom Bank",verified:false},{code:"vasl",name:"Васл",verified:false}
-] as const;
-export type PayBankCode = typeof PAY_BANKS[number]["code"];
+];
+export type PayBankCode = string;
 export type Merchant = {id:string;name:string;description:string;status:string;review_note:string};
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
