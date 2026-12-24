@@ -1,0 +1,39 @@
+name: Download real Vizora Pay bank logos
+
+on:
+  push:
+    branches: ["feature/vizora-pay-compact-20261225"]
+    paths:
+      - "scripts/sync-pay-bank-logos.mjs"
+      - ".github/workflows/sync-vizora-pay-logos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download verified logo files
+        run: node scripts/sync-pay-bank-logos.mjs
+      - name: Commit original image assets to this branch
+        run: |
+          git config user.name "Vizora bot"
+          git config user.email "vizora-bot@users.noreply.github.com"
+          git add public/banks/
+          if git diff --cached --quiet; then
+            echo "No additional authentic logos retrieved"
+          else
+            git commit -m "Add authentic Tajik bank logo assets [skip ci]"
+            git fetch origin feature/vizora-pay-compact-20261225
+            git rebase origin/feature/vizora-pay-compact-20261225
+            git push origin "HEAD:feature/vizora-pay-compact-20261225"
+          fi

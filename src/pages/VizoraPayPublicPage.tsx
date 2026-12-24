@@ -1,3 +1,4 @@
+import BankLogo from "../components/pay/BankLogo";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -28,14 +29,13 @@ export default function VizoraPayPublicPage(){
  const wallet=wallets.find(w=>w.bank===selected);
  const direct=wallet?paymentUrl(wallet.bank,wallet.recipient):null;
  const bankName=(code:string)=>PAY_BANKS.find(b=>b.code===code)?.name??code;
- const logo=(code:string)=>PAY_BANKS.find(b=>b.code===code)?.logo;
  const copy=async(value:string)=>{try{await navigator.clipboard.writeText(value);setCopied(true);}catch{setCopied(false);}};
- return <main className="mx-auto min-h-[80vh] max-w-xl px-4 py-9 space-y-5">
-  <section className="rounded-3xl bg-[#071b35] text-white p-7 text-center"><div className="flex justify-center"><VizoraPayBrand/></div><h1 className="mt-5 text-3xl font-bold">{data.business}</h1><p className="mt-2 text-white/80">{data.branch&&data.branch+" · "}{data.label}</p><div className="mt-6 flex items-center justify-center gap-2 text-sm text-emerald-200"><ShieldCheck size={16}/>{tr("Проверенная торговая точка","Нуқтаи тасдиқшуда","Verified merchant")}</div></section>
-  {data.payment&&<section className="rounded-3xl border border-slate-400/20 p-5 space-y-4"><h2 className="flex items-center gap-2 text-xl font-bold"><Wallet className="text-emerald-500"/>{tr("Выберите банк для оплаты","Бонкро барои пардохт интихоб намоед","Choose your bank")}</h2>
+ return <main className="mx-auto min-h-[65vh] max-w-xl px-4 py-6 space-y-4">
+  <section className="rounded-[24px] bg-[#071b35] text-white p-5 text-center"><div className="flex justify-center"><VizoraPayBrand/></div><h1 className="mt-3 text-2xl font-bold">{data.business}</h1><p className="mt-2 text-white/80">{data.branch&&data.branch+" · "}{data.label}</p><div className="mt-3 flex items-center justify-center gap-2 text-sm text-emerald-200"><ShieldCheck size={16}/>{tr("Проверенная торговая точка","Нуқтаи тасдиқшуда","Verified merchant")}</div></section>
+  {data.payment&&<section className="rounded-[22px] border border-slate-400/20 p-4 space-y-3"><h2 className="flex items-center gap-2 text-lg font-bold"><Wallet className="text-emerald-500"/>{tr("Выберите банк для оплаты","Бонкро барои пардохт интихоб намоед","Choose your bank")}</h2>
    {!wallets.length&&<p className="text-sm opacity-70">{tr("Реквизиты пока не добавлены","Реквизитҳо дастрас нестанд","No payment destinations available")}</p>}
-   <div className="grid gap-2 sm:grid-cols-2">{wallets.map(w=><button type="button" key={w.bank} onClick={()=>{setSelected(w.bank);setCopied(false);}} className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${selected===w.bank?"border-emerald-500 bg-emerald-500/10":"border-slate-400/20"}`}>
-    {logo(w.bank)?<img src={logo(w.bank)} alt="" className="h-10 w-10 rounded-lg bg-white p-1 object-contain"/>:<span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-500/10 font-bold">{bankName(w.bank).slice(0,2).toUpperCase()}</span>}
+   <div className="grid gap-2 sm:grid-cols-2">{wallets.map(w=><button type="button" key={w.bank} onClick={()=>{setSelected(w.bank);setCopied(false);}} className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition ${selected===w.bank?"border-emerald-500 bg-emerald-500/10":"border-slate-400/20"}`}>
+    <BankLogo code={w.bank} size={42}/>
     <strong className="text-sm">{bankName(w.bank)}</strong></button>)}</div>
    {wallet&&<div className="rounded-2xl bg-slate-500/10 p-4 space-y-3"><p className="text-sm opacity-70">{tr("Номер получателя","Рақами қабулкунанда","Recipient")}</p><p className="break-all font-mono font-semibold">{wallet.recipient}</p>
     <div className="flex flex-wrap gap-2"><button className="inline-flex items-center gap-2 rounded-xl border border-slate-400/30 px-4 py-3" onClick={()=>void copy(wallet.recipient)}><Copy size={16}/>{copied?tr("Скопировано","Нусхабардорӣ шуд","Copied"):tr("Скопировать","Нусха","Copy")}</button>{direct&&<a href={direct} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white">{tr("Открыть оплату","Кушодани пардохт","Open payment")}<ArrowUpRight size={16}/></a>}</div>
