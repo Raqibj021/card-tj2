@@ -122,14 +122,14 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="mobile-menu xl:hidden">
+        <div className="mobile-menu max-h-[calc(100dvh-80px)] overflow-y-auto xl:hidden">
           <nav className="grid gap-1" aria-label={copy.mobileNav}>
             {navItems.map(({ to, text, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""}`
+                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""} ${to === "/pay" ? "border border-emerald-500/30 bg-emerald-500/[.08] font-bold" : ""}`
                 }
               >
                 {Icon && <Icon size={18} />}
