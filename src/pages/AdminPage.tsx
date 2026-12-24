@@ -9,7 +9,8 @@ import {
   Rocket,
   ShoppingBag,
   UsersRound,
-  WalletCards
+  WalletCards,
+  QrCode
 } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
 import { Link } from "react-router";
@@ -55,7 +56,8 @@ export default function AdminPage() {
     { title: "Оплаты", text: "", count: data.pendingPayments, to: "/admin/payments", icon: Banknote, tone: "amber" },
     { title: "Визитки на проверке", text: "", count: data.pendingReviews, to: "/admin/moderation", icon: BadgeCheck, tone: "violet" },
     { title: "Вопросы пользователей", text: "", count: data.openTickets, to: "/admin/support", icon: BellRing, tone: "blue" },
-    { title: "Заказы: печать и NFC", text: "", count: data.serviceOrders, to: "/admin/commerce", icon: ShoppingBag, tone: "green" }
+    { title: "Заказы: печать и NFC", text: "", count: data.serviceOrders, to: "/admin/commerce", icon: ShoppingBag, tone: "green" },
+    { title: "Vizora Pay — проверки, кассы и заказы", text: "", count: 0, to: "/admin/pay", icon: QrCode, tone: "blue" }
   ] : [];
   const attention = actions.reduce((total, action) => total + action.count, 0);
 
