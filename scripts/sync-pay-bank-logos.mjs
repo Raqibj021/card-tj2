@@ -12,7 +12,7 @@ const bankiRoot="https://banki.tj/Content/logo/";
 const npmRoot="https://npm.tj/en/members";
 const records=[
  {code:"humo",match:["humo"],files:["humo.PNG","humo.png"]},
- {code:"eskhata",match:["eskhata","eshkata","eskhat"],files:["eshata.png","esxata.PNG","eskhata.png","eshkata.png"]},
+ {code:"eskhata",match:["eskhata","eshkata","eskhat"],files:["eshata.png","esxata.PNG","eskhata.png","eshkata.png"],official:["https://cis.visa.com/dam/VCOM/regional/cemea/genericcis/tajikistan/bank-logos/eskhata-bank-logo-800x450.png"]},
  {code:"amonat",match:["amonat","ammonat"],files:["amonatbank.png","amonatt.PNG","amb.PNG"]},
  {code:"orien",match:["oriyon","orien","orion"],files:["oriyonbank.png","oriyon.png","orienbank.png","orionbank.png"]},
  {code:"spitamen",match:["spitamen"],files:["spitamen.png","spitamen.PNG","spitamenbank.png"],official:["https://www.spitamenbank.tj/local/templates/sb-main-template/files/brand/logos/horizontal/svg/logo-horizontal-tj.svg"]},
@@ -21,11 +21,11 @@ const records=[
  {code:"ssb",match:["sanoat","sanoatsodirot"],files:["sanoatsodirotbank.png","sodirotbank.png","ssb.png"]},
  {code:"tawhid",match:["tawhid","tavhid"],files:["tavhidbank.png","tawhid.png","tavhid.png"]},
  {code:"commerce",match:["commerce","komers","коммерц"],files:["komersbank.PNG"]},
- {code:"icb",match:["investment","credit","инвестиционно"],files:["icb.png","ikbt.png","investcreditbank.png"]},
+ {code:"icb",match:["investment","credit","инвестиционно"],files:["icb.png","ikbt.png","investcreditbank.png"],official:["https://themoney.tj/api/media/file/icb.png?prefix=themoney.tj"]},
  {code:"development",match:["development bank","banki rushd","банк развития"],files:["bank_razvitiya_tj.png","Bonki rushdi Tojikiston.jpg"]},
  {code:"active",match:["activbank","active bank"],files:["activbank.png"]},
- {code:"tejarat",match:["tejarat","тиджорат"],files:["tejarat.png","tijorat.png"]},
- {code:"freedom",match:["freedom"],files:["freedom.png","freedombank.png"]},
+ {code:"tejarat",match:["tejarat","тиджорат"],files:["tejarat.png","tijorat.png"],official:["https://themoney.tj/api/media/file/tejarat-bank-iri-branch.png"]},
+ {code:"freedom",match:["freedom"],files:["freedom.png","freedombank.png"],official:["https://dif.tj/wp-content/uploads/2024/11/Logo-Fridom-2-1.jpg"]},
  {code:"vasl",match:["vasl"],files:["Васл_лого.jpg","vasl.png","vaslbank.png"]}
 ];
 
@@ -83,7 +83,7 @@ for(const record of records){
  for(const candidate of [...new Set(candidates)]){
   try{
    const url=new URL(candidate);
-   if(url.protocol!=="https:"||!["banki.tj","npm.tj","www.npm.tj","www.spitamenbank.tj"].includes(url.hostname))continue;
+   if(url.protocol!=="https:"||!["banki.tj","npm.tj","www.npm.tj","www.spitamenbank.tj","themoney.tj","dif.tj","cis.visa.com"].includes(url.hostname))continue;
    const response=await fetchSafe(url.href,9500);
    const bytes=Buffer.from(await response.arrayBuffer());
    const ext=validate(bytes,response.headers.get("content-type")??"");
