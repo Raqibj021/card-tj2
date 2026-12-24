@@ -1,3 +1,4 @@
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import QRCode from "qrcode";
@@ -52,7 +53,7 @@ export default function VizoraPayDashboard(){
  };
  return <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
   <section className="rounded-3xl bg-[#071b35] p-6 md:p-10 text-white">
-   <div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-sm font-bold tracking-[.22em] text-emerald-300">VIZORA PAY</span><h1 className="mt-2 text-3xl font-bold">{tr("Кабинет бизнеса","Ҳисоби тиҷоратӣ","Business dashboard")}</h1><p className="mt-2 text-slate-300">{tr("Управление филиалами, кассами и NFC","Идораи филиалҳо, хазинаҳо ва NFC","Manage branches, registers and NFC")}</p></div><div className="flex gap-2"><button onClick={()=>void load().catch(e=>setMessage(String(e)))} className="rounded-xl bg-white/10 p-3" aria-label="Обновить"><RefreshCw size={19}/></button><Link to="/pay" className="rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-900">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link></div></div>
+   <div className="flex flex-wrap items-center justify-between gap-3"><div><VizoraPayBrand/><h1 className="mt-2 text-3xl font-bold">{tr("Кабинет бизнеса","Ҳисоби тиҷоратӣ","Business dashboard")}</h1><p className="mt-2 text-slate-300">{tr("Управление филиалами, кассами и NFC","Идораи филиалҳо, хазинаҳо ва NFC","Manage branches, registers and NFC")}</p></div><div className="flex gap-2"><button onClick={()=>void load().catch(e=>setMessage(String(e)))} className="rounded-xl bg-white/10 p-3" aria-label="Обновить"><RefreshCw size={19}/></button><Link to="/pay" className="rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-900">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link></div></div>
   </section>
   {message&&<p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">{message}</p>}
   <section className="grid gap-4 md:grid-cols-2">
