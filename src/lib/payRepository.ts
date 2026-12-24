@@ -5,7 +5,7 @@ export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;veri
  {code:"alif",name:"Alif Bank",logo:"/banks/alif.svg",verified:false},
  {code:"humo",name:"Humo",verified:false},{code:"eskhata",name:"Эсхата",verified:false},
  {code:"amonat",name:"Амонатбанк",verified:false},{code:"orien",name:"Ориёнбанк",verified:false},
- {code:"spitamen",name:"Спитамен",verified:false},{code:"arvand",name:"Арванд",verified:false},
+ {code:"spitamen",name:"Спитамен",logo:"https://www.spitamenbank.tj/local/templates/sb-main-template/files/brand/logos/horizontal/svg/logo-horizontal-tj.svg",verified:false},{code:"arvand",name:"Арванд",verified:false},
  {code:"ibt",name:"IBT",verified:false},{code:"ssb",name:"Саноатсодиротбонк",verified:false},
  {code:"tawhid",name:"Тавхидбанк",verified:false},{code:"commerce",name:"Коммерцбанк",verified:false},
  {code:"icb",name:"ICB",verified:false},{code:"development",name:"Банк развития",verified:false},
