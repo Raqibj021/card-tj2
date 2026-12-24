@@ -47,6 +47,7 @@ import InviteFriendsPage from "./pages/InviteFriendsPage";
 import ClaimCardPage from "./pages/ClaimCardPage";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 
+const VizoraPayPage = lazy(() => import("./pages/VizoraPayPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
 function ScrollToTop() {
@@ -60,7 +61,7 @@ function ScrollToTop() {
 }
 
 const PAGE_PATHS = new Set([
-  "/", "/telegram", "/directory", "/organizations", "/organization", "/payment", "/notifications",
+  "/", "/pay", "/telegram", "/directory", "/organizations", "/organization", "/payment", "/notifications",
   "/support", "/services", "/about", "/akciya", "/service-order", "/contract", "/print-card",
   "/login", "/register", "/forgot-password", "/reset-password", "/create", "/dashboard",
   "/verification", "/start", "/new-year", "/free", "/invite", "/privacy", "/terms", "/admin"
@@ -114,6 +115,7 @@ export default function App() {
       {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
       <Routes location={modalCard ? background : location}>
+        <Route path="/pay" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPage /></Suspense>} />
         <Route path="/telegram" element={<MiniHome />} />
         <Route path="/" element={inside ? <Navigate to="/telegram" replace /> : <HomePage />} />
         <Route path="/directory" element={<DirectoryPage />} />
