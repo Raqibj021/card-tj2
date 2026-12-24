@@ -23,7 +23,7 @@ const images: Record<string,string[]> = {
  active:["/banks/active.png","https://banki.tj/Content/logo/activbank.png"],
  tejarat:["/banks/tejarat.png"],
  freedom:["/banks/freedom.png"],
- vasl:["/banks/vasl.png"]
+ vasl:["/banks/vasl.jpg","/banks/vasl.png"]
 };
 const labels:Record<string,string>={
  dc:"DC Next",alif:"Alif",humo:"Humo",eskhata:"Эсхата",amonat:"Амонатбанк",orien:"Ориёнбанк",
