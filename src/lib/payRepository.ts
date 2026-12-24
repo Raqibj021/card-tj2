@@ -76,7 +76,7 @@ export const payRepository={
 export const payAdminRepository={
  bankSettings:async()=>{const {data,error}=await client(true).from("pay_bank_settings").select("code,enabled,updated_at");if(error)throw error;return (data??[]) as BankSetting[];},
  setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
- pendingCount:async()=>{const {count,error}=await client(true).from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new");if(error)throw error;return count??0;},
+ pendingCount:async()=>{const db=client(true);const results=await Promise.all([db.from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new"),db.from("pay_merchants").select("id",{head:true,count:"exact"}).eq("status","pending"),db.from("pay_registers").select("id",{head:true,count:"exact"}).eq("status","pending")]);for(const item of results)if(item.error)throw item.error;return results.reduce((sum,item)=>sum+(item.count??0),0);},
  latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
  merchants:()=>select<Merchant>("pay_merchants",true),
  branches:()=>select<Branch>("pay_branches",true),
