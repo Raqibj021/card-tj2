@@ -1,0 +1,95 @@
+import { supabase, adminSupabase } from "./supabase";
+
+export const PAY_BANKS = [
+ {code:"dc",name:"DC Next",logo:"/banks/dc-bank.svg",verified:true},
+ {code:"alif",name:"Alif Bank",logo:"/banks/alif.svg",verified:false},
+ {code:"humo",name:"Humo",verified:false},{code:"eskhata",name:"Эсхата",verified:false},
+ {code:"amonat",name:"Амонатбанк",verified:false},{code:"orien",name:"Ориёнбанк",verified:false},
+ {code:"spitamen",name:"Спитамен",verified:false},{code:"arvand",name:"Арванд",verified:false},
+ {code:"ibt",name:"IBT",verified:false},{code:"ssb",name:"Саноатсодиротбонк",verified:false},
+ {code:"tawhid",name:"Тавхидбанк",verified:false},{code:"commerce",name:"Коммерцбанк",verified:false},
+ {code:"icb",name:"ICB",verified:false},{code:"development",name:"Банк развития",verified:false},
+ {code:"active",name:"Актив Банк",verified:false},{code:"tejarat",name:"Тиджорат",verified:false},
+ {code:"freedom",name:"Freedom Bank",verified:false},{code:"vasl",name:"Васл",verified:false}
+] as const;
+export type PayBankCode = typeof PAY_BANKS[number]["code"];
+export type Merchant = {id:string;name:string;description:string;status:string;review_note:string};
+export type Branch = {id:string;merchant_id:string;name:string;address:string};
+export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
+export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
+export type PayOrder = {id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string};
+export type PayEvent = {id:string;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
+export type PublicPayRegister = {id:string;label:string;business:string;branch:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
+type PayTable = "pay_merchants"|"pay_branches"|"pay_registers"|"pay_wallets"|"pay_orders"|"pay_prices"|"pay_events";
+function client(admin=false){const db=admin?adminSupabase:supabase;if(!db)throw new Error("Соединение с базой данных не настроено");return db;}
+async function select<T>(table:PayTable,admin=false):Promise<T[]>{
+ const {data,error}=await client(admin).from(table).select("*").order("created_at",{ascending:false});
+ if(error)throw error;return (data??[]) as T[];
+}
+async function mutate<T>(table:PayTable,method:"insert"|"update"|"delete",value:Record<string,unknown>,id?:string):Promise<T|null>{
+ const q=client().from(table);
+ const result=method==="insert"?await q.insert(value).select("*").single():
+ method==="update"?await q.update(value).eq("id",id!).select("*").single():
+ await q.delete().eq("id",id!);
+ if(result.error)throw result.error;return (result.data??null) as T|null;
+}
+export const payRepository={
+ merchants:()=>select<Merchant>("pay_merchants"),
+ branches:()=>select<Branch>("pay_branches"),
+ registers:()=>select<Register>("pay_registers"),
+ wallets:()=>select<Wallet>("pay_wallets"),
+ orders:()=>select<PayOrder>("pay_orders"),
+ events:()=>select<PayEvent>("pay_events"),
+ prices:async()=>{const {data,error}=await client().from("pay_prices").select("kind,price_tjs");if(error)throw error;return data as {kind:string;price_tjs:number|null}[];},
+ createMerchant:(name:string,description="")=>mutate<Merchant>("pay_merchants","insert",{name,description}),
+ updateMerchant:(id:string,name:string,description:string)=>mutate<Merchant>("pay_merchants","update",{name,description},id),
+ createBranch:(merchant_id:string,name:string,address:string)=>mutate<Branch>("pay_branches","insert",{merchant_id,name,address}),
+ updateBranch:(id:string,name:string,address:string)=>mutate<Branch>("pay_branches","update",{name,address},id),
+ deleteBranch:(id:string)=>mutate<Branch>("pay_branches","delete",{},id),
+ createRegister:(merchant_id:string,branch_id:string|null,label:string)=>{
+  const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);
+  const slug=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+  return mutate<Register>("pay_registers","insert",{merchant_id,branch_id,label,slug});
+ },
+ updateRegister:(id:string,changes:Partial<Register>)=>mutate<Register>("pay_registers","update",changes as Record<string,unknown>,id),
+ deleteRegister:(id:string)=>mutate<Register>("pay_registers","delete",{},id),
+ saveWallet:async(register_id:string,bank_code:string,recipient:string,sort_order:number,id?:string)=>{
+  if(bank_code==="dc"&&!/^\d{16}$/.test(recipient))throw new Error("DC Next: требуется 16-значный номер");
+  if(!/^[\w+@. -]{4,80}$/.test(recipient))throw new Error("Проверьте номер получателя");
+  return id?mutate<Wallet>("pay_wallets","update",{bank_code,recipient,sort_order},id):
+   mutate<Wallet>("pay_wallets","insert",{register_id,bank_code,recipient,sort_order});
+ },
+ deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
+ createOrder:(merchant_id:string|null,kind:string,quantity:number,bank_codes:string[],design_option:string,notes:string)=>
+  mutate<PayOrder>("pay_orders","insert",{merchant_id,kind,quantity,bank_codes,design_option,notes}),
+ publicRegister:async(slug:string):Promise<PublicPayRegister|null>=>{
+  const {data,error}=await client().rpc("pay_public_register",{p_slug:slug});
+  if(error)throw error;return (data??null) as PublicPayRegister|null;
+ }
+};
+export const payAdminRepository={
+ merchants:()=>select<Merchant>("pay_merchants",true),
+ branches:()=>select<Branch>("pay_branches",true),
+ registers:()=>select<Register>("pay_registers",true),
+ wallets:()=>select<Wallet>("pay_wallets",true),
+ orders:()=>select<PayOrder>("pay_orders",true),
+ events:()=>select<PayEvent>("pay_events",true),
+ prices:async()=>{const {data,error}=await client(true).from("pay_prices").select("kind,price_tjs");if(error)throw error;return data as {kind:string;price_tjs:number|null}[];},
+ review:async(kind:"merchant"|"register"|"order",id:string,status:string,note="")=>{
+  const {error}=await client(true).rpc("pay_admin_review",{p_kind:kind,p_id:id,p_status:status,p_note:note});
+  if(error)throw error;
+ },
+ setPrice:async(kind:string,price:number|null)=>{
+  const {error}=await client(true).rpc("pay_admin_set_price",{p_kind:kind,p_price:price});if(error)throw error;
+ }
+};
+export function dcNextPaymentUrl(recipient:string):string{
+ const value=recipient.trim();if(!/^\d{16}$/.test(value))throw new Error("DC Next requires 16 digits");
+ const url=new URL("https://pay.dc.tj/");
+ url.search=new URLSearchParams({a:value,s:"",c:"",f1:"133",FIELD2:"",FIELD3:""}).toString();
+ return url.toString();
+}
+export function paymentUrl(bank:string,recipient:string):string|null{
+ if(bank==="dc")try{return dcNextPaymentUrl(recipient);}catch{return null;}
+ return null; // Do not invent links to bank applications.
+}
