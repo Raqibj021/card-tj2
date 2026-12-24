@@ -98,28 +98,45 @@ grant update(bank_code,recipient,sort_order) on public.pay_wallets to authentica
 grant select,insert on public.pay_orders to authenticated;
 grant select on public.pay_events to authenticated;
 grant select on public.pay_prices to anon,authenticated;
+drop policy if exists pay_merchants_owner_select on public.pay_merchants;
 create policy pay_merchants_owner_select on public.pay_merchants for select to authenticated using ((select auth.uid())=owner_id or public.is_platform_admin());
+drop policy if exists pay_merchants_owner_insert on public.pay_merchants;
 create policy pay_merchants_owner_insert on public.pay_merchants for insert to authenticated with check ((select auth.uid())=owner_id and status='pending');
+drop policy if exists pay_merchants_owner_update on public.pay_merchants;
 create policy pay_merchants_owner_update on public.pay_merchants for update to authenticated using ((select auth.uid())=owner_id) with check ((select auth.uid())=owner_id);
+drop policy if exists pay_branches_owner_all on public.pay_branches;
 create policy pay_branches_owner_all on public.pay_branches for all to authenticated
  using (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())) or public.is_platform_admin())
  with check (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_registers_owner_all on public.pay_registers;
 create policy pay_registers_owner_all on public.pay_registers for all to authenticated
  using (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())) or public.is_platform_admin())
  with check (status='pending' and exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())));
 -- register updates cannot alter status via column grants, but an active row must remain valid on update.
 drop policy pay_registers_owner_all on public.pay_registers;
+drop policy if exists pay_registers_owner_select on public.pay_registers;
 create policy pay_registers_owner_select on public.pay_registers for select to authenticated using (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())) or public.is_platform_admin());
+drop policy if exists pay_registers_owner_insert on public.pay_registers;
 create policy pay_registers_owner_insert on public.pay_registers for insert to authenticated with check (status='pending' and exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_registers_owner_update on public.pay_registers;
 create policy pay_registers_owner_update on public.pay_registers for update to authenticated using (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid()))) with check (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_registers_owner_delete on public.pay_registers;
 create policy pay_registers_owner_delete on public.pay_registers for delete to authenticated using (exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_wallets_owner_select on public.pay_wallets;
 create policy pay_wallets_owner_select on public.pay_wallets for select to authenticated using (exists(select 1 from public.pay_registers r join public.pay_merchants m on m.id=r.merchant_id where r.id=register_id and (m.owner_id=(select auth.uid()) or public.is_platform_admin())));
+drop policy if exists pay_wallets_owner_insert on public.pay_wallets;
 create policy pay_wallets_owner_insert on public.pay_wallets for insert to authenticated with check (exists(select 1 from public.pay_registers r join public.pay_merchants m on m.id=r.merchant_id where r.id=register_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_wallets_owner_update on public.pay_wallets;
 create policy pay_wallets_owner_update on public.pay_wallets for update to authenticated using (exists(select 1 from public.pay_registers r join public.pay_merchants m on m.id=r.merchant_id where r.id=register_id and m.owner_id=(select auth.uid()))) with check (exists(select 1 from public.pay_registers r join public.pay_merchants m on m.id=r.merchant_id where r.id=register_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_wallets_owner_delete on public.pay_wallets;
 create policy pay_wallets_owner_delete on public.pay_wallets for delete to authenticated using (exists(select 1 from public.pay_registers r join public.pay_merchants m on m.id=r.merchant_id where r.id=register_id and m.owner_id=(select auth.uid())));
+drop policy if exists pay_orders_owner_select on public.pay_orders;
 create policy pay_orders_owner_select on public.pay_orders for select to authenticated using (owner_id=(select auth.uid()) or public.is_platform_admin());
+drop policy if exists pay_orders_owner_insert on public.pay_orders;
 create policy pay_orders_owner_insert on public.pay_orders for insert to authenticated with check(owner_id=(select auth.uid()) and status='new' and price_tjs is null and admin_note='' and (merchant_id is null or exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid()))));
+drop policy if exists pay_events_owner_select on public.pay_events;
 create policy pay_events_owner_select on public.pay_events for select to authenticated using (public.is_platform_admin() or (merchant_id is not null and exists(select 1 from public.pay_merchants m where m.id=merchant_id and m.owner_id=(select auth.uid()))) or (order_id is not null and exists(select 1 from public.pay_orders o where o.id=order_id and o.owner_id=(select auth.uid()))));
+drop policy if exists pay_prices_public_read on public.pay_prices;
 create policy pay_prices_public_read on public.pay_prices for select to anon,authenticated using(true);
 -- Trigger-owned audit log and review reset; no direct client access.
 create schema if not exists private;
@@ -147,9 +164,13 @@ begin
  values(auth.uid(),v_merchant,v_register,v_order,TG_TABLE_NAME||'.'||lower(TG_OP),v_detail);
  return coalesce(new,old);
 end $$;
+drop trigger if exists pay_merchants_log on public.pay_merchants;
 create trigger pay_merchants_log after insert or update or delete on public.pay_merchants for each row execute function private.pay_track();
+drop trigger if exists pay_registers_log on public.pay_registers;
 create trigger pay_registers_log after insert or update or delete on public.pay_registers for each row execute function private.pay_track();
+drop trigger if exists pay_wallets_log on public.pay_wallets;
 create trigger pay_wallets_log after insert or update or delete on public.pay_wallets for each row execute function private.pay_track();
+drop trigger if exists pay_orders_log on public.pay_orders;
 create trigger pay_orders_log after insert or update on public.pay_orders for each row execute function private.pay_track();
 -- Public read returns only enabled approved destinations; unpublished details are private.
 create or replace function public.pay_public_register(p_slug text) returns jsonb
