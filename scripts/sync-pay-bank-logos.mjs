@@ -46,8 +46,8 @@ function validate(bytes,contentType){
  if(signature[0]===0xff&&signature[1]===0xd8&&signature[2]===0xff)return "jpg";
  if(signature.subarray(0,4).toString()==="RIFF"&&signature.subarray(8,12).toString()==="WEBP")return "webp";
  const head=bytes.subarray(0,800).toString("utf8").trimStart();
- if((contentType.includes("svg")||head.includes("<svg"))&&/<svg[\\s>]/i.test(head)
-   &&!/<script|<foreignObject|onload\\s*=|javascript:/i.test(bytes.toString("utf8")))return "svg";
+ if((contentType.includes("svg")||head.includes("<svg"))&&/<svg[\s>]/i.test(head)
+   &&!/<script|<foreignObject|onload\s*=|javascript:/i.test(bytes.toString("utf8")))return "svg";
  return null;
 }
 const dir="public/banks";await fs.mkdir(dir,{recursive:true});
@@ -55,10 +55,10 @@ const bankiIndex=await loadIndex(bankiRoot);
 const membersIndex=await loadIndex(npmRoot);
 const listed=[...bankiIndex.matchAll(/href=["']([^"']+)["']/gi)]
   .map(x=>decode(x[1]).split("/").at(-1)).filter(Boolean);
-console.log("Banki directory image names: ",listed.filter(n=>/\\.(png|svg|jpg|jpeg|webp)$/i.test(n)).join(" | ").slice(0,8000));
-const npmImages=[...membersIndex.matchAll(/<img\\b[^>]*>/gi)]
+console.log("Banki directory image names: ",listed.filter(n=>/\.(png|svg|jpg|jpeg|webp)$/i.test(n)).join(" | ").slice(0,8000));
+const npmImages=[...membersIndex.matchAll(/<img\b[^>]*>/gi)]
  .map(x=>({alt:decode(getAttr(x[0],"alt")).toLowerCase(),src:decode(getAttr(x[0],"src"))}))
- .filter(x=>x.alt&&x.src&&/\\.(svg|png|jpg|jpeg|webp)(\\?|$)/i.test(x.src));
+ .filter(x=>x.alt&&x.src&&/\\.(svg|png|jpg|jpeg|webp)(\?|$)/i.test(x.src));
 console.log("Member logo images found:",npmImages.length);
 let saved=0;
 for(const record of records){
