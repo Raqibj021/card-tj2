@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { payAdminRepository as api, PAY_BANKS, type Merchant, type Register, type PayOrder, type Wallet, type PayEvent } from "../lib/payRepository";
 import AdminShell from "../components/admin/AdminShell";
-import { CheckCircle2, Ban, RefreshCw, Wallet, ShoppingBag, ShieldCheck, History } from "lucide-react";
+import { CheckCircle2, Ban, RefreshCw, Wallet as WalletIcon, ShoppingBag, ShieldCheck, History } from "lucide-react";
 const box="rounded-2xl border border-slate-400/20 p-4 space-y-3";
 const btn="rounded-xl border border-slate-400/40 px-3 py-2 text-sm disabled:opacity-50";
 const status:Record<string,string>={pending:"Ожидает проверки",active:"Активно",blocked:"Заблокировано",new:"Новый",processing:"В работе",completed:"Завершён",cancelled:"Отменён"};
@@ -34,7 +34,7 @@ export default function AdminVizoraPayPage(){
   {tab==="registers"&&<div className="grid gap-3">{registers.filter(r=>filtered(r.label+" "+r.status+" "+merchantName(r.merchant_id))).map(r=><article className={box} key={r.id}>
    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold"><ShieldCheck size={17} className="inline mr-2"/>{r.label} · {merchantName(r.merchant_id)}</h2><span className="text-xs">{status[r.status]??r.status}</span></div>
    <p className="break-all text-sm opacity-70">{`/pay/m/${r.slug}`}</p>
-   <div className="space-y-1 text-sm">{findWallets(r.id).map(w=><p key={w.id}><Wallet size={14} className="inline mr-2"/>{PAY_BANKS.find(b=>b.code===w.bank_code)?.name??w.bank_code}: {w.recipient}</p>)}</div>
+   <div className="space-y-1 text-sm">{findWallets(r.id).map(w=><p key={w.id}><WalletIcon size={14} className="inline mr-2"/>{PAY_BANKS.find(b=>b.code===w.bank_code)?.name??w.bank_code}: {w.recipient}</p>)}</div>
    <p className="text-xs opacity-70">Оплата: {r.enable_payment?"да":"нет"} · Визитка: {r.enable_card?"да":"нет"} · Google: {r.enable_reviews?"да":"нет"}</p>
    <div className="flex flex-wrap gap-2"><button disabled={busy} className={btn} onClick={()=>void review("register",r.id,"active")}>Проверено · Активировать</button><button disabled={busy} className={btn} onClick={()=>void review("register",r.id,"pending")}>На проверку</button><button disabled={busy} className={btn} onClick={()=>void review("register",r.id,"blocked")}>Блокировать</button></div>
   </article>)}</div>}
