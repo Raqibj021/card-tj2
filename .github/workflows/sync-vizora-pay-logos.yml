@@ -33,5 +33,7 @@ jobs:
             echo "No additional authentic logos retrieved"
           else
             git commit -m "Add authentic Tajik bank logo assets [skip ci]"
+            git fetch origin feature/vizora-pay-compact-20261225
+            git rebase origin/feature/vizora-pay-compact-20261225
             git push origin "HEAD:feature/vizora-pay-compact-20261225"
           fi
