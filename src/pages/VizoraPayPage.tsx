@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, ArrowUpRight, ChevronDown, Check, CreditCard, Nfc, QrCode, ShieldCheck, Smartphone, Store, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CreditCard, Nfc, QrCode, Smartphone, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
-import BankLogo from "../components/pay/BankLogo";
-import { PAY_BANKS, payRepository } from "../lib/payRepository";
+import BankPicker from "../components/pay/BankPicker";
+import { payRepository } from "../lib/payRepository";
 import { useApp } from "../context/AppContext";
 
 export default function VizoraPayPage(){
  const {language}=useApp();
- const [showBanks,setShowBanks]=useState(false);
  const [enabled,setEnabled]=useState<string[]|null>(null);
  useEffect(()=>{void payRepository.bankSettings().then(rows=>setEnabled(rows.filter(row=>row.enabled).map(row=>row.code))).catch(()=>setEnabled(null));},[]);
- const availableBanks=PAY_BANKS.filter(b=>enabled===null||enabled.includes(b.code));
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
- const featured=["dc","alif","humo","eskhata","amonat","spitamen"];
  const steps=[
   {icon:Nfc,title:tr("Приложить телефон","Телефонро гузоштан","Tap the phone"),desc:tr("Или сканировать QR","Ё QR-ро скан кунед","Or scan the QR")},
   {icon:Wallet,title:tr("Выбрать банк","Интихоби бонк","Choose a bank"),desc:tr("При необходимости","Агар лозим бошад","If needed")},
@@ -25,7 +22,7 @@ export default function VizoraPayPage(){
    <div className="relative grid items-center gap-5 p-5 sm:p-8 md:grid-cols-[1fr_265px] md:p-9">
     <div className="min-w-0">
      <VizoraPayBrand/>
-     <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-200"><Nfc size={14}/> NFC <span className="opacity-50">+</span> QR</div>
+     <div className="mt-4 flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-200"><Nfc size={14}/> NFC <span className="opacity-50">+</span> QR</div>
      <h1 className="mt-3 max-w-[550px] text-[29px] font-black leading-[1.12] tracking-tight sm:text-[37px] md:text-[43px]">{tr("Приложи. Оплати. Готово!","Телефонро гузор. Пардохт кун. Тайёр!","Tap. Pay. Done!")}</h1>
      <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">{tr("NFC-таблички для магазинов, кафе и услуг. Одна постоянная ссылка — разные банки и кассы.","Лавҳаҳои NFC барои мағоза ва хизматрасонӣ. Як пайванди доимӣ барои бонкҳо ва хазинаҳо.","NFC signs for stores and services. One permanent link for your banks and registers.")}</p>
      <div className="mt-5 flex flex-wrap gap-2.5">
@@ -49,18 +46,9 @@ export default function VizoraPayPage(){
    </div>)}
   </section>
   <section id="banks" className="rounded-2xl border border-slate-400/20 p-4 sm:p-5">
-   <div className="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 className="text-lg font-bold">{tr("Поддерживаемые банки","Бонкҳои дастрас","Available banks")}</h2><p className="mt-0.5 text-xs opacity-60">{tr("Выбираются при заказе или настройке кассы","Ҳангоми фармоиш ё танзими хазина интихоб мешаванд","Choose them when ordering or setting up a register")}</p></div>
-    <button type="button" aria-expanded={showBanks} aria-controls="pay-bank-directory" onClick={()=>setShowBanks(s=>!s)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/25 px-3 py-2 text-xs font-semibold hover:bg-slate-500/10">
-     {showBanks?tr("Свернуть","Пӯшидан","Show less"):tr("Все банки","Ҳамаи бонкҳо","All banks")} ({availableBanks.length})<ChevronDown size={15} className={showBanks?"rotate-180 transition":"transition"}/>
-    </button>
-   </div>
-   <div id="pay-bank-directory" className={`mt-3 grid gap-2 ${showBanks?"grid-cols-2 sm:grid-cols-3 lg:grid-cols-6":"grid-cols-3 sm:grid-cols-6"}`}>
-    {(showBanks?availableBanks:availableBanks.filter(b=>featured.includes(b.code))).map(b=><div key={b.code} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-slate-500/[.055] p-2 text-center sm:flex-row sm:text-left">
-     <BankLogo code={b.code} size={38}/><span className="line-clamp-2 text-[11px] font-semibold leading-tight sm:text-xs">{b.name}</span>
-    </div>)}
-   </div>
-   <p className="mt-3 flex items-center gap-1.5 text-[11px] opacity-60"><ShieldCheck size={13}/>{tr("Автозаполнение реквизитов зависит от банка. Непроверенные ссылки не используются.","Пуркунии худкор аз бонк вобаста аст.","Automatic bank prefill depends on verified links.")}</p>
+   <h2 className="text-lg font-bold">{tr("Банки для оплаты","Бонкҳо барои пардохт","Payment banks")}</h2>
+   <p className="mb-3 mt-0.5 text-xs opacity-60">{tr("Горят те, что уже работают. Остальные подключаем.","Равшанҳо аллакай кор мекунанд. Дигаронро пайваст мекунем.","The lit ones work now. We are connecting the rest.")}</p>
+   <BankPicker live={enabled??["dc","alif"]} soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Пока доступны","ба наздикӣ пайваст мешавад. Ҳоло дастрас","is coming soon. Available now")}/>
   </section>
   <div className="grid gap-3 sm:grid-cols-2">
    <Link to="/pay/order" className="group flex items-center gap-3 rounded-2xl border border-slate-400/20 p-4 transition hover:border-emerald-500/50 hover:bg-emerald-500/[.045]">

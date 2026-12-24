@@ -70,19 +70,13 @@
 .invites-workspace .inv-list .inv-ava,.invites-workspace .inv-list .inv-name,.invites-workspace .inv-list .inv-pill{grid-row:1!important;grid-column:auto!important}
 
 
-/* Admin mobile navigation: five priority tabs + accessible full three-line menu. */
+/* Admin mobile navigation: every section stays in the bottom bar, it scrolls sideways. */
 @media (max-width:720px) {
-  .admin-workspace-sidebar nav {
-    display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    width:100%;
-  }
-  .admin-workspace-sidebar nav > a:not(:nth-child(1)):not(:nth-child(3)):not(:nth-child(5)):not(:nth-child(8)):not(:last-child){
-    display:none!important;
-  }
-  .admin-workspace-sidebar { height:74px!important; padding:6px!important; }
-  .admin-workspace-sidebar nav > a{min-width:0!important;min-height:58px!important;padding:4px 2px!important;font-size:10px!important;text-align:center;gap:4px!important;}
-  .admin-workspace-sidebar nav > a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .admin-workspace-sidebar{height:74px!important;padding:6px!important}
+  .admin-workspace-sidebar nav{display:flex!important;gap:3px!important;width:100%;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .admin-workspace-sidebar nav::-webkit-scrollbar{display:none}
+  .admin-workspace-sidebar nav > a{flex:0 0 70px!important;min-width:70px!important;min-height:58px!important;padding:4px 2px!important;gap:4px!important;font-size:10px!important;text-align:center;scroll-snap-align:start}
+  .admin-workspace-sidebar nav > a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .admin-mobile-bar .admin-mobile-menu-trigger{
     margin-left:auto!important;display:flex!important;align-items:center;gap:6px;
     color:#dbedff;font-weight:800;

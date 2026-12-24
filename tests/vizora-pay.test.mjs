@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dcNextPaymentUrl } from "../src/lib/vizoraPay.ts";
+import { dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady } from "../src/lib/vizoraPay.ts";
 
 test("DC Next QR URL contains the supplied receiver without changing its digits",()=>{
  const url=new URL(dcNextPaymentUrl("9762000086987848"));
@@ -16,4 +16,15 @@ test("DC Next rejects malformed recipient identifiers",()=>{
  for(const bad of ["","12345","9762 000086987848","976200008698784x","1234567890123456789"]){
   assert.throws(()=>dcNextPaymentUrl(bad));
  }
+});
+
+test("recipient input is cleaned and checked per bank",()=>{
+ assert.equal(normalizeRecipient("dc","9762 0000 8698 7848"),"9762000086987848");
+ assert.equal(normalizeRecipient("alif","+992 900 11 22 33"),"900112233");
+ assert.equal(normalizeRecipient("alif","992112233"),"992112233");
+ assert.equal(recipientReady("dc","976200008698784"),false);
+ assert.equal(recipientReady("alif","90011223"),false);
+ assert.equal(formatRecipient("dc","9762000086987848"),"9762 0000 8698 7848");
+ assert.equal(formatRecipient("alif","900112233"),"900 11 22 33");
+ assert.equal(formatRecipient("alif","9001"),"900 1");
 });
