@@ -23,6 +23,7 @@ export default function VizoraPayOrderPage(){
  const [kind,setKind]=useState<Format>("stand");
  const [quantity,setQuantity]=useState(1);
  const [banks,setBanks]=useState<string[]>(["dc"]);
+ const [enabledBankCodes,setEnabledBankCodes]=useState<string[]|null>(null);
  const [bankOpen,setBankOpen]=useState(false);
  const [search,setSearch]=useState("");
  const searchRef=useRef<HTMLInputElement>(null);
@@ -40,6 +41,11 @@ export default function VizoraPayOrderPage(){
  useEffect(()=>{
   if(user)void api.merchants().then(setMerchants).catch(()=>{});
   void api.prices().then(setPrices).catch(()=>{});
+  void api.bankSettings().then(rows=>{
+   const available=rows.filter(row=>row.enabled).map(row=>row.code);
+   setEnabledBankCodes(available);
+   setBanks(previous=>{const filtered=previous.filter(code=>available.includes(code));return filtered.length?filtered:available.slice(0,1);});
+  }).catch(()=>setError(tr("Не удалось загрузить банки. Повторно откройте страницу.","Рӯйхати бонкҳо бор нашуд.","Could not load banks. Please reopen the page.")));
  },[user]);
  useEffect(()=>{if(profile?.phone)setContact(s=>s||profile.phone);},[profile?.phone]);
  useEffect(()=>{
@@ -53,12 +59,15 @@ export default function VizoraPayOrderPage(){
  },[bankOpen]);
  const perUnit=prices.find(p=>p.kind===kind)?.price_tjs??null;
  const total=perUnit===null?null:Number(perUnit)*quantity;
- const results=useMemo(()=>PAY_BANKS.filter(b=>b.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[search]);
- const selected=PAY_BANKS.filter(b=>banks.includes(b.code));
+ const availableBanks=PAY_BANKS.filter(b=>enabledBankCodes!==null&&enabledBankCodes.includes(b.code));
+ const results=useMemo(()=>PAY_BANKS.filter(b=>enabledBankCodes?.includes(b.code)&&b.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[search,enabledBankCodes]);
+ const selected=availableBanks.filter(b=>banks.includes(b.code));
  const toggle=(code:string)=>setBanks(old=>old.includes(code)?old.filter(v=>v!==code):[...old,code]);
  const isValidContact=/^[+()\d\s-]{7,25}$/.test(contact.trim());
  const placeOrder=async()=>{
   if(!user||busy)return;
+  if(enabledBankCodes===null){setError(tr("Банки ещё не загружены.","Бонкҳо ҳанӯз бор нашудаанд.","Banks are still loading."));return;}
+  if(banks.some(code=>!enabledBankCodes.includes(code))){setError(tr("Один из банков временно недоступен. Выберите другие банки.","Яке аз бонкҳо дастрас нест.","A bank is unavailable; please select another."));return;}
   if(banks.length===0){setBankOpen(true);setExtraError(tr("Выберите хотя бы один банк.","Камаш як бонкро интихоб кунед.","Select at least one bank."));return;}
   if(!isValidContact){setError(tr("Укажите действительный номер телефона.","Рақами телефони дурустро ворид кунед.","Enter a valid contact number."));return;}
   setBusy(true);setError("");setExtraError("");
@@ -112,7 +121,7 @@ export default function VizoraPayOrderPage(){
      <div className="space-y-2.5 text-sm"><div className="flex justify-between gap-3"><span className="opacity-65">{tr("Товар","Мол","Product")}</span><b className="text-right">{formats.find(f=>f.code===kind)?.[language]}</b></div><div className="flex justify-between gap-3"><span className="opacity-65">{tr("Количество","Миқдор","Quantity")}</span><b>× {quantity}</b></div><div className="flex justify-between gap-3"><span className="opacity-65">{tr("Банки","Бонкҳо","Banks")}</span><b>{banks.length}</b></div></div>
      <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-slate-400/20 pt-4"><span className="text-sm font-semibold">{tr("Итого","Ҳамагӣ","Total")}</span><strong className="text-lg font-black">{total===null?tr("По запросу","Бо дархост","On request"):`${total.toLocaleString("ru-RU")} ${tr("сом.","сом.","TJS")}`}</strong></div>
      <p className="mt-1 text-[11px] opacity-60">{tr("Окончательная цена подтверждается менеджером.","Нархи ниҳоиро менеҷер тасдиқ мекунад.","Final price confirmed by the manager.")}</p>
-     {user?<button type="button" onClick={()=>void placeOrder()} disabled={busy||!banks.length} className={`${primary} mt-4 w-full`}>{busy?tr("Отправляем…","Фиристода мешавад…","Submitting…"):tr("Отправить заказ","Фармоиш додан","Submit order")}<ArrowRight size={16}/></button>:<Link to="/login" state={{from:"/pay/order"}} className={`${primary} mt-4 w-full`}>{tr("Войти и оформить","Ворид шудан ва фармоиш додан","Sign in to order")}<ArrowRight size={16}/></Link>}
+     {user?<button type="button" onClick={()=>void placeOrder()} disabled={busy||!banks.length||enabledBankCodes===null} className={`${primary} mt-4 w-full`}>{busy?tr("Отправляем…","Фиристода мешавад…","Submitting…"):tr("Отправить заказ","Фармоиш додан","Submit order")}<ArrowRight size={16}/></button>:<Link to="/login" state={{from:"/pay/order"}} className={`${primary} mt-4 w-full`}>{tr("Войти и оформить","Ворид шудан ва фармоиш додан","Sign in to order")}<ArrowRight size={16}/></Link>}
      {!user&&<p className="mt-2 text-center text-[11px] opacity-65">{tr("Для отправки нужен аккаунт Vizora.","Барои фармоиш ҳисоби Vizora лозим аст.","A Vizora account is required to submit.")}</p>}
     </section>
     <div className="flex items-start gap-2 rounded-xl bg-emerald-500/[.055] p-3 text-[11px] leading-relaxed opacity-75"><ShieldCheck size={17} className="shrink-0 text-emerald-500"/>{tr("Данные карты не нужны. Vizora Pay не списывает деньги.","Маълумоти корти шумо лозим нест. Vizora Pay маблағро намегирад.","No card data needed. Vizora Pay does not charge your account.")}</div>
@@ -122,7 +131,7 @@ export default function VizoraPayOrderPage(){
   {bankOpen&&<div className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={e=>{if(e.target===e.currentTarget)setBankOpen(false);}}>
    <section role="dialog" aria-modal="true" aria-label={tr("Выбор банков","Интихоби бонкҳо","Choose banks")} className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[26px] bg-[var(--background,#111b2b)] shadow-2xl sm:max-h-[82vh] sm:rounded-[24px]" style={{background:"var(--surface, #fff)",color:"var(--ink, #122137)"}}>
     <header className="flex items-center justify-between gap-2 border-b border-slate-400/15 p-4"><div><h2 className="text-lg font-bold">{tr("Выберите банки","Бонкҳоро интихоб кунед","Choose banks")}</h2><p className="text-xs opacity-60">{tr(`Отмечено: ${banks.length}`,`Интихоб: ${banks.length}`,`Selected: ${banks.length}`)}</p></div><button type="button" className="rounded-lg p-2 hover:bg-slate-500/10" onClick={()=>setBankOpen(false)} aria-label={tr("Закрыть","Пӯшидан","Close")}><X size={22}/></button></header>
-    <div className="border-b border-slate-400/15 px-4 py-3"><label className="flex items-center gap-2 rounded-xl border border-slate-400/25 px-3"><Search size={18} className="opacity-50"/><input ref={searchRef} className="w-full bg-transparent py-3 text-sm outline-none" placeholder={tr("Поиск банка","Ҷустуҷӯи бонк","Search banks")} value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="mt-2 flex justify-between"><button type="button" onClick={()=>setBanks(PAY_BANKS.map(b=>b.code))} className="text-xs font-semibold text-emerald-600">{tr("Выбрать все","Ҳамаро интихоб кардан","Select all")}</button><button type="button" onClick={()=>setBanks([])} className="text-xs opacity-60">{tr("Сбросить","Тоза кардан","Clear")}</button></div></div>
+    <div className="border-b border-slate-400/15 px-4 py-3"><label className="flex items-center gap-2 rounded-xl border border-slate-400/25 px-3"><Search size={18} className="opacity-50"/><input ref={searchRef} className="w-full bg-transparent py-3 text-sm outline-none" placeholder={tr("Поиск банка","Ҷустуҷӯи бонк","Search banks")} value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="mt-2 flex justify-between"><button type="button" onClick={()=>setBanks(availableBanks.map(b=>b.code))} className="text-xs font-semibold text-emerald-600">{tr("Выбрать все","Ҳамаро интихоб кардан","Select all")}</button><button type="button" onClick={()=>setBanks([])} className="text-xs opacity-60">{tr("Сбросить","Тоза кардан","Clear")}</button></div></div>
     <div className="grid flex-1 grid-cols-2 gap-2 overflow-y-auto p-4 sm:grid-cols-3">{results.map(b=><button type="button" key={b.code} aria-pressed={banks.includes(b.code)} onClick={()=>toggle(b.code)} className={`relative flex min-w-0 items-center gap-2 rounded-xl border p-2.5 text-left transition ${banks.includes(b.code)?"border-emerald-500 bg-emerald-500/10":"border-slate-400/20"}`}><BankLogo code={b.code} size={38}/><span className="min-w-0 break-words text-xs font-semibold leading-tight">{b.name}</span>{banks.includes(b.code)&&<Check size={13} className="absolute right-1.5 top-1 text-emerald-600"/>}</button>)}</div>
     {extraError&&<p role="alert" className="px-4 text-xs text-rose-500">{extraError}</p>}
     <footer className="border-t border-slate-400/15 bg-slate-500/[.04] p-4"><button type="button" className={`${primary} w-full`} onClick={()=>{if(!banks.length){setExtraError(tr("Выберите хотя бы один банк.","Камаш як бонк интихоб кунед.","Select at least one bank."));return;}setBankOpen(false);setExtraError("");}}>{tr("Готово","Тайёр","Done")} · {banks.length}<Check size={18}/></button></footer>
