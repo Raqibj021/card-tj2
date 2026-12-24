@@ -13,6 +13,11 @@ export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;veri
  {code:"freedom",name:"Freedom Bank",verified:false},{code:"vasl",name:"Васл",verified:false}
 ];
 export type PayBankCode = string;
+export type BankSetting = {code:string;enabled:boolean;updated_at:string};
+export async function getPayBankSettings():Promise<BankSetting[]>{
+ const {data,error}=await client().from("pay_bank_settings").select("code,enabled,updated_at");
+ if(error)throw error;return (data??[]) as BankSetting[];
+}
 export type Merchant = {id:string;name:string;description:string;status:string;review_note:string};
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
@@ -34,6 +39,7 @@ async function mutate<T>(table:PayTable,method:"insert"|"update"|"delete",value:
  if(result.error)throw result.error;return (result.data??null) as T|null;
 }
 export const payRepository={
+ bankSettings:getPayBankSettings,
  merchants:()=>select<Merchant>("pay_merchants"),
  branches:()=>select<Branch>("pay_branches"),
  registers:()=>select<Register>("pay_registers"),
@@ -68,6 +74,8 @@ export const payRepository={
  }
 };
 export const payAdminRepository={
+ bankSettings:async()=>{const {data,error}=await client(true).from("pay_bank_settings").select("code,enabled,updated_at");if(error)throw error;return (data??[]) as BankSetting[];},
+ setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
  pendingCount:async()=>{const {count,error}=await client(true).from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new");if(error)throw error;return count??0;},
  latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
  merchants:()=>select<Merchant>("pay_merchants",true),
