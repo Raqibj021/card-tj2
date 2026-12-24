@@ -47,6 +47,7 @@ import InviteFriendsPage from "./pages/InviteFriendsPage";
 import ClaimCardPage from "./pages/ClaimCardPage";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 
+const VizoraPayDashboard = lazy(() => import("./pages/VizoraPayDashboard"));
 const VizoraPayPage = lazy(() => import("./pages/VizoraPayPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
@@ -115,6 +116,7 @@ export default function App() {
       {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
       <Routes location={modalCard ? background : location}>
+        <Route path="/pay/dashboard" element={<ProtectedRoute><Suspense fallback={<div aria-busy="true" />}><VizoraPayDashboard /></Suspense></ProtectedRoute>} />
         <Route path="/pay" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPage /></Suspense>} />
         <Route path="/telegram" element={<MiniHome />} />
         <Route path="/" element={inside ? <Navigate to="/telegram" replace /> : <HomePage />} />
