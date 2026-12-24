@@ -10,10 +10,12 @@ import {
   Settings2,
   ShieldCheck,
   ShoppingBag,
-  QrCode
+  QrCode,
+  Menu,
+  X
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import BrandLogo from "../BrandLogo";
 import { payAdminRepository } from "../../lib/payRepository";
 import { useAdminAuth } from "../../context/AdminAuthContext";
@@ -48,6 +50,9 @@ export default function AdminShell({
   compact?: boolean;
 }) {
   const { profile, signOut } = useAdminAuth();
+  const location = useLocation();
+  const [mobileMenuOpen,setMobileMenuOpen] = useState(false);
+  useEffect(()=>setMobileMenuOpen(false),[location.pathname]);
   const [counts, setCounts] = useState(emptyAdminNavCounts);
   const [payPending, setPayPending] = useState(0);
   const refreshCounts = useCallback(async () => {const [next,pay]=await Promise.all([adminNotificationRepository.counts(),payAdminRepository.pendingCount().catch(()=>0)]);setCounts(next);setPayPending(pay);}, []);
@@ -99,8 +104,10 @@ export default function AdminShell({
         <div className="admin-mobile-bar">
           <Link to="/admin" aria-label="Vizora Admin"><BrandLogo light festive={false} /></Link>
           <span>ADMIN</span>
-          <button type="button" onClick={() => void signOut()}><LogOut size={20} /><span>Выйти</span></button>
+          <button type="button" className="admin-mobile-menu-trigger" aria-label={mobileMenuOpen?"Закрыть разделы":"Открыть разделы"} aria-expanded={mobileMenuOpen} aria-controls="vizora-admin-mobile-drawer" onClick={()=>setMobileMenuOpen(value=>!value)}>{mobileMenuOpen?<X size={20}/>:<Menu size={20}/>}<span>Меню</span></button>
+          <button type="button" className="admin-mobile-logout" onClick={() => void signOut()}><LogOut size={20} /><span>Выйти</span></button>
         </div>
+        {mobileMenuOpen&&<div id="vizora-admin-mobile-drawer" className="admin-mobile-drawer-backdrop" onClick={event=>{if(event.target===event.currentTarget)setMobileMenuOpen(false);}}><nav className="admin-mobile-drawer" aria-label="Все разделы управления"><strong className="admin-mobile-drawer-title">Разделы Vizora</strong>{navigation.map(({to,label,icon:Icon})=><NavLink key={to} to={to} onClick={()=>setMobileMenuOpen(false)} className={({isActive})=>isActive?"admin-mobile-drawer-link selected":"admin-mobile-drawer-link"}><Icon size={19}/>{label}</NavLink>)}<NavLink to="/admin/pay" onClick={()=>setMobileMenuOpen(false)} className={({isActive})=>isActive?"admin-mobile-drawer-link selected":"admin-mobile-drawer-link"}><QrCode size={19}/>Vizora Pay{payPending>0&&<b className="admin-nav-badge">{payPending}</b>}</NavLink></nav></div>}
         <header className="admin-workspace-header">
           <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
           <div className="admin-workspace-actions">{actions}<AdminCardSound /><Link to="/" target="_blank" className="admin-open-site">Открыть сайт</Link></div>
