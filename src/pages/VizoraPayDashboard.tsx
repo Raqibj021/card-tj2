@@ -19,12 +19,16 @@ export default function VizoraPayDashboard(){
  const [merchantName,setMerchantName]=useState(""),[branchName,setBranchName]=useState(""),[branchAddress,setBranchAddress]=useState("");
  const [registerName,setRegisterName]=useState("Касса 1"),[branchId,setBranchId]=useState("");
  const [bank,setBank]=useState("dc"),[recipient,setRecipient]=useState(""),[qr,setQr]=useState("");
+ const [enabledBankCodes,setEnabledBankCodes]=useState<string[]|null>(null);
  const [message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [activeTab,setActiveTab]=useState<"registers"|"branches"|"orders"|"history">("registers");
  const ru=language==="ru",tj=language==="tj";
  const tr=(r:string,t:string,e:string)=>ru?r:tj?t:e;
  const load=useCallback(async()=>{
-  const [m,b,r,w,o,h]=await Promise.all([api.merchants(),api.branches(),api.registers(),api.wallets(),api.orders(),api.events()]);
+  const [m,b,r,w,o,h,settings]=await Promise.all([api.merchants(),api.branches(),api.registers(),api.wallets(),api.orders(),api.events(),api.bankSettings()]);
+  const enabled=settings.filter(item=>item.enabled).map(item=>item.code);
+  setEnabledBankCodes(enabled);
+  setBank(old=>enabled.includes(old)?old:enabled[0]??"");
   setMerchants(m);setBranches(b);setRegisters(r);setWallets(w);setOrders(o);setEvents(h);
   setMerchantId(old=>m.some(x=>x.id===old)?old:m[0]?.id??"");
   setRegisterId(old=>r.some(x=>x.id===old)?old:r[0]?.id??"");
@@ -38,6 +42,7 @@ export default function VizoraPayDashboard(){
  const merchantBranches=branches.filter(x=>x.merchant_id===merchantId);
  const merchantRegisters=registers.filter(x=>x.merchant_id===merchantId);
  const selectedRegister=registers.find(x=>x.id===registerId&&x.merchant_id===merchantId);
+ const enabledBanks=PAY_BANKS.filter(b=>enabledBankCodes?.includes(b.code));
  const currentWallets=wallets.filter(x=>x.register_id===selectedRegister?.id).sort((a,b)=>a.sort_order-b.sort_order);
  const publicUrl=selectedRegister?`${window.location.origin}/pay/m/${selectedRegister.slug}`:"";
  useEffect(()=>{let alive=true;if(!publicUrl){setQr("");return;}void QRCode.toDataURL(publicUrl,{width:420,margin:2,errorCorrectionLevel:"H"}).then(v=>{if(alive)setQr(v);}).catch(()=>setQr(""));return()=>{alive=false;};},[publicUrl]);
@@ -82,9 +87,9 @@ export default function VizoraPayDashboard(){
      <div className="space-y-4">
       <h3 className="font-semibold">{tr("Банки и кошельки","Бонкҳо ва ҳамёнҳо","Banks and wallets")}</h3>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-       <select className={field} value={bank} onChange={e=>setBank(e.target.value)}>{PAY_BANKS.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select>
+       <select className={field} value={bank} onChange={e=>setBank(e.target.value)}>{enabledBanks.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select>
        <input className={field} maxLength={80} placeholder={tr("Номер получателя","Рақами қабулкунанда","Recipient")} value={recipient} onChange={e=>setRecipient(e.target.value)}/>
-       <button disabled={busy||!recipient.trim()||currentWallets.some(w=>w.bank_code===bank)} className={action} onClick={()=>void run(async()=>{await api.saveWallet(selectedRegister.id,bank,recipient.trim(),currentWallets.length);setRecipient("");},tr("Кошелёк добавлен. Повторная проверка","Ҳамён илова шуд","Wallet added, pending review"))}><Plus size={18}/></button>
+       <button disabled={busy||!recipient.trim()||!bank||!enabledBankCodes?.includes(bank)||currentWallets.some(w=>w.bank_code===bank)} className={action} onClick={()=>void run(async()=>{await api.saveWallet(selectedRegister.id,bank,recipient.trim(),currentWallets.length);setRecipient("");},tr("Кошелёк добавлен. Повторная проверка","Ҳамён илова шуд","Wallet added, pending review"))}><Plus size={18}/></button>
       </div>
       <p className="text-xs opacity-70">{tr("Для банков без проверенной прямой ссылки номер копируется покупателем вручную.","Барои бонкҳои бе пайванди санҷидашуда рақам нусхабардорӣ мешавад.","For banks without a tested link, customers copy the recipient manually.")}</p>
       {currentWallets.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-400/20 p-3 text-sm">
