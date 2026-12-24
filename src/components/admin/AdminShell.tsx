@@ -9,11 +9,13 @@ import {
   Megaphone,
   Settings2,
   ShieldCheck,
-  ShoppingBag
+  ShoppingBag,
+  QrCode
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import BrandLogo from "../BrandLogo";
+import { payAdminRepository } from "../../lib/payRepository";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { adminCountsChangedEvent, adminNotificationRepository, emptyAdminNavCounts } from "../../lib/adminNotificationRepository";
 import "./AdminTypography.css";
@@ -47,7 +49,8 @@ export default function AdminShell({
 }) {
   const { profile, signOut } = useAdminAuth();
   const [counts, setCounts] = useState(emptyAdminNavCounts);
-  const refreshCounts = useCallback(async () => setCounts(await adminNotificationRepository.counts()), []);
+  const [payPending, setPayPending] = useState(0);
+  const refreshCounts = useCallback(async () => {const [next,pay]=await Promise.all([adminNotificationRepository.counts(),payAdminRepository.pendingCount().catch(()=>0)]);setCounts(next);setPayPending(pay);}, []);
 
   useEffect(() => {
     if (window.location.pathname.startsWith("/admin/cards")) void adminNotificationRepository.markSeen("cards");
@@ -83,6 +86,7 @@ export default function AdminShell({
               <Icon size={18} /><span>{label}</span>{count && counts[count] > 0 && <b className="admin-nav-badge">{counts[count] > 99 ? "99+" : counts[count]}</b>}
             </NavLink>
           ))}
+          <NavLink to="/admin/pay"><QrCode size={18}/><span>Vizora Pay</span>{payPending>0&&<b className="admin-nav-badge">{payPending>99?"99+":payPending}</b>}</NavLink>
         </nav>
         <div className="admin-workspace-account">
           <span>{profile?.fullName?.slice(0, 1).toUpperCase() || "A"}</span>

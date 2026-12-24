@@ -2,6 +2,7 @@ import { BellRing, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { adminNotificationRepository, adminRefreshCardsEvent, signalAdminCountsChanged } from "../../lib/adminNotificationRepository";
+import { payAdminRepository } from "../../lib/payRepository";
 import "./AdminCardSound.css";
 
 // Audio survives route changes. A new browser session requires a user gesture.
@@ -9,6 +10,8 @@ let context: AudioContext | null = null;
 let soundEnabled = false;
 let previousIds: Set<string> | null = null;
 let baseline = "";
+let previousPayIds: Set<string> | null = null;
+let payBaseline = "";
 
 function chime() {
   if (!context || context.state !== "running") return;
@@ -32,6 +35,7 @@ function chime() {
 export default function AdminCardSound() {
   const [enabled, setEnabled] = useState(soundEnabled);
   const [notice, setNotice] = useState(false);
+  const [payNotice, setPayNotice] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -43,20 +47,25 @@ export default function AdminCardSound() {
       if (fetching) return;
       fetching = true;
       try {
-        const cards = await adminNotificationRepository.latestCards();
+        const [cards,orders] = await Promise.all([adminNotificationRepository.latestCards(),payAdminRepository.latestOrders()]);
         if (cancelled) return;
         const hasNew = previousIds !== null && cards.some(card => !previousIds!.has(card.id) && card.createdAt >= baseline);
+        const hasNewPay = previousPayIds !== null && orders.some(order => !previousPayIds!.has(order.id) && order.created_at >= payBaseline);
+        if (previousPayIds === null) payBaseline = orders[0]?.created_at ?? "";
+        previousPayIds ??= new Set();
+        orders.forEach(order => previousPayIds!.add(order.id));
         if (previousIds === null) baseline = cards[0]?.createdAt ?? "";
         previousIds ??= new Set();
         cards.forEach(card => previousIds!.add(card.id));
         setError("");
-        if (hasNew) {
+        if (hasNew || hasNewPay) {
           if (context?.state !== "running") {
             soundEnabled = false;
             setEnabled(false);
             setError("Браузер приостановил звук. Включите его снова.");
           } else chime();
-          setNotice(true);
+          if (hasNew) setNotice(true);
+          if (hasNewPay) setPayNotice(true);
           signalAdminCountsChanged();
         }
       } catch {
@@ -93,11 +102,12 @@ export default function AdminCardSound() {
 
   return <div className="admin-card-sound">
     <button type="button" className="admin-toolbar-button" aria-pressed={enabled} disabled={busy} onClick={() => void toggle()}
-      title="Звук о новых визитках работает, пока открыта админка. После перезагрузки включите его снова.">
+      title="Звук новых визиток и заказов Vizora Pay действует, пока открыта админка. После перезагрузки включите его снова.">
       {enabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
       <span className="admin-btn-label">{enabled ? "Звук включён" : "Включить звук"}</span>
     </button>
     {error && <small role="status">{error}</small>}
+    {payNotice && <div className="admin-new-card-toast" role="status"><BellRing size={21}/><div><strong>Новый заказ Vizora Pay</strong><Link to="/admin/pay" onClick={()=>setPayNotice(false)}>Открыть заказы</Link></div><button type="button" aria-label="Скрыть уведомление о заказе" onClick={()=>setPayNotice(false)}><X size={17}/></button></div>}
     {notice && <div className="admin-new-card-toast" role="status">
       <BellRing size={21} />
       <div><strong>Появились новые визитки</strong><Link to="/admin/cards" onClick={() => { setNotice(false); window.dispatchEvent(new Event(adminRefreshCardsEvent)); }}>Открыть раздел визиток</Link></div>
