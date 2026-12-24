@@ -9,7 +9,8 @@ import {
   Megaphone,
   Settings2,
   ShieldCheck,
-  ShoppingBag
+  ShoppingBag,
+  QrCode
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
@@ -28,6 +29,7 @@ const navigation = [
   { to: "/admin/moderation", label: "Проверки", icon: ShieldCheck, count: "moderation" as const },
   { to: "/admin/payments", label: "Оплаты", icon: Banknote, count: "payments" as const },
   { to: "/admin/commerce", label: "Заказы", icon: ShoppingBag, count: "services" as const },
+  { to: "/admin/pay", label: "Vizora Pay", icon: QrCode },
   { to: "/admin/support", label: "Поддержка", icon: Headphones, count: "support" as const },
   { to: "/admin/promo-posts", label: "Посты акции", icon: Megaphone }
 ];
