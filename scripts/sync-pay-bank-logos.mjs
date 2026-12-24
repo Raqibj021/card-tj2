@@ -12,7 +12,7 @@ const bankiRoot="https://banki.tj/Content/logo/";
 const npmRoot="https://npm.tj/en/members";
 const records=[
  {code:"humo",match:["humo"],files:["humo.PNG","humo.png"]},
- {code:"eskhata",match:["eskhata","eshkata","eskhat"],files:["eshata.png","esxata.PNG","eskhata.png","eshkata.png"],official:["https://cis.visa.com/dam/VCOM/regional/cemea/genericcis/tajikistan/bank-logos/eskhata-bank-logo-800x450.png"]},
+ {code:"eskhata",match:["eskhata","eshkata","eskhat"],refresh:true,files:["eshata.png","esxata.PNG","eskhata.png","eshkata.png"],official:["https://cis.visa.com/dam/VCOM/regional/cemea/genericcis/tajikistan/bank-logos/eskhata-bank-logo-800x450.png"]},
  {code:"amonat",match:["amonat","ammonat"],files:["amonatbank.png","amonatt.PNG","amb.PNG"]},
  {code:"orien",match:["oriyon","orien","orion"],files:["oriyonbank.png","oriyon.png","orienbank.png","orionbank.png"]},
  {code:"spitamen",match:["spitamen"],files:["spitamen.png","spitamen.PNG","spitamenbank.png"],official:["https://www.spitamenbank.tj/local/templates/sb-main-template/files/brand/logos/horizontal/svg/logo-horizontal-tj.svg"]},
@@ -25,7 +25,7 @@ const records=[
  {code:"development",match:["development bank","banki rushd","банк развития"],files:["bank_razvitiya_tj.png","Bonki rushdi Tojikiston.jpg"]},
  {code:"active",match:["activbank","active bank"],files:["activbank.png"]},
  {code:"tejarat",match:["tejarat","тиджорат"],files:["tejarat.png","tijorat.png"],official:["https://themoney.tj/api/media/file/tejarat-bank-iri-branch.png"]},
- {code:"freedom",match:["freedom"],files:["freedom.png","freedombank.png"],official:["https://dif.tj/wp-content/uploads/2024/11/Logo-Fridom-2-1.jpg"]},
+ {code:"freedom",match:["freedom"],files:["freedom.png","freedombank.png"],official:["https://gofortravel.ru/wp-content/uploads/other/mastercard/freedom-finance-bank-logo.jpg","https://dif.tj/wp-content/uploads/2024/11/Logo-Fridom-2-1.jpg"]},
  {code:"vasl",match:["vasl"],files:["Васл_лого.jpg","vasl.png","vaslbank.png"]}
 ];
 
@@ -63,17 +63,18 @@ console.log("Member logo images found:",npmImages.length);
 let saved=0;
 for(const record of records){
  const knownLocal=(await fs.readdir(dir)).some(n=>n.startsWith(record.code+"."));
- if(knownLocal){console.log("SKIP, already local",record.code);continue;}
+ if(knownLocal&&!record.refresh){console.log("SKIP, already local",record.code);continue;}
  const candidates=[...(record.official??[])];
- for(const file of record.files){
+ if(knownLocal&&record.refresh)console.log("REFRESH official original only",record.code);
+ if(!(knownLocal&&record.refresh))for(const file of record.files){
   const item=listed.find(n=>n.toLowerCase()===file.toLowerCase())??file;
   candidates.push(new URL(encodeURIComponent(decodeURIComponent(item)),bankiRoot).href);
  }
- for(const item of npmImages){
+ if(!(knownLocal&&record.refresh))for(const item of npmImages){
   if(record.match.some(n=>item.alt.includes(n)))candidates.push(new URL(item.src,npmRoot).href);
  }
  // Prefer recognizably matching filenames discovered in the banking directory.
- for(const file of listed){
+ if(!(knownLocal&&record.refresh))for(const file of listed){
   const stripped=file.toLowerCase().replace(/[^a-z0-9]/g,"");
   if(record.match.some(n=>n.replace(/[^a-z0-9]/g,"")===stripped.replace(/(png|jpg|jpeg|webp|svg)$/,""))){
    candidates.push(new URL(encodeURIComponent(file),bankiRoot).href);
@@ -83,7 +84,7 @@ for(const record of records){
  for(const candidate of [...new Set(candidates)]){
   try{
    const url=new URL(candidate);
-   if(url.protocol!=="https:"||!["banki.tj","npm.tj","www.npm.tj","www.spitamenbank.tj","themoney.tj","dif.tj","cis.visa.com"].includes(url.hostname))continue;
+   if(url.protocol!=="https:"||!["banki.tj","npm.tj","www.npm.tj","www.spitamenbank.tj","themoney.tj","dif.tj","cis.visa.com","gofortravel.ru"].includes(url.hostname))continue;
    const response=await fetchSafe(url.href,9500);
    const bytes=Buffer.from(await response.arrayBuffer());
    const ext=validate(bytes,response.headers.get("content-type")??"");
