@@ -1,0 +1,11 @@
+import { Link } from "react-router";
+import { useApp } from "../context/AppContext";
+import { Wallet, Store, QrCode, CreditCard, History, ShieldCheck, Star, Contact, ShoppingBag } from "lucide-react";
+export const payBanks = ["DC Next","Alif","Humo","Эсхата","Амонатбанк","Ориёнбанк","Спитамен","Арванд","IBT","Саноатсодиротбонк","Тавхидбанк","Коммерцбанк","Имон Интернешнл","Финка"];
+export default function VizoraPayDashboard(){
+ const {language}=useApp();
+ const ru=language==="ru",tj=language==="tj";
+ const labels=ru?["Банки и кошельки","Филиалы и кассы","QR-коды","NFC-таблички","История изменений","Проверка и блокировка","Отзывы Google","Цифровая визитка","Заказы"]:tj?["Бонкҳо ва ҳамёнҳо","Филиалҳо ва хазинаҳо","QR-кодҳо","Лавҳаҳои NFC","Таърихи тағйирот","Санҷиш ва бастан","Шарҳҳои Google","Варақаи рақамӣ","Фармоишҳо"]:["Banks and wallets","Branches and registers","QR codes","NFC signs","Change history","Verification and blocking","Google reviews","Digital card","Orders"];
+ const icons=[Wallet,Store,QrCode,CreditCard,History,ShieldCheck,Star,Contact,ShoppingBag];
+ return <main className="mx-auto max-w-5xl px-4 py-8 space-y-6"><section className="rounded-3xl bg-[#071b35] text-white p-6"><h1 className="text-3xl font-bold">VIZORA <span className="text-emerald-400">PAY</span></h1><p className="mt-2">{ru?"Кабинет бизнеса":tj?"Ҳисоби тиҷоратӣ":"Business dashboard"}</p><Link to="/pay" className="inline-block mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-white">{ru?"Конструктор таблички":tj?"Интихоби лавҳа":"Sign configurator"}</Link></section><div className="grid grid-cols-2 md:grid-cols-3 gap-3">{labels.map((label,i)=>{const Icon=icons[i];return <div key={label} className="rounded-2xl border border-slate-400/30 p-4"><Icon className="text-emerald-500 mb-3"/><h2 className="font-semibold">{label}</h2>{i===0?<Link to="/pay#banks" className="text-blue-500 text-sm">{ru?"Каталог и тест":tj?"Феҳрист ва санҷиш":"Catalog and test"}</Link>:<p className="text-xs opacity-60">{ru?"В разработке":tj?"Дар таҳия":"In development"}</p>}</div>})}</div><Link to="/dashboard" className="text-sm underline">{ru?"Личный кабинет Vizora":tj?"Ҳисоби шахсии Vizora":"Vizora account"}</Link></main>;
+}
