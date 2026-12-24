@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Activity, ArrowUpRight, Ban, CheckCircle2, Clock3, Copy, CreditCard, FileText, Landmark, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, WalletCards } from "lucide-react";
+import { Activity, ArrowUpRight, Ban, CheckCircle2, Copy, CreditCard, FileText, Landmark, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, WalletCards } from "lucide-react";
 import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
 import { PAY_BANKS, payAdminRepository as api, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent } from "../lib/payRepository";
@@ -41,12 +41,10 @@ export default function AdminVizoraPayPage(){
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
- const [expanded,setExpanded]=useState<string|null>(null);
 
  const load=useCallback(async()=>{
   const tasks=[api.merchants(),api.registers(),api.wallets(),api.orders(),api.prices(),api.events()] as const;
   const results=await Promise.allSettled(tasks);
-  const update=[setMerchants,setRegisters,setWallets,setOrders,setPrices,setEvents] as const;
   // Each section loads independently: an error in one tab never hides orders or prices.
   for(let i=0;i<results.length;i++){
    const item=results[i];
@@ -59,13 +57,12 @@ export default function AdminVizoraPayPage(){
     if(i===5)setEvents(item.value as PayEvent[]);
    }
   }
-  void update;
   const failures=results.map((x,i)=>x.status==="rejected"?`${["Бизнесы","Кассы","Кошельки","Заказы","Цены","История"][i]}: ${x.reason instanceof Error?x.reason.message:String(x.reason)}`:"").filter(Boolean);
   setError(failures.join("; "));
   setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
- useEffect(()=>{setPage(1);setExpanded(null);setQuery("");setFilter("all");},[tab]);
+ useEffect(()=>{setPage(1);setQuery("");},[tab]);
  const execute=async(fn:()=>Promise<unknown>,success="Сохранено")=>{
   if(busy)return;
   setBusy(true);setError("");setMessage("");
@@ -114,7 +111,7 @@ export default function AdminVizoraPayPage(){
     ].map(card=><button type="button" key={card.label} onClick={()=>{setTab(card.tab);setFilter(card.label==="Активные NFC-кассы"?"active":card.tab==="orders"?"new":"pending");}} className="rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-sky-300"><span className="block text-[11px] font-semibold text-slate-500">{card.label}</span><b className="mt-2 block text-2xl text-slate-900">{card.value}</b></button>)}
    </section>
 
-   <nav aria-label="Разделы Vizora Pay" className="flex gap-1.5 overflow-x-auto rounded-xl bg-white p-2 shadow-sm">{tabs.map(x=>{const Icon=x.icon;return <button type="button" key={x.id} aria-current={tab===x.id?"page":undefined} onClick={()=>setTab(x.id)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${tab===x.id?"bg-[#0f365d] text-white":"text-slate-600 hover:bg-slate-100"}`}><Icon size={15}/>{x.title}{x.id in count&&count[x.id]>0&&<span className="rounded-full bg-rose-600 px-1.5 text-[10px] text-white">{count[x.id]}</span>}</button>})}</nav>
+   <nav aria-label="Разделы Vizora Pay" className="flex gap-1.5 overflow-x-auto rounded-xl bg-white p-2 shadow-sm">{tabs.map(x=>{const Icon=x.icon;return <button type="button" key={x.id} aria-current={tab===x.id?"page":undefined} onClick={()=>{setTab(x.id);setFilter("all");}} className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${tab===x.id?"bg-[#0f365d] text-white":"text-slate-600 hover:bg-slate-100"}`}><Icon size={15}/>{x.title}{x.id in count&&count[x.id]>0&&<span className="rounded-full bg-rose-600 px-1.5 text-[10px] text-white">{count[x.id]}</span>}</button>})}</nav>
 
    {tab==="overview"&&<section className="grid gap-3 md:grid-cols-2">
     <div className={shell}><h2 className="font-bold text-slate-900">Требуют внимания</h2><p className="mb-4 mt-1 text-xs text-slate-500">Новые обращения отображаются здесь сразу после загрузки.</p><div className="space-y-2">{[
