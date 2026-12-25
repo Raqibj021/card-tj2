@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, UserRound, Wallet, ShoppingBag, ShieldCheck, X } from "lucide-react";
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import BankPicker from "../components/pay/BankPicker";
 import DcRecipientGuide from "../components/pay/DcRecipientGuide";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
-import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
+import "../components/pay/pay-order.css";
 
 const types:{code:PayKind;icon:typeof CreditCard;ru:string;tj:string;en:string}[]=[
  {code:"stand",icon:QrCode,ru:"Настольная табличка",tj:"Лавҳаи рӯимизӣ",en:"Desk stand"},
@@ -76,18 +77,18 @@ export default function VizoraPayOrderPage(){
  };
 
 
- return <main className="vpo">
-  <header className="vpo-head"><Link to="/pay"><ArrowLeft size={16}/><VizoraPayBrand tone="auto" className="h-6"/></Link><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><p>{tr("Покупатель приложит телефон и сразу попадёт на оплату вам.","Харидор телефонро мегузорад ва дарҳол ба пардохти шумо мегузарад.","Customers tap their phone and go straight to paying you.")}</p></header>
+ return <main className="vpo vpo-order">
+  <header className="vpo-head vpo-order-hero"><div className="vpo-hero-top"><VizoraPayBrand/><Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link></div><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><p>{tr("Покупатель приложит телефон и сразу попадёт на оплату вам.","Харидор телефонро мегузорад ва дарҳол ба пардохти шумо мегузарад.","Customers tap their phone and go straight to paying you.")}</p><div className="vpo-order-progress">{[{label:tr("Таблички","Лавҳаҳо","Signs"),done:total>0},{label:tr("Банки","Бонкҳо","Banks"),done:banks.length>0&&banks.every(b=>recipientReady(b,form.wallets[b]??""))},{label:tr("Контакты","Тамос","Contact"),done:!!(merchantId||form.business.trim().length>=2)&&/^[-+() \d]{7,25}$/.test(form.contact.trim())}].map((s,i)=><span key={i} className={s.done?"done":""}><i>{s.done?<Check size={13}/>:i+1}</i>{s.label}</span>)}</div></header>
   <div className="vpo-grid">
    <div className="vpo-main">
-    <section className="vpo-card"><h2>{tr("Какие таблички и сколько","Кадом лавҳаҳо ва чандто","Which signs and how many")}</h2>
+    <section className="vpo-card vpo-product"><div className="vpo-section-head"><span className="vpo-section-icon"><ShoppingBag size={21}/></span><div><h2>{tr("Таблички и количество","Лавҳаҳо ва миқдор","Signs and quantity")}</h2><p>{tr("Выберите формат и нужное количество.","Навъ ва миқдорро интихоб кунед.","Choose a format and quantity.")}</p></div><small>01</small></div>
      <div className="vpo-types">{types.map(t=>{const Icon=t.icon,count=form.items[t.code],price=prices[t.code];return <div key={t.code} className={`vpo-type ${count?"on":""}`}><Icon/><div><b>{t[language]}</b><small>{price!=null?`${(sign+Number(price)).toLocaleString("ru-RU")} ${tr("сомони за шт.","сомонӣ барои 1 дона","TJS each")}`:tr("Цена по запросу","Нарх бо дархост","Price on request")}</small></div>
       <div className="vpo-step"><button type="button" disabled={!count} aria-label={`${t[language]} −1`} onClick={()=>setCount(t.code,count-1)}><Minus size={17}/></button><input type="number" inputMode="numeric" min={0} max={MAX} aria-label={t[language]} value={count||""} placeholder="0" onChange={e=>setCount(t.code,Number(e.target.value))}/><button type="button" disabled={total>=MAX} aria-label={`${t[language]} +1`} onClick={()=>setCount(t.code,count+1)}><Plus size={17}/></button></div></div>;})}</div>
      <div className="vpo-total"><span>{tr("Всего табличек","Ҳамагӣ лавҳаҳо","Total signs")}</span><strong>{total}</strong></div>
     </section>
 
-    <section className="vpo-card"><h2>{tr("Куда получать оплату","Пардохт ба куҷо меояд","Where payments go")}</h2>
-     <BankPicker live={live} selected={banks} onToggle={code=>set({banks:form.banks.includes(code)?form.banks.filter(c=>c!==code):[...form.banks,code]})}
+    <section className="vpo-card vpo-banks"><div className="vpo-section-head"><span className="vpo-section-icon"><Wallet size={21}/></span><div><h2>{tr("Банки и реквизиты","Бонкҳо ва реквизитҳо","Banks and payment details")}</h2><p>{tr("Выберите банки, через которые вам будут платить.","Бонкҳоро барои қабули пардохт интихоб кунед.","Choose the banks that receive your payments.")}</p></div><small>02</small></div>
+     <BankPicker strip live={live} selected={banks} onToggle={code=>set({banks:form.banks.includes(code)?form.banks.filter(c=>c!==code):[...form.banks,code]})}
       soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("сможете добавить в ближайшее время. Сейчас доступны","ба наздикӣ илова карда метавонед. Ҳоло дастрас","can be added soon. Available now")}/>
      <button type="button" className="vpo-price" onClick={()=>pricesRef.current?.showModal()}><Tag size={19}/><span><small>{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}</small><b>{banks.length?"":tr("от ","аз ","from ")}{sign} {tr("сомони","сомонӣ","TJS")}</b></span><em>{tr("Все цены","Ҳамаи нархҳо","All prices")}</em></button>
      {banks.length>0&&<div className="vpo-fields">{banks.map(code=>{const value=form.wallets[code]??"",ok=recipientReady(code,value);return <div key={code} className="vpo-recipient"><label className="vpo-field">
@@ -98,7 +99,7 @@ export default function VizoraPayOrderPage(){
      </label>{code==="dc"&&<DcRecipientGuide/>}</div>;})}</div>}
     </section>
 
-    <section className="vpo-card"><h2>{tr("Название и контакты","Ном ва тамос","Name and contact")}</h2>
+    <section className="vpo-card vpo-owner"><div className="vpo-section-head"><span className="vpo-section-icon"><UserRound size={21}/></span><div><h2>{tr("Данные заказчика","Маълумоти фармоишгар","Customer details")}</h2><p>{tr("Для оформления заказа и связи с вами.","Барои фармоиш ва тамос бо шумо.","For your order and contacting you.")}</p></div><small>03</small></div>
      <div className="vpo-two">
       {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} onChange={e=>set({merchantId:e.target.value})}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
       {!merchantId&&<label>{tr("Название, его увидит покупатель","Ном, харидор онро мебинад","Name shown to customers")}<input maxLength={100} value={form.business} onChange={e=>set({business:e.target.value})} placeholder={tr("Например: Кафе Сомон","Масалан: Қаҳвахонаи Сомон","For example: Cafe Somon")}/></label>}
@@ -109,13 +110,13 @@ export default function VizoraPayOrderPage(){
     </section>
    </div>
 
-   <aside className="vpo-card vpo-side"><h2>{tr("Ваш заказ","Фармоиши шумо","Your order")}</h2>
+   <aside className="vpo-card vpo-side vpo-summary"><div className="vpo-section-head"><span className="vpo-section-icon"><CreditCard size={21}/></span><div><h2>{tr("Ваш заказ","Фармоиши шумо","Your order")}</h2><p>{tr("Итог и оплата","Ҳамагӣ ва пардохт","Total and payment")}</p></div></div>
     {chosen.length>0&&<ul>{chosen.map(t=><li key={t.code}><span>{t[language]}</span><b>× {form.items[t.code]}</b></li>)}</ul>}
     <div className="vpo-total"><span>{tr("Табличек","Лавҳаҳо","Signs")}: <b>{total}</b></span><strong>{cost===null?tr("Цена по запросу","Нарх бо дархост","On request"):`${cost.toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`}</strong></div>
     {missing.length>0&&<p className="vpo-need">{tr("Осталось заполнить","Бояд пур кунед","Still needed")}: {missing.join(", ")}.</p>}
     {error&&<p role="alert" className="vpo-err">{error}</p>}
-    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):cost===null?tr("Запросить цену","Нархро пурсидан","Request a quote"):tr("Перейти к оплате","Ба пардохт гузаштан","Continue to payment")}</button>
-     :<Link className="vpo-send" to="/login" state={{from:"/pay/order"}}>{tr("Войти и продолжить","Ворид шудан ва идома додан","Sign in and continue")}</Link>}
+    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):cost===null?tr("Запросить цену","Нархро пурсидан","Request a quote"):tr("Перейти к оплате","Ба пардохт гузаштан","Continue to payment")}<ArrowRight size={18}/></button>
+     :<Link className="vpo-send" to="/login" state={{from:"/pay/order"}}>{tr("Войти и продолжить","Ворид шудан ва идома додан","Sign in and continue")}<ArrowRight size={18}/></Link>}<p className="vpo-summary-note"><ShieldCheck size={16}/>{tr("После оплаты прикрепите чек. Мы проверим его и начнём изготовление.","Пас аз пардохт расидро бор кунед. Мо онро санҷида, истеҳсолро оғоз мекунем.","Attach your receipt after payment. We check it before production.")}</p>
    </aside>
   </div>
   <dialog ref={pricesRef} className="vpo-dialog" aria-labelledby="pay-prices-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}><div>
