@@ -81,3 +81,5 @@
 .vpm-compact-pay .vpo-field input{min-height:36px;padding:6px 8px;font-size:13px}
 .vpm-compact-pay .vpm-receipt-field span{display:flex;align-items:center;gap:5px}
 .vpm-compact-pay .vpo-send{min-height:40px;padding:7px;font-size:13px}
+
+.vpm-top .vpm-bell{position:relative;flex:none}.vpm-bell b{position:absolute;top:-5px;right:-5px;background:#e9f8ff;color:#12568e;border-radius:9px;min-width:16px;text-align:center;font-size:10px;line-height:16px;padding:0 3px}.vpm-branded .vpm-hero button.vpm-new{border:0;cursor:pointer}.vpm .vpm-order-toggle:disabled{grid-template-columns:minmax(0,1fr) auto;}
