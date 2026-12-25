@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, Download, ExternalLink, Nfc } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Eye, Nfc } from "lucide-react";
 import BankLogo from "./BankLogo";
 import { PAY_BANKS } from "../../lib/payRepository";
 import { signOpens } from "../../lib/vizoraPay";
@@ -27,7 +27,7 @@ export default function SignLinkCard({url,qr,fileName,banks,payment,services,liv
    {opens==="page"&&<div className="vps-what">{shown.map(code=><BankLogo key={code} code={code} size={34}/>)}{services.map(s=><span key={s}>{s}</span>)}</div>}
    <div className="vps-act">
     <button type="button" className="main" onClick={()=>void copy()}>{copied==="yes"?<Check size={18}/>:<Copy size={18}/>}{copied==="yes"?tr("Скопировано","Нусха шуд","Copied"):tr("Скопировать ссылку","Нусхаи пайванд","Copy link")}</button>
-    {live&&<a href={url} target="_blank" rel="noreferrer"><ExternalLink size={17}/>{tr("Открыть","Кушодан","Open")}</a>}
+    {live&&<><a href={url} target="_blank" rel="noreferrer"><ExternalLink size={17}/>{tr("Открыть","Кушодан","Open")}</a><a href={`${url}?view=1`} target="_blank" rel="noreferrer"><Eye size={17}/>{tr("Предпросмотр","Пешнамоиш","Preview")}</a></>}
     {qr&&<a href={qr} download={`${fileName.replace(/[^\p{L}\p{N}]+/gu,"-")}.png`}><Download size={17}/>QR</a>}
    </div>
    {copied==="no"&&<p role="alert">{tr("Не удалось скопировать. Выделите ссылку вручную.","Нусха нашуд. Пайвандро дастӣ интихоб кунед.","Could not copy. Select the link by hand.")}</p>}
