@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { ArrowRight, Check, CreditCard, Nfc, QrCode, Smartphone, Store, Wallet } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Nfc, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
+import VizoraPayPlaque from "../components/pay/VizoraPayPlaque";
 import { useApp } from "../context/AppContext";
 
 export default function VizoraPayPage(){
@@ -14,7 +15,7 @@ export default function VizoraPayPage(){
  return <main className="mx-auto max-w-6xl space-y-5 px-4 pb-10 pt-5 md:space-y-6 md:pt-8">
   <section className="relative overflow-hidden rounded-[28px] bg-[#071e38] text-white">
    <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl"/>
-   <div className="relative grid items-center gap-5 p-5 sm:p-8 md:grid-cols-[1fr_265px] md:p-9">
+   <div className="relative grid items-center gap-5 p-5 sm:p-8 md:grid-cols-[minmax(0,1fr)_280px] md:p-9">
     <div className="min-w-0">
      <VizoraPayBrand/>
      <div className="mt-4 flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-200"><Nfc size={14}/> NFC <span className="opacity-50">+</span> QR</div>
@@ -25,12 +26,8 @@ export default function VizoraPayPage(){
       <Link to="/pay/dashboard" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"><Store size={17}/>{tr("Уже есть табличка","Аллакай лавҳа дорам","I already have a sign")}</Link>
      </div>
     </div>
-    <div className="hidden items-center justify-center md:flex" aria-hidden="true">
-     <div className="relative w-[214px] rotate-[5deg] rounded-[27px] border border-white/60 bg-gradient-to-b from-white to-slate-100 p-5 text-center text-slate-900 shadow-[0_24px_65px_rgba(0,0,0,.28)]">
-      <div className="text-sm font-black tracking-tight">VIZORA <span className="text-emerald-600">PAY</span></div>
-      <div className="mx-auto mt-6 flex h-[94px] w-[94px] items-center justify-center rounded-2xl bg-[#e8f8f2]"><Smartphone size={55} className="text-emerald-700"/></div>
-      <QrCode className="mx-auto mt-3 text-slate-700" size={40}/><div className="mt-3 text-[11px] font-bold uppercase tracking-widest text-slate-500">NFC / QR</div>
-     </div>
+    <div className="relative flex items-center justify-center py-1 sm:py-0">
+     <VizoraPayPlaque/>
     </div>
    </div>
   </section>
