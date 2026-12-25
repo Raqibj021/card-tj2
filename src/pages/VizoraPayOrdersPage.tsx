@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Bell, Pencil, Upload, Copy, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Bell, Upload, Copy, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
 import { ALIF_PAY_URL, dcNextPaymentUrl } from "../lib/vizoraPay";
 import { WALLETS } from "../lib/startRepository";
 import BankLogo from "../components/pay/BankLogo";
@@ -28,7 +28,7 @@ export default function VizoraPayOrdersPage(){
  const [receiptErrorId,setReceiptErrorId]=useState("");
  const [dcRecipient,setDcRecipient]=useState<string|null>(null);
  useEffect(()=>{let active=true;setDcRecipient(null);if(user?.id)void api.checkoutDc().then(v=>{if(active)setDcRecipient(v);}).catch(()=>{});return()=>{active=false;};},[user?.id]);
- const copyPayment=async(number:string,url?:string)=>{try{await navigator.clipboard.writeText(number);setCopyMessage(tr("Номер скопирован","Рақам нусха шуд","Number copied"));if(url)window.location.assign(url);}catch{setCopyMessage(tr("Не удалось скопировать. Номер можно ввести вручную.","Нусха нашуд. Рақамро дастӣ ворид кунед.","Could not copy. Enter the number manually."));}};
+ const copyPayment=async(number:string,url?:string)=>{try{await navigator.clipboard.writeText(number);setCopyMessage(tr("Номер скопирован","Рақам нусха шуд","Number copied"));if(url)window.location.assign(url);}catch{setCopyMessage(tr("Не удалось скопировать. Номер 92 921 35 37 можно ввести вручную.","Нусха нашуд. 92 921 35 37-ро дастӣ ворид кунед.","Could not copy. Enter 92 921 35 37 manually."));}};
  const upload=async(o:PayOrder,form:HTMLFormElement)=>{if(receiptBusy||o.price_tjs===null)return;const fields=new FormData(form),file=fields.get("receipt");if(!(file instanceof File)||!file.size)return;setReceiptBusy(o.id);setReceiptErrorId(o.id);setReceiptError("");try{await api.submitReceipt(o.id,String(fields.get("payer")??""),file,Number(o.price_tjs));await load();}catch(e){setReceiptError((e as {message?:string})?.message??String(e));}finally{setReceiptBusy("");}};
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const userId=user?.id;
@@ -52,6 +52,8 @@ export default function VizoraPayOrdersPage(){
  const pageCount=Math.max(1,Math.ceil((orders?.length??0)/PAGE_SIZE));
  const currentPage=Math.min(page,pageCount);
  const selected=orders?.find(o=>o.id===selectedId);
+ const canEdit=(o:PayOrder)=>o.status==="new"&&o.payment_status==="awaiting"&&!o.receipt_path&&registers.some(r=>r.id===o.register_id&&r.status==="pending");
+ const editLink=selected&&canEdit(selected)?`/pay/order?edit=${selected.id}`:null;
  const showOrder=(id:string)=>{setCopyMessage("");setParams({order:id});window.scrollTo(0,0);};
  const closeOrder=()=>{setCopyMessage("");setParams({});window.scrollTo(0,0);};
  const statusFor=(o:PayOrder):[string,string]=>o.status==="cancelled"?["cancelled",tr("Отменён","Бекор шуд","Cancelled")]:o.delivered_at?["delivered",tr("Выдано","Супорида шуд","Delivered")]:o.status==="completed"?["completed",tr("Готово","Тайёр","Ready")]:o.status==="processing"?["processing",tr("Изготавливается","Истеҳсол","In production")]:o.payment_status==="review"?["review",tr("Чек на проверке","Расид дар санҷиш","Receipt review")]:o.payment_status==="rejected"?["rejected",tr("Чек отклонён","Расид рад шуд","Receipt rejected")]:o.price_tjs===null?["quote",tr("Ожидает цены","Интизори нарх","Awaiting quote")]:["awaiting",tr("Ожидает оплаты","Интизори пардохт","Awaiting payment")];
@@ -59,7 +61,7 @@ export default function VizoraPayOrdersPage(){
  const hint=(status:string)=>status==="new"?tr("После подтверждения оплаты начнём изготовление.","Пас аз тасдиқи пардохт истеҳсолро оғоз мекунем.","Production starts after payment approval."):status==="processing"?tr("Готовим ваши таблички.","Лавҳаҳои шуморо омода мекунем.","We are preparing your signs."):tr("Таблички готовы. Мы свяжемся с вами, чтобы передать их.","Лавҳаҳо тайёранд. Барои супоридан бо шумо тамос мегирем.","Your signs are ready. We will contact you to hand them over.");
 
  return <main className="vpo vpm vpm-branded">
-  <header className="vpo-head vpm-hero"><div className="vpm-top"><button type="button" onClick={closeOrder} hidden={!selectedId} disabled={!!receiptBusy}><ArrowLeft size={16}/>{tr("Мои заявки","Дархостҳои ман","My orders")}</button>{!selectedId&&<Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>}<VizoraPayBrand tone="white" className="h-6"/><Link to="/notifications" aria-label={tr("Уведомления","Огоҳиномаҳо","Notifications")}><Bell size={19}/></Link></div><div><h1>{selectedId?tr("Заявка","Дархост","Order"):tr("Мои заявки","Дархостҳои ман","My orders")}</h1><Link to="/pay/order" className="vpm-new"><Plus size={17}/>{tr("Новая","Нав","New")}</Link></div></header>
+  <header className="vpo-head vpm-hero"><div className="vpm-top">{selectedId&&(editLink&&!receiptBusy?<Link to={editLink}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>:<button type="button" onClick={closeOrder} disabled={!!receiptBusy}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</button>)}{!selectedId&&<Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>}<VizoraPayBrand tone="white" className="h-6"/><Link to="/notifications" aria-label={tr("Уведомления","Огоҳиномаҳо","Notifications")}><Bell size={19}/></Link></div><div><h1>{selectedId?tr("Заявка","Дархост","Order"):tr("Мои заявки","Дархостҳои ман","My orders")}</h1>{selectedId?<button type="button" className="vpm-new" onClick={closeOrder} disabled={!!receiptBusy}>{tr("Все заявки","Ҳамаи дархостҳо","All orders")}</button>:<Link to="/pay/order" className="vpm-new"><Plus size={17}/>{tr("Новая","Нав","New")}</Link>}</div></header>
 
   {failed&&<p role="alert" className="vpo-err">{tr("Не удалось обновить заявки. Проверьте интернет.","Дархостҳо нав нашуданд. Интернетро санҷед.","Could not refresh. Check your internet.")} <button type="button" onClick={()=>void load()}>{tr("Повторить","Аз нав","Try again")}</button></p>}
   {orders===null&&!failed&&<p className="vpm-wait" aria-busy="true">{tr("Загружаем заявки…","Дархостҳо бор мешаванд…","Loading orders…")}</p>}
@@ -70,11 +72,10 @@ export default function VizoraPayOrdersPage(){
    const at=STEPS.indexOf(o.status),off=o.status==="cancelled";
    const reg=registers.find(r=>r.id===o.register_id),shop=merchants.find(m=>m.id===o.merchant_id),live=reg?.status==="active"&&shop?.status==="active";
    const open=!!selectedId,[status,statusLabel]=statusFor(o),amount=o.price_tjs===null?tr("По запросу","Бо дархост","On request"):`${Number(o.price_tjs).toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`;
-   const editable=o.status==="new"&&o.payment_status==="awaiting"&&!o.receipt_path&&reg?.status==="pending";
    return <article key={o.id} className={`vpo-card vpm-order-card ${open?"vpm-fresh":""}`}>
     <button type="button" className="vpm-order-toggle" disabled={open||!!receiptBusy} onClick={()=>showOrder(o.id)}><span className="vpm-order-identity"><strong>{shop?.name??tr("Заявка","Дархост","Order")}</strong><small>№ {o.id.slice(0,8).toUpperCase()} · {date(o.created_at)}</small><small>{orderItems(o).reduce((n,i)=>n+i.quantity,0)} {tr("шт.","дона","pcs")}</small><span className="vpm-banks">{o.bank_codes.map(code=><BankLogo key={code} code={code} size={23}/>)}</span></span><span className="vpm-order-meta"><strong>{amount}</strong><span className={`vpm-order-status ${status}`}>{statusLabel}</span></span>{!open&&<ChevronRight className="vpm-order-chevron" size={18}/>}</button>
     {open&&<div className="vpm-order-body" id={`order-${o.id}`}>
-    {editable&&<Link className="vpm-edit-link" to={`/pay/order?edit=${o.id}`}><Pencil size={15}/>{tr("Назад к оформлению","Бозгашт ба фармоиш","Back to order form")}</Link>}
+    {canEdit(o)&&<p className="vpm-hint">{tr("Если уже оплатили, не меняйте заказ — отправьте чек.","Агар пардохт кардед, фармоишро иваз накунед — расидро фиристед.","If already paid, do not change the order — submit the receipt.")}</p>}
     {off?<p className="vpm-off"><XCircle size={20}/><span><b>{tr("Заявка отменена","Дархост бекор шуд","Order cancelled")}</b>{o.admin_note}</span></p>:<>
      <ol className="vpm-steps">{steps.map((s,i)=>{const Icon=i<at?Check:i===0&&o.payment_status!=="review"?Copy:s.icon,when=i<=at?reached(o,STEPS[i]):undefined;return <li key={s.text} className={i<at||(i===at&&at===2)?"done":i===at?"now":""} aria-current={i===at?"step":undefined}><span><Icon size={19}/></span><b>{i===0&&o.status==="new"&&o.payment_status!=="review"?tr("Оплата","Пардохт","Payment"):i===2&&o.delivered_at?tr("Выдано","Супорида шуд","Delivered"):s.text}</b><small>{i===2&&o.delivered_at?date(o.delivered_at):when?date(when):""}</small></li>;})}</ol>
      <p className="vpm-hint">{o.delivered_at?tr("Заказ выдан. Спасибо!","Фармоиш супорида шуд. Ташаккур!","Order delivered. Thank you!"):o.status==="new"&&o.payment_status==="review"?tr("Чек получен. Ожидайте проверки оплаты.","Расид қабул шуд. Санҷиши пардохтро интизор шавед.","Receipt received. Awaiting payment review."):o.status==="new"&&o.price_tjs===null?tr("Ожидайте расчёта стоимости.","Ҳисоби нархро интизор шавед.","Awaiting price quote."):hint(o.status)}</p>
