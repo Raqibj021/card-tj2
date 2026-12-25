@@ -31,7 +31,7 @@ export type PayOrderItem={kind:PayKind;quantity:number};
 /** Orders made before several types were possible carry only kind + quantity. */
 export const orderItems=(o:PayOrder):PayOrderItem[]=>o.items?.length?o.items:[{kind:o.kind as PayKind,quantity:o.quantity}];
 export const registerUrl=(slug:string)=>`https://vizora.tj/pay/m/${slug}`;
-export type PayEvent = {id:string;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
+export type PayEvent = {id:string;order_id:string|null;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
 export type PublicPayRegister = {id:string;label:string;business:string;branch:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
 type PayTable = "pay_merchants"|"pay_branches"|"pay_registers"|"pay_wallets"|"pay_orders"|"pay_prices"|"pay_events";
 function client(admin=false){const db=admin?adminSupabase:supabase;if(!db)throw new Error("Соединение с базой данных не настроено");return db;}

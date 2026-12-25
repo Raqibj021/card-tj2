@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, X } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { ArrowLeft, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, X } from "lucide-react";
 import BankPicker from "../components/pay/BankPicker";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
@@ -24,6 +24,7 @@ const readDraft=():Draft=>{try{const saved=JSON.parse(sessionStorage.getItem(DRA
 export default function VizoraPayOrderPage(){
  const {language}=useApp();
  const {user,profile}=useAuth();
+ const navigate=useNavigate();
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const [form,setForm]=useState<Draft>(readDraft);
  const [merchants,setMerchants]=useState<Merchant[]>([]);
@@ -31,7 +32,7 @@ export default function VizoraPayOrderPage(){
  const pricesRef=useRef<HTMLDialogElement>(null);
  const [tariff,setTariff]=useState(DEFAULT_TARIFF);
  const [live,setLive]=useState<string[]>(["dc","alif"]);
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[savedId,setSavedId]=useState("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState("");
  const set=(changes:Partial<Draft>)=>setForm(old=>({...old,...changes}));
  useEffect(()=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form]);
  useEffect(()=>{
@@ -67,11 +68,11 @@ export default function VizoraPayOrderPage(){
   setBusy(true);setError("");
   try{
    const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim()});
-   setForm(empty);setSavedId(result.id);window.scrollTo({top:0});
+   try{sessionStorage.removeItem(DRAFT);}catch{/* private mode */}
+   navigate("/pay/orders",{state:{sent:result.id}});
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  };
 
- if(savedId)return <main className="vpo"><section className="vpo-card vpo-done"><CheckCircle2 size={48}/><h1>{tr("Заявка принята","Дархост қабул шуд","Order received")}</h1><p>№ {savedId.slice(0,8).toUpperCase()}. {tr("Мы проверим реквизиты, подготовим таблички и свяжемся с вами.","Мо маълумотро месанҷем, лавҳаҳоро омода мекунем ва бо шумо тамос мегирем.","We will check the details, prepare your signs and contact you.")}</p><Link className="vpo-send" to="/pay/dashboard">{tr("Мои заказы","Фармоишҳои ман","My orders")}<ArrowRight size={18}/></Link></section></main>;
 
  return <main className="vpo">
   <header className="vpo-head"><Link to="/pay"><ArrowLeft size={16}/>Vizora Pay</Link><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><p>{tr("Покупатель приложит телефон и сразу попадёт на оплату вам.","Харидор телефонро мегузорад ва дарҳол ба пардохти шумо мегузарад.","Customers tap their phone and go straight to paying you.")}</p></header>
