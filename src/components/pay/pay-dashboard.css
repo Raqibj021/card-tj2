@@ -40,3 +40,11 @@
 .vpd .vps-url{font-size:12px}
 @media(min-width:641px){.vpd{padding:18px}.vpd .vps-qr{width:144px}}
 @media(max-width:360px){.vpd{padding:8px}.vpd-tabs button{font-size:10px}.vpd .vps{padding:12px}}
+
+
+/* Fill the available viewport instead of leaving the dark site background beneath a short cabinet. */
+.vpd{width:100%;min-height:calc(100dvh - 81px);display:flex;flex-direction:column;gap:12px;margin:0 auto;padding:12px 12px max(24px,env(safe-area-inset-bottom));}
+.vpd> *{margin-top:0!important;margin-bottom:0!important}
+.vpd>div:last-child{margin-top:auto!important;padding-top:12px}
+@media(max-width:640px){.vpd{max-width:none;border-radius:0;padding:12px 10px max(24px,env(safe-area-inset-bottom));}}
+@media(min-width:641px){.vpd{padding:18px 18px 28px}}
