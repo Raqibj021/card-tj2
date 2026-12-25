@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowLeft, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
+import { WALLETS } from "../lib/startRepository";
 import BankLogo from "../components/pay/BankLogo";
 import { orderItems, payRepository as api, type Merchant, type PayEvent, type PayOrder, type Register } from "../lib/payRepository";
 import { useApp } from "../context/AppContext";
@@ -17,6 +18,9 @@ export default function VizoraPayOrdersPage(){
  const sentId=(useLocation().state as {sent?:string}|null)?.sent;
  const [orders,setOrders]=useState<PayOrder[]|null>(null),[merchants,setMerchants]=useState<Merchant[]>([]),[registers,setRegisters]=useState<Register[]>([]),[events,setEvents]=useState<PayEvent[]>([]);
  const [failed,setFailed]=useState(false);
+ const [receiptBusy,setReceiptBusy]=useState(""),[receiptError,setReceiptError]=useState("");
+ const [copyMessage,setCopyMessage]=useState("");
+ const upload=async(o:PayOrder,form:HTMLFormElement)=>{if(receiptBusy||o.price_tjs===null)return;const fields=new FormData(form),file=fields.get("receipt");if(!(file instanceof File)||!file.size)return;setReceiptBusy(o.id);setReceiptError("");try{await api.submitReceipt(o.id,String(fields.get("payer")??""),file,Number(o.price_tjs));await load();}catch(e){setReceiptError((e as {message?:string})?.message??String(e));}finally{setReceiptBusy("");}};
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const userId=user?.id;
  const load=useCallback(async()=>{
@@ -35,8 +39,8 @@ export default function VizoraPayOrdersPage(){
  },[load]);
  const date=(value:string)=>{const d=new Date(value),two=(n:number)=>String(n).padStart(2,"0");return `${two(d.getDate())}.${two(d.getMonth()+1)}, ${two(d.getHours())}:${two(d.getMinutes())}`;};
  const reached=(o:PayOrder,step:string)=>step==="new"?o.created_at:events.find(e=>e.order_id===o.id&&e.action==="pay_orders.review"&&e.detail.new_status===step&&e.detail.old_status!==step)?.created_at;
- const steps=[{icon:Check,text:tr("Принята","Қабул шуд","Received")},{icon:Hammer,text:tr("В работе","Дар кор","In progress")},{icon:PackageCheck,text:tr("Готово","Тайёр","Ready")}];
- const hint=(status:string)=>status==="new"?tr("Проверяем реквизиты. Скоро возьмём в работу.","Маълумотро месанҷем. Ба наздикӣ ба кор мегирем.","We are checking your details."):status==="processing"?tr("Готовим ваши таблички.","Лавҳаҳои шуморо омода мекунем.","We are preparing your signs."):tr("Таблички готовы. Мы свяжемся с вами, чтобы передать их.","Лавҳаҳо тайёранд. Барои супоридан бо шумо тамос мегирем.","Your signs are ready. We will contact you to hand them over.");
+ const steps=[{icon:Check,text:tr("Проверка","Санҷиш","Review")},{icon:Hammer,text:tr("В работе","Дар кор","In progress")},{icon:PackageCheck,text:tr("Готово","Тайёр","Ready")}];
+ const hint=(status:string)=>status==="new"?tr("После подтверждения оплаты начнём изготовление.","Пас аз тасдиқи пардохт истеҳсолро оғоз мекунем.","Production starts after payment approval."):status==="processing"?tr("Готовим ваши таблички.","Лавҳаҳои шуморо омода мекунем.","We are preparing your signs."):tr("Таблички готовы. Мы свяжемся с вами, чтобы передать их.","Лавҳаҳо тайёранд. Барои супоридан бо шумо тамос мегирем.","Your signs are ready. We will contact you to hand them over.");
 
  return <main className="vpo vpm">
   <header className="vpo-head"><Link to="/pay"><ArrowLeft size={16}/>Vizora Pay</Link><div><h1>{tr("Мои заявки","Дархостҳои ман","My orders")}</h1><Link to="/pay/order" className="vpm-new"><Plus size={17}/>{tr("Новая","Нав","New")}</Link></div></header>
@@ -51,11 +55,19 @@ export default function VizoraPayOrdersPage(){
     <header><strong>{shop?.name??tr("Заявка","Дархост","Order")}</strong><small>№ {o.id.slice(0,8).toUpperCase()}</small></header>
     {off?<p className="vpm-off"><XCircle size={20}/><span><b>{tr("Заявка отменена","Дархост бекор шуд","Order cancelled")}</b>{o.admin_note}</span></p>:<>
      <ol className="vpm-steps">{steps.map((s,i)=>{const Icon=i<at?Check:s.icon,when=i<=at?reached(o,STEPS[i]):undefined;return <li key={s.text} className={i<at||(i===at&&at===2)?"done":i===at?"now":""} aria-current={i===at?"step":undefined}><span><Icon size={19}/></span><b>{s.text}</b><small>{when?date(when):""}</small></li>;})}</ol>
-     <p className="vpm-hint">{hint(o.status)}</p>
+     <p className="vpm-hint">{o.status==="new"&&o.payment_status==="review"?tr("Чек получен. Ожидайте проверки оплаты.","Расид қабул шуд. Санҷиши пардохтро интизор шавед.","Receipt received. Awaiting payment review."):o.status==="new"&&o.price_tjs===null?tr("Ожидайте расчёта стоимости.","Ҳисоби нархро интизор шавед.","Awaiting price quote."):hint(o.status)}</p>
      {o.admin_note&&<p className="vpm-hint">{o.admin_note}</p>}
     </>}
     <ul>{orderItems(o).map(i=><li key={i.kind}><span>{kinds[i.kind]?tr(...kinds[i.kind]):i.kind}</span><b>× {i.quantity}</b></li>)}
      <li><span className="vpm-banks">{o.bank_codes.map(code=><BankLogo key={code} code={code} size={30}/>)}</span><strong>{o.price_tjs===null?tr("Цена по запросу","Нарх бо дархост","Price on request"):`${Number(o.price_tjs).toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`}</strong></li></ul>
+    {!off&&o.status==="new"&&o.price_tjs!==null&&["awaiting","rejected"].includes(o.payment_status)&&<form className="vpo-fields" onSubmit={e=>{e.preventDefault();void upload(o,e.currentTarget);}}>
+     <h2>{tr("Оплата заказа","Пардохти фармоиш","Order payment")}</h2><p>{tr("Переведите указанную сумму на один из кошельков Vizora и прикрепите чек.","Маблағро ба яке аз ҳамёнҳои Vizora гузаронед ва расидро бор кунед.","Transfer the total to one Vizora wallet and attach the receipt.")}</p>
+     {(["dc","alif"] as const).map(bank=><div key={bank} className="vpo-total"><span><BankLogo code={bank} size={30}/> <b>{WALLETS[bank]}</b></span><button type="button" onClick={()=>void navigator.clipboard.writeText(WALLETS[bank]).then(()=>setCopyMessage(tr("Скопировано","Нусха шуд","Copied"))).catch(()=>setCopyMessage(tr("Не удалось скопировать","Нусха нашуд","Copy failed")))}>{tr("Копировать","Нусха","Copy")}</button></div>)}
+     {copyMessage&&<small role="status">{copyMessage}</small>}
+     <label className="vpo-field">{tr("Имя плательщика","Номи пардохткунанда","Payer name")}<input name="payer" required minLength={2} maxLength={100}/></label>
+     <label className="vpo-field">{tr("Чек оплаты (JPG, PNG, PDF до 5 МБ)","Расид (JPG, PNG, PDF то 5 МБ)","Receipt (JPG, PNG, PDF up to 5 MB)")}<input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required/></label>
+     {receiptError&&<p role="alert" className="vpo-err">{receiptError}</p>}<button className="vpo-send" disabled={!!receiptBusy}>{receiptBusy===o.id?tr("Отправляем…","Фиристода мешавад…","Sending…"):tr("Отправить чек","Фиристодани расид","Submit receipt")}</button>
+    </form>}
     {live&&!off&&<Link to="/pay/dashboard" className="vpm-live"><Zap size={17}/>{tr("Оплата по табличке включена. Реквизиты и QR","Пардохт фаъол аст. Реквизитҳо ва QR","Payments are on. Details and QR")}</Link>}
    </article>;})}</div>
  </main>;
