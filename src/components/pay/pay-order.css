@@ -140,3 +140,5 @@
 @media(prefers-reduced-motion:no-preference){.vpo-order .vpo-summary{animation:pay-ring-travel 3.8s linear infinite}}
 @keyframes pay-ring-travel{to{--pay-ring-angle:360deg}}
 @media(prefers-reduced-motion:reduce){.vpo-order .vpo-summary{animation:none}}
+
+.vpo-order .vpo-design-toggle{display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-height:32px;border:1px solid #c6d9ef;border-radius:9px;background:#eaf2fc;color:#145aab;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.vpo-order .vpo-design-toggle[aria-pressed=true]{background:#1478ee;color:white;border-color:#1478ee}
