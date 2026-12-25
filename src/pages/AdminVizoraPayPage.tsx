@@ -10,7 +10,7 @@ import "../components/pay/pay.css";
 
 type Tab="orders"|"registers"|"merchants"|"banks"|"prices"|"history";
 const tabs:{id:Tab;title:string}[]=[{id:"orders",title:"Заявки"},{id:"registers",title:"Кассы"},{id:"merchants",title:"Бизнесы"},{id:"banks",title:"Банки"},{id:"prices",title:"Цены"},{id:"history",title:"История"}];
-const names:Record<string,string>={new:"Новая",pending:"На проверке",active:"Активно",blocked:"Заблокировано",processing:"В работе",completed:"Выполнена",cancelled:"Отменена"};
+const names:Record<string,string>={new:"Новая",pending:"На проверке",active:"Активно",blocked:"Заблокировано",processing:"В работе",completed:"Готово",cancelled:"Отменена"};
 const kinds:Record<string,string>={stand:"Настольная табличка",sticker:"NFC-наклейка",card:"NFC-карта",custom:"Свой дизайн"};
 const actions:Record<string,string>={"pay_orders.insert":"Новая заявка","pay_orders.update":"Заявка изменена","pay_orders.review":"Статус или цена заявки","pay_merchants.insert":"Новый бизнес","pay_merchants.update":"Бизнес изменён","pay_registers.insert":"Новая касса","pay_registers.update":"Касса изменена","register.activated":"Касса включена","pay_wallets.insert":"Добавлен банк","pay_wallets.update":"Изменены реквизиты","pay_wallets.delete":"Удалён банк"};
 const PAGE=10;
@@ -94,8 +94,10 @@ export default function AdminVizoraPayPage(){
      {reg?links(reg,shop):<p>Старая заявка без кассы: {o.bank_codes.map(bankName).join(", ")}</p>}
      <div className="apay-act">
       {!closed&&reg&&!ready&&<button type="button" className="main" disabled={busy} onClick={()=>void execute(()=>api.activateOrder(o.id),"Оплата включена, табличку можно записывать")}><Zap size={15}/>Включить оплату</button>}
+      {o.status==="new"&&(ready||!reg)&&<button type="button" className="main" disabled={busy} onClick={()=>review("order",o.id,"processing")}>В работу</button>}
+      {closed&&<button type="button" disabled={busy} onClick={()=>review("order",o.id,"processing")}>Вернуть в работу</button>}
       {!closed&&<><button type="button" disabled={busy} onClick={()=>{const raw=window.prompt("Сумма заказа, сомони",String(o.price_tjs??""));if(raw===null)return;const sum=Number(raw.replace(",","."));if(!raw.trim()||!Number.isFinite(sum)||sum<0){setError("Введите сумму числом.");return;}void execute(()=>api.quoteOrder(o.id,sum),"Сумма сохранена");}}>Сумма</button>
-      <button type="button" className={ready?"main":""} disabled={busy} onClick={()=>review("order",o.id,"completed")}><Check size={15}/>Выполнена</button>
+      <button type="button" className={ready?"main":""} disabled={busy} onClick={()=>review("order",o.id,"completed")}><Check size={15}/>Готово</button>
       <button type="button" disabled={busy} onClick={()=>review("order",o.id,"cancelled")}>Отменить</button></>}
       <button type="button" className="del" title="Удалить заявку" aria-label="Удалить заявку" disabled={busy} onClick={()=>remove("order",o.id,ready?"Удалить заявку? Включённая табличка продолжит работать.":"Удалить заявку?")}><Trash2 size={15}/></button>
      </div>

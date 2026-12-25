@@ -51,6 +51,7 @@ const VizoraPayDashboard = lazy(() => import("./pages/VizoraPayDashboard"));
 const VizoraPayPublicPage = lazy(() => import("./pages/VizoraPayPublicPage"));
 const AdminVizoraPayPage = lazy(() => import("./pages/AdminVizoraPayPage"));
 const VizoraPayPage = lazy(() => import("./pages/VizoraPayPage"));
+const VizoraPayOrdersPage = lazy(() => import("./pages/VizoraPayOrdersPage"));
 const VizoraPayOrderPage = lazy(() => import("./pages/VizoraPayOrderPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
@@ -123,6 +124,7 @@ export default function App() {
       <Routes location={modalCard ? background : location}>
         <Route path="/pay/m/:slug" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPublicPage /></Suspense>} />
         <Route path="/pay/dashboard" element={<ProtectedRoute><Suspense fallback={<div aria-busy="true" />}><VizoraPayDashboard /></Suspense></ProtectedRoute>} />
+        <Route path="/pay/orders" element={<ProtectedRoute><Suspense fallback={<div aria-busy="true" />}><VizoraPayOrdersPage /></Suspense></ProtectedRoute>} />
         <Route path="/pay/order" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayOrderPage /></Suspense>} />
         <Route path="/pay" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPage /></Suspense>} />
         <Route path="/telegram" element={<MiniHome />} />
@@ -191,7 +193,7 @@ export default function App() {
           <Routes location={location}><Route path="/card/:slug" element={<CardPage />} /><Route path="/:slug" element={<CardPage />} /></Routes>
         </section>
       </div>}
-      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && !tapPage && <HelpWidget />}
+      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && !tapPage && !/^\/pay\/?$/.test(location.pathname) && <HelpWidget />}
     </div>
   );
   return miniMode ? <MiniShell>{content}</MiniShell> : content;
