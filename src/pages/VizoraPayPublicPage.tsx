@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowUpRight, BadgeCheck, ChevronRight, Contact, Copy, Check, Instagram, SearchX, Star, WifiOff } from "lucide-react";
-import BankPicker from "../components/pay/BankPicker";
+import { ArrowUpRight, BadgeCheck, ChevronRight, Contact, Copy, Check, Instagram, SearchX, Star, ShieldCheck, WifiOff } from "lucide-react";
+import BankLogo from "../components/pay/BankLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { PAY_BANKS, payRepository, paymentUrl, type PublicPayRegister } from "../lib/payRepository";
 import { ALIF_PAY_URL, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
@@ -15,14 +15,12 @@ export default function VizoraPayPublicPage(){
  const [searchParams]=useSearchParams();const requestedBank=searchParams.get("bank");
  const {language,setLanguage}=useApp();
  const [data,setData]=useState<PublicPayRegister|null>(null);
- const [enabled,setEnabled]=useState<string[]>(["dc","alif"]);
  const [busy,setBusy]=useState(true),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const [selected,setSelected]=useState(""),[copied,setCopied]=useState(false),[copyFailed,setCopyFailed]=useState(false);
  const tr=(r:string,t:string,e:string)=>language==="ru"?r:language==="tj"?t:e;
  useEffect(()=>{
   let active=true;setBusy(true);setFailed(false);
   void payRepository.publicRegister(slug).then(d=>{if(!active)return;setData(d);setSelected(d?.wallets.some(w=>w.bank===requestedBank)?requestedBank!:d?.wallets.length===1?d.wallets[0].bank:"");setBusy(false);}).catch(()=>{if(active){setFailed(true);setBusy(false);}});
-  void payRepository.bankSettings().then(rows=>{if(active)setEnabled(rows.filter(r=>r.enabled).map(r=>r.code));}).catch(()=>{});
   return()=>{active=false;};
  },[slug,attempt,requestedBank]);
  useEffect(()=>{if(data)document.title=`${data.business} — Vizora Pay`;},[data]);
@@ -37,6 +35,7 @@ export default function VizoraPayPublicPage(){
   if(url)window.location.replace(url);
  },[solo,data,requestedBank]);
 
+ const chooser=Boolean(data?.payment&&!solo&&data.wallets.length>0);
  const wallet=data?.wallets.find(w=>w.bank===selected);
  const direct=wallet?paymentUrl(wallet.bank,wallet.recipient):null;
  const bankName=PAY_BANKS.find(b=>b.code===selected)?.name??selected;
@@ -49,7 +48,7 @@ export default function VizoraPayPublicPage(){
   if(!recipientReady("alif",phone)){setCopyFailed(true);return;}
   if(await copy(phone))window.location.assign(ALIF_PAY_URL);
  };
- const shell=(content:React.ReactNode,advert=true)=><main className="vpt"><div className="vpt-in">
+ const shell=(content:React.ReactNode,advert=true)=><main className={`vpt${chooser?" vpt-choose":""}`}><div className="vpt-in">
   <div className="vpt-top"><VizoraPayBrand tone="dark" className="h-[30px]"/><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
   {content}
   {advert&&<aside className="vpt-ad">
@@ -69,9 +68,8 @@ export default function VizoraPayPublicPage(){
   {data.payment&&<section className="vpt-box">
    <h2>{solo?tr(`Оплата через ${bankName}`,`Пардохт тавассути ${bankName}`,`Pay with ${bankName}`):tr("Чем оплатите?","Бо кадом бонк пардохт мекунед?","How would you like to pay?")}</h2>
    {data.wallets.length>0?<>
-    {!solo&&<BankPicker strip live={data.wallets.map(w=>w.bank)} hidden={enabled} selected={[selected]} onToggle={code=>{setSelected(code);setCopied(false);setCopyFailed(false);}}
-     soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Сейчас можно оплатить через","ба наздикӣ пайваст мешавад. Ҳоло пардохт тавассути","is coming soon. For now you can pay with")}/>}
-    {wallet&&<div className="vpt-pay" key={wallet.bank}>
+    {chooser&&<><p className="vpt-choice-caption">{tr("Выберите удобный банк для оплаты.","Бонки мувофиқро барои пардохт интихоб кунед.","Choose your bank to pay.")}</p><div className="vpt-bank-actions">{data.wallets.map(w=>{const name=PAY_BANKS.find(b=>b.code===w.bank)?.name??w.bank,url=paymentUrl(w.bank,w.recipient);const content=<><BankLogo code={w.bank} size={50}/><span><b>{name}</b><small>{w.bank==="alif"?tr("Скопировать номер и открыть приложение","Рақамро нусха гиред ва барномаро кушоед","Copy number and open app"):url?tr("Открыть оплату","Кушодани пардохт","Open payment"):tr("Показать реквизиты","Намоиши реквизитҳо","View recipient details")}</small></span><ArrowUpRight size={19}/></>;return url&&w.bank!=="alif"?<a key={w.bank} className={`vpt-bank-action ${w.bank}`} href={url}>{content}</a>:<button key={w.bank} type="button" className={`vpt-bank-action ${w.bank}`} onClick={()=>{setSelected(w.bank);setCopied(false);setCopyFailed(false);if(w.bank==="alif")void payAlif(w.recipient);}}>{content}</button>;})}</div></>}
+    {wallet&&(!chooser||(!direct&&wallet.bank!=="alif")||(wallet.bank==="alif"&&copyFailed))&&<div className="vpt-pay" key={wallet.bank}>
      <button type="button" className="vpt-num" onClick={()=>void copy(wallet.recipient)}><span><small>{copied?tr("Скопировано","Нусха гирифта шуд","Copied"):tr("Номер получателя","Рақами қабулкунанда","Recipient number")}</small><strong>{formatRecipient(wallet.bank,wallet.recipient)}</strong></span>{copied?<Check size={20}/>:<Copy size={20}/>}</button>
      {wallet.bank==="alif"?<button type="button" className="vpt-go" onClick={()=>void payAlif(wallet.recipient)}>{tr("Скопировать и открыть Alif","Нусха гирифтан ва кушодани Alif","Copy and open Alif")}<ArrowUpRight size={20}/></button>
       :direct?<a className="vpt-go" href={direct}>{tr(`Оплатить в ${bankName}`,`Пардохт дар ${bankName}`,`Pay in ${bankName}`)}<ArrowUpRight size={20}/></a>
@@ -87,6 +85,6 @@ export default function VizoraPayPublicPage(){
    {data.card&&<a href={data.card} target="_blank" rel="noopener noreferrer"><Contact size={21}/>{tr("Контакты и визитка","Тамос ва визитка","Contacts and card")}<ChevronRight size={18}/></a>}
    {data.reviews&&<a href={data.reviews} target="_blank" rel="noopener noreferrer"><Star size={21}/>{tr("Оставить отзыв","Шарҳ гузоштан","Leave a review")}<ChevronRight size={18}/></a>}
   </nav>}
-  {data.payment&&<p className="vpt-note">{tr("Деньги идут напрямую продавцу через ваш банк.","Маблағ бевосита ба фурӯшанда тавассути бонки шумо меравад.","The money goes straight to the seller through your bank.")}</p>}
+  {data.payment&&<p className="vpt-note"><ShieldCheck size={16}/>{tr("Деньги идут напрямую продавцу через ваш банк.","Маблағ бевосита ба фурӯшанда тавассути бонки шумо меравад.","The money goes straight to the seller through your bank.")}</p>}
  </>,!solo);
 }
