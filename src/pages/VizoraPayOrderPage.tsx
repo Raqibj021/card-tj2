@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, X } from "lucide-react";
 import BankPicker from "../components/pay/BankPicker";
+import DcRecipientGuide from "../components/pay/DcRecipientGuide";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
 import { useApp } from "../context/AppContext";
@@ -88,12 +89,12 @@ export default function VizoraPayOrderPage(){
      <BankPicker live={live} selected={banks} onToggle={code=>set({banks:form.banks.includes(code)?form.banks.filter(c=>c!==code):[...form.banks,code]})}
       soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("сможете добавить в ближайшее время. Сейчас доступны","ба наздикӣ илова карда метавонед. Ҳоло дастрас","can be added soon. Available now")}/>
      <button type="button" className="vpo-price" onClick={()=>pricesRef.current?.showModal()}><Tag size={19}/><span><small>{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}</small><b>{banks.length?"":tr("от ","аз ","from ")}{sign} {tr("сомони","сомонӣ","TJS")}</b></span><em>{tr("Все цены","Ҳамаи нархҳо","All prices")}</em></button>
-     {banks.length>0&&<div className="vpo-fields">{banks.map(code=>{const value=form.wallets[code]??"",ok=recipientReady(code,value);return <label className="vpo-field" key={code}>
-      {code==="dc"?tr("Реквизит DC Next (16 цифр)","Реквизити DC Next (16 рақам)","DC Next account (16 digits)"):code==="alif"?tr("Номер телефона в Alif","Рақами телефон дар Alif","Alif phone number"):tr(`Номер получателя, ${bankName(code)}`,`Рақами қабулкунанда, ${bankName(code)}`,`Recipient number, ${bankName(code)}`)}
+     {banks.length>0&&<div className="vpo-fields">{banks.map(code=>{const value=form.wallets[code]??"",ok=recipientReady(code,value);return <div key={code} className="vpo-recipient"><label className="vpo-field">
+      {code==="dc"?tr("Номер DC QR (16 цифр)","Рақами DC QR (16 рақам)","DC QR number (16 digits)"):code==="alif"?tr("Номер телефона в Alif","Рақами телефон дар Alif","Alif phone number"):tr(`Номер получателя, ${bankName(code)}`,`Рақами қабулкунанда, ${bankName(code)}`,`Recipient number, ${bankName(code)}`)}
       <input className={ok?"ok":""} inputMode={code==="dc"||code==="alif"?"numeric":"text"} autoComplete="off" maxLength={code==="dc"?23:code==="alif"?20:80} value={formatRecipient(code,value)} placeholder={code==="dc"?"0000 0000 0000 0000":code==="alif"?"900 00 00 00":""} onChange={e=>set({wallets:{...form.wallets,[code]:normalizeRecipient(code,e.target.value)}})}/>
-      {code==="dc"?<em><span>{tr("Это 16-значный номер получателя в DC Next. По нему деньги придут вам, поэтому нужны все 16 цифр.","Ин рақами 16-рақамаи қабулкунанда дар DC Next аст. Пул бо он ба шумо меояд, барои ҳамин ҳамаи 16 рақам лозим аст.","This is your 16-digit DC Next recipient number. Payments arrive by it, so all 16 digits are needed.")}</span><b className={ok?"ok":""}>{value.length}/16</b></em>
+      {code==="dc"?<em><span>{tr("Введите номер под вашим DC QR-кодом, а не номер банковской карты.","Рақами зери DC QR-рамзи худро ворид кунед, на рақами корти бонкӣ.","Enter the number below your DC QR code, not your bank card number.")}</span><b className={ok?"ok":""}>{value.length}/16</b></em>
        :code==="alif"?<em><span>{tr("9 цифр без +992. Покупатель нажмёт кнопку: номер скопируется и откроется Alif.","9 рақам бе +992. Харидор тугмаро пахш мекунад: рақам нусха мешавад ва Alif кушода мешавад.","9 digits without +992. The customer taps a button: the number is copied and Alif opens.")}</span><b className={ok?"ok":""}>{value.length}/9</b></em>:null}
-     </label>;})}</div>}
+     </label>{code==="dc"&&<DcRecipientGuide/>}</div>;})}</div>}
     </section>
 
     <section className="vpo-card"><h2>{tr("Название и контакты","Ном ва тамос","Name and contact")}</h2>
