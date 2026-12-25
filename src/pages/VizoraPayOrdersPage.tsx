@@ -7,6 +7,7 @@ import BankLogo from "../components/pay/BankLogo";
 import { orderItems, payRepository as api, type Merchant, type PayEvent, type PayOrder, type Register } from "../lib/payRepository";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
+import { useNotificationCounts } from "../hooks/useNotificationCounts";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
 import "../components/pay/pay-checkout.css";
@@ -19,6 +20,7 @@ const PAGE_SIZE=10;
 export default function VizoraPayOrdersPage(){
  const {language}=useApp();
  const {user}=useAuth();
+ const {counts}=useNotificationCounts();
  const [params,setParams]=useSearchParams();const selectedId=params.get("order");
  const [orders,setOrders]=useState<PayOrder[]|null>(null),[merchants,setMerchants]=useState<Merchant[]>([]),[registers,setRegisters]=useState<Register[]>([]),[events,setEvents]=useState<PayEvent[]>([]);
  const [failed,setFailed]=useState(false);
@@ -61,7 +63,7 @@ export default function VizoraPayOrdersPage(){
  const hint=(status:string)=>status==="new"?tr("После подтверждения оплаты начнём изготовление.","Пас аз тасдиқи пардохт истеҳсолро оғоз мекунем.","Production starts after payment approval."):status==="processing"?tr("Готовим ваши таблички.","Лавҳаҳои шуморо омода мекунем.","We are preparing your signs."):tr("Таблички готовы. Мы свяжемся с вами, чтобы передать их.","Лавҳаҳо тайёранд. Барои супоридан бо шумо тамос мегирем.","Your signs are ready. We will contact you to hand them over.");
 
  return <main className="vpo vpm vpm-branded">
-  <header className="vpo-head vpm-hero"><div className="vpm-top">{selectedId&&(editLink&&!receiptBusy?<Link to={editLink}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>:<button type="button" onClick={closeOrder} disabled={!!receiptBusy}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</button>)}{!selectedId&&<Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>}<VizoraPayBrand tone="white" className="h-6"/><Link to="/notifications" aria-label={tr("Уведомления","Огоҳиномаҳо","Notifications")}><Bell size={19}/></Link></div><div><h1>{selectedId?tr("Заявка","Дархост","Order"):tr("Мои заявки","Дархостҳои ман","My orders")}</h1>{selectedId?<button type="button" className="vpm-new" onClick={closeOrder} disabled={!!receiptBusy}>{tr("Все заявки","Ҳамаи дархостҳо","All orders")}</button>:<Link to="/pay/order" className="vpm-new"><Plus size={17}/>{tr("Новая","Нав","New")}</Link>}</div></header>
+  <header className="vpo-head vpm-hero"><div className="vpm-top">{selectedId&&(editLink&&!receiptBusy?<Link to={editLink}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>:<button type="button" onClick={closeOrder} disabled={!!receiptBusy}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</button>)}{!selectedId&&<Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link>}<VizoraPayBrand tone="white" className="h-6"/><Link className="vpm-bell" to="/notifications?section=services" aria-label={tr("Уведомления","Огоҳиномаҳо","Notifications")}><Bell size={19}/>{counts.services>0&&<b>{Math.min(counts.services,99)}</b>}</Link></div><div><h1>{selectedId?tr("Заявка","Дархост","Order"):tr("Мои заявки","Дархостҳои ман","My orders")}</h1>{selectedId?<button type="button" className="vpm-new" onClick={closeOrder} disabled={!!receiptBusy}>{tr("Все заявки","Ҳамаи дархостҳо","All orders")}</button>:<Link to="/pay/order" className="vpm-new"><Plus size={17}/>{tr("Новая","Нав","New")}</Link>}</div></header>
 
   {failed&&<p role="alert" className="vpo-err">{tr("Не удалось обновить заявки. Проверьте интернет.","Дархостҳо нав нашуданд. Интернетро санҷед.","Could not refresh. Check your internet.")} <button type="button" onClick={()=>void load()}>{tr("Повторить","Аз нав","Try again")}</button></p>}
   {orders===null&&!failed&&<p className="vpm-wait" aria-busy="true">{tr("Загружаем заявки…","Дархостҳо бор мешаванд…","Loading orders…")}</p>}
