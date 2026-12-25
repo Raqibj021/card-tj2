@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, CreditCard, Minus, Palette, Plus, QrCode,
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import BankPicker from "../components/pay/BankPicker";
 import DcRecipientGuide from "../components/pay/DcRecipientGuide";
+import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
 import { useApp } from "../context/AppContext";
@@ -37,6 +38,7 @@ export default function VizoraPayOrderPage(){
  const [tariff,setTariff]=useState(DEFAULT_TARIFF);
  const [live,setLive]=useState<string[]>(["dc","alif"]);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [logo,setLogo]=useState<string|null>(null);
  const [dcQr,setDcQr]=useState<File|null>(null),[qrError,setQrError]=useState("");
  const set=(changes:Partial<Draft>)=>setForm(old=>({...old,...changes}));
  useEffect(()=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form]);
@@ -72,7 +74,7 @@ export default function VizoraPayOrderPage(){
   if(!user||busy||missing.length)return;
   setBusy(true);setError("");
   try{
-   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null});
+   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null,logo});
    try{sessionStorage.removeItem(DRAFT);}catch{/* private mode */}
    navigate("/pay/orders",{state:{sent:result.id}});
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
@@ -103,12 +105,13 @@ export default function VizoraPayOrderPage(){
 
     <section className="vpo-card vpo-owner"><div className="vpo-section-head"><span className="vpo-section-icon"><UserRound size={21}/></span><div><h2>{tr("Данные заказчика","Маълумоти фармоишгар","Customer details")}</h2><p>{tr("Для оформления заказа и связи с вами.","Барои фармоиш ва тамос бо шумо.","For your order and contacting you.")}</p></div><small>03</small></div>
      <div className="vpo-two">
-      {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} onChange={e=>set({merchantId:e.target.value})}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+      {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} onChange={e=>{setLogo(null);set({merchantId:e.target.value});}}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
       {!merchantId&&<label>{tr("Название, его увидит покупатель","Ном, харидор онро мебинад","Name shown to customers")}<input maxLength={100} value={form.business} onChange={e=>set({business:e.target.value})} placeholder={tr("Например: Кафе Сомон","Масалан: Қаҳвахонаи Сомон","For example: Cafe Somon")}/></label>}
       <label>{tr("Телефон для связи","Телефон барои тамос","Contact phone")}<input type="tel" autoComplete="tel" maxLength={25} value={form.contact} onChange={e=>set({contact:e.target.value})} placeholder="+992 900 00 00 00"/></label>
       <label>{tr("Адрес доставки (по желанию)","Суроғаи расонидан (ихтиёрӣ)","Delivery address (optional)")}<input maxLength={180} value={form.address} onChange={e=>set({address:e.target.value})}/></label>
       <label>{tr("Пожелания по дизайну (по желанию)","Хоҳишҳо оид ба тарҳ (ихтиёрӣ)","Design wishes (optional)")}<input maxLength={500} value={form.notes} onChange={e=>set({notes:e.target.value})}/></label>
      </div>
+     <div className="mt-3">{user?<MerchantLogoPicker value={logo} onChange={setLogo} disabled={busy}/>:<Link to="/login" state={{from:"/pay/order"}} className="text-sm text-blue-600">{tr("Войдите, чтобы добавить логотип магазина (необязательно)","Барои иловаи логотип ворид шавед (ихтиёрӣ)","Sign in to add a store logo (optional)")}</Link>}</div>
     </section>
    </div>
 
