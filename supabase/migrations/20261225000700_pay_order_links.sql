@@ -10,6 +10,32 @@ alter table public.pay_wallets drop constraint if exists pay_wallets_recipient_f
 alter table public.pay_wallets add constraint pay_wallets_recipient_format check(
  (bank_code<>'dc' or recipient ~ '^[0-9]{16}$') and (bank_code<>'alif' or recipient ~ '^[0-9]{9}$'));
 
+-- Price of one sign depends on how many banks it carries; the sign itself is included.
+create table if not exists public.pay_tariff(
+ id boolean primary key default true check(id),
+ first_bank numeric(12,2) not null default 100 check(first_bank>=0),
+ second_bank numeric(12,2) not null default 30 check(second_bank>=0),
+ next_bank numeric(12,2) not null default 10 check(next_bank>=0),
+ updated_at timestamptz not null default now()
+);
+insert into public.pay_tariff(id) values(true) on conflict do nothing;
+alter table public.pay_tariff enable row level security;
+revoke all on public.pay_tariff from anon,authenticated;
+grant select on public.pay_tariff to anon,authenticated;
+drop policy if exists pay_tariff_read on public.pay_tariff;
+create policy pay_tariff_read on public.pay_tariff for select to anon,authenticated using(true);
+create or replace function public.pay_admin_set_tariff(p_first numeric,p_second numeric,p_next numeric)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+ if auth.uid() is null or not public.is_platform_admin() then raise exception 'Not authorized'; end if;
+ if p_first is null or p_second is null or p_next is null or least(p_first,p_second,p_next)<0 or greatest(p_first,p_second,p_next)>99999 then raise exception 'Invalid price'; end if;
+ update public.pay_tariff set first_bank=p_first,second_bank=p_second,next_bank=p_next,updated_at=now() where id;
+end $$;
+revoke all on function public.pay_admin_set_tariff(numeric,numeric,numeric) from public,anon;
+grant execute on function public.pay_admin_set_tariff(numeric,numeric,numeric) to authenticated;
+-- pay_prices is now the extra charge per sign type: 0 = included, empty = price on request.
+update public.pay_prices set price_tjs=0,updated_at=now() where kind in ('stand','sticker','card') and price_tjs is null;
+
 -- 2. Deleting a branch keeps its registers.
 alter table public.pay_registers drop constraint if exists pay_registers_branch_id_merchant_id_fkey;
 alter table public.pay_registers add constraint pay_registers_branch_id_merchant_id_fkey
@@ -109,7 +135,7 @@ create or replace function public.pay_submit_order(
  p_contact text,p_address text default '',p_notes text default ''
 ) returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_uid uuid:=auth.uid(); v_merchant uuid; v_name text; v_register uuid; v_order uuid; v_slug text;
- v_items jsonb; v_total int; v_price numeric; v_missing int; v_kind text; v_banks text[]; w record; i int:=0;
+ v_items jsonb; v_total int; v_price numeric; v_missing int; v_kind text; v_banks text[]; w record; i int:=0; v_sign numeric;
 begin
  if v_uid is null then raise exception 'Войдите в аккаунт'; end if;
  if jsonb_typeof(p_items) is distinct from 'object' or jsonb_typeof(p_wallets) is distinct from 'object' then
@@ -132,6 +158,8 @@ begin
   raise exception 'Проверьте реквизиты банка'; end if;
  if coalesce(p_contact,'') !~ '^[-+() 0-9]{7,25}$' then raise exception 'Укажите телефон для связи'; end if;
  if char_length(coalesce(p_address,''))>180 or char_length(coalesce(p_notes,''))>500 then raise exception 'Слишком длинный текст'; end if;
+ select t.first_bank+case when n>=2 then t.second_bank else 0 end+greatest(n-2,0)*t.next_bank into v_sign
+  from public.pay_tariff t,(select count(*)::int as n from jsonb_object_keys(p_wallets)) c;
  perform pg_advisory_xact_lock(hashtext('pay_submit_order'),hashtext(v_uid::text));
  if (select count(*) from public.pay_orders where owner_id=v_uid and status='new')>=10 then
   raise exception 'У вас уже 10 новых заявок. Дождитесь ответа менеджера'; end if;
@@ -152,7 +180,7 @@ begin
  insert into public.pay_orders(owner_id,merchant_id,register_id,kind,quantity,items,bank_codes,design_option,notes,price_tjs)
  values(v_uid,v_merchant,v_register,v_kind,v_total,v_items,v_banks,case when p_items ? 'custom' and (p_items->>'custom')::int>0 then 'custom' else 'standard' end,
   concat_ws(E'\n','Контакт: '||btrim(p_contact),'Доставка: '||nullif(btrim(coalesce(p_address,'')),''),'Пожелания: '||nullif(btrim(coalesce(p_notes,'')),'')),
-  case when v_missing=0 then v_price end)
+  case when v_missing=0 then v_price+v_sign*v_total end)
  returning id into v_order;
  return jsonb_build_object('id',v_order,'slug',v_slug);
 end $$;

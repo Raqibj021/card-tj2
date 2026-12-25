@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady } from "../src/lib/vizoraPay.ts";
+import { dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../src/lib/vizoraPay.ts";
 
 test("DC Next QR URL contains the supplied receiver without changing its digits",()=>{
  const url=new URL(dcNextPaymentUrl("9762000086987848"));
@@ -27,4 +27,7 @@ test("recipient input is cleaned and checked per bank",()=>{
  assert.equal(formatRecipient("dc","9762000086987848"),"9762 0000 8698 7848");
  assert.equal(formatRecipient("alif","900112233"),"900 11 22 33");
  assert.equal(formatRecipient("alif","9001"),"900 1");
+});
+test("sign price grows with the number of banks",()=>{
+ assert.deepEqual([1,2,3,4,5].map(n=>signPrice(n)),[100,130,140,150,160]);
 });

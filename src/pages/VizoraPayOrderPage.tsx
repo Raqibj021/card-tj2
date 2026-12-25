@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Minus, Palette, Plus, QrCode, Sticker } from "lucide-react";
 import BankPicker from "../components/pay/BankPicker";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
-import { formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
+import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
@@ -28,12 +28,14 @@ export default function VizoraPayOrderPage(){
  const [form,setForm]=useState<Draft>(readDraft);
  const [merchants,setMerchants]=useState<Merchant[]>([]);
  const [prices,setPrices]=useState<Record<string,number|null>>({});
+ const [tariff,setTariff]=useState(DEFAULT_TARIFF);
  const [live,setLive]=useState<string[]>(["dc","alif"]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[savedId,setSavedId]=useState("");
  const set=(changes:Partial<Draft>)=>setForm(old=>({...old,...changes}));
  useEffect(()=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form]);
  useEffect(()=>{
   void api.prices().then(rows=>setPrices(Object.fromEntries(rows.map(r=>[r.kind,r.price_tjs])))).catch(()=>{});
+  void api.tariff().then(setTariff).catch(()=>{});
   void api.bankSettings().then(rows=>setLive(rows.filter(r=>r.enabled).map(r=>r.code))).catch(()=>{});
  },[]);
  useEffect(()=>{if(user)void api.merchants().then(rows=>setMerchants(rows.filter(m=>m.owner_id===user.id&&m.status!=="blocked"))).catch(()=>{});},[user]);
@@ -41,9 +43,10 @@ export default function VizoraPayOrderPage(){
 
  const total=types.reduce((sum,t)=>sum+form.items[t.code],0);
  const chosen=types.filter(t=>form.items[t.code]>0);
- const priced=chosen.length>0&&chosen.every(t=>prices[t.code]!=null);
- const cost=priced?chosen.reduce((sum,t)=>sum+Number(prices[t.code])*form.items[t.code],0):null;
  const banks=form.banks.filter(code=>live.includes(code));
+ const sign=signPrice(Math.max(1,banks.length),tariff);
+ const priced=chosen.length>0&&chosen.every(t=>prices[t.code]!=null);
+ const cost=priced?chosen.reduce((sum,t)=>sum+(sign+Number(prices[t.code]))*form.items[t.code],0):null;
  const merchantId=merchants.some(m=>m.id===form.merchantId)?form.merchantId:"";
  const bankName=(code:string)=>PAY_BANKS.find(b=>b.code===code)?.name??code;
  const setCount=(code:PayKind,value:number)=>setForm(old=>{
@@ -74,7 +77,7 @@ export default function VizoraPayOrderPage(){
   <div className="vpo-grid">
    <div className="vpo-main">
     <section className="vpo-card"><h2>{tr("Какие таблички и сколько","Кадом лавҳаҳо ва чандто","Which signs and how many")}</h2>
-     <div className="vpo-types">{types.map(t=>{const Icon=t.icon,count=form.items[t.code],price=prices[t.code];return <div key={t.code} className={`vpo-type ${count?"on":""}`}><Icon/><div><b>{t[language]}</b><small>{price!=null?`${Number(price).toLocaleString("ru-RU")} ${tr("сомони за шт.","сомонӣ барои 1 дона","TJS each")}`:tr("Цена по запросу","Нарх бо дархост","Price on request")}</small></div>
+     <div className="vpo-types">{types.map(t=>{const Icon=t.icon,count=form.items[t.code],price=prices[t.code];return <div key={t.code} className={`vpo-type ${count?"on":""}`}><Icon/><div><b>{t[language]}</b><small>{price!=null?`${(sign+Number(price)).toLocaleString("ru-RU")} ${tr("сомони за шт.","сомонӣ барои 1 дона","TJS each")}`:tr("Цена по запросу","Нарх бо дархост","Price on request")}</small></div>
       <div className="vpo-step"><button type="button" disabled={!count} aria-label={`${t[language]} −1`} onClick={()=>setCount(t.code,count-1)}><Minus size={17}/></button><input type="number" inputMode="numeric" min={0} max={MAX} aria-label={t[language]} value={count||""} placeholder="0" onChange={e=>setCount(t.code,Number(e.target.value))}/><button type="button" disabled={total>=MAX} aria-label={`${t[language]} +1`} onClick={()=>setCount(t.code,count+1)}><Plus size={17}/></button></div></div>;})}</div>
      <div className="vpo-total"><span>{tr("Всего табличек","Ҳамагӣ лавҳаҳо","Total signs")}</span><strong>{total}</strong></div>
     </section>
@@ -82,6 +85,7 @@ export default function VizoraPayOrderPage(){
     <section className="vpo-card"><h2>{tr("Куда получать оплату","Пардохт ба куҷо меояд","Where payments go")}</h2>
      <BankPicker live={live} selected={banks} onToggle={code=>set({banks:form.banks.includes(code)?form.banks.filter(c=>c!==code):[...form.banks,code]})}
       soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("сможете добавить в ближайшее время. Сейчас доступны","ба наздикӣ илова карда метавонед. Ҳоло дастрас","can be added soon. Available now")}/>
+     <p className="vpo-need">{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}: {tr("1 банк","1 бонк","1 bank")} — {signPrice(1,tariff)}, {tr("2 банка","2 бонк","2 banks")} — {signPrice(2,tariff)}, {tr("3 банка","3 бонк","3 banks")} — {signPrice(3,tariff)} {tr("сомони, каждый следующий","сомонӣ, ҳар бонки дигар","TJS, each further bank")} +{Number(tariff.next_bank)}. {tr("Табличка входит в цену.","Лавҳа ба нарх дохил аст.","The sign is included.")}</p>
      {banks.length>0&&<div className="vpo-fields">{banks.map(code=>{const value=form.wallets[code]??"",ok=recipientReady(code,value);return <label className="vpo-field" key={code}>
       {code==="dc"?tr("Реквизит DC Next (16 цифр)","Реквизити DC Next (16 рақам)","DC Next account (16 digits)"):code==="alif"?tr("Номер телефона в Alif","Рақами телефон дар Alif","Alif phone number"):tr(`Номер получателя, ${bankName(code)}`,`Рақами қабулкунанда, ${bankName(code)}`,`Recipient number, ${bankName(code)}`)}
       <input className={ok?"ok":""} inputMode={code==="dc"||code==="alif"?"numeric":"text"} autoComplete="off" maxLength={code==="dc"?23:code==="alif"?20:80} value={formatRecipient(code,value)} placeholder={code==="dc"?"0000 0000 0000 0000":code==="alif"?"900 00 00 00":""} onChange={e=>set({wallets:{...form.wallets,[code]:normalizeRecipient(code,e.target.value)}})}/>

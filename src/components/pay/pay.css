@@ -149,5 +149,8 @@
 .apay-bank button{margin-left:auto}.apay-bank button.on{border-color:#1478ee;background:#1478ee;color:#fff}
 .apay-prices form{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;align-items:center;gap:6px;border:1px solid #dce5ef;border-radius:12px;background:#fff;padding:8px 10px;font-size:13px;font-weight:700}
 .apay-prices input{width:100%}
+.apay-tariff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px}
+.apay-tariff label{display:grid;gap:4px;font-size:12px;font-weight:700}
+.apay-tariff button,.apay-tariff p{grid-column:1/-1}
 .apay-pages{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}
 @media (prefers-reduced-motion:reduce){.vp-picker *,.vpt *,.vpo-field{animation:none!important;transition:none!important}}

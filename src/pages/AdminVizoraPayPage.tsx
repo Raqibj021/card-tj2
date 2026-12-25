@@ -5,7 +5,7 @@ import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
 import { PAY_BANKS, orderItems, payAdminRepository as api, paymentUrl, registerUrl, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting, type PayOwnerProfile } from "../lib/payRepository";
-import { ALIF_PAY_URL, formatRecipient } from "../lib/vizoraPay";
+import { ALIF_PAY_URL, DEFAULT_TARIFF, formatRecipient, signPrice, type PayTariff } from "../lib/vizoraPay";
 import "../components/pay/pay.css";
 
 type Tab="orders"|"registers"|"merchants"|"banks"|"prices"|"history";
@@ -23,13 +23,14 @@ export default function AdminVizoraPayPage(){
  const [merchants,setMerchants]=useState<Merchant[]>([]),[registers,setRegisters]=useState<Register[]>([]),[wallets,setWallets]=useState<Wallet[]>([]);
  const [orders,setOrders]=useState<PayOrder[]>([]),[prices,setPrices]=useState<{kind:string;price_tjs:number|null}[]>([]),[events,setEvents]=useState<PayEvent[]>([]);
  const [bankSettings,setBankSettings]=useState<BankSetting[]>([]),[owners,setOwners]=useState<PayOwnerProfile[]>([]);
+ const [tariff,setTariff]=useState<PayTariff>(DEFAULT_TARIFF);
  const [query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[page,setPage]=useState(1);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState("");
 
  const load=useCallback(async()=>{
   // Each section loads independently: an error in one never hides the others.
   const part=async<T,>(name:string,request:Promise<T>,apply:(value:T)=>void)=>{try{apply(await request);return "";}catch(e){return `${name}: ${(e as {message?:string})?.message??String(e)}`;}};
-  const failures=await Promise.all([part("Бизнесы",api.merchants(),setMerchants),part("Кассы",api.registers(),setRegisters),part("Реквизиты",api.wallets(),setWallets),part("Заявки",api.orders(),setOrders),part("Цены",api.prices(),setPrices),part("История",api.events(),setEvents),part("Банки",api.bankSettings(),setBankSettings),part("Владельцы",api.ownerProfiles(),setOwners)]);
+  const failures=await Promise.all([part("Бизнесы",api.merchants(),setMerchants),part("Кассы",api.registers(),setRegisters),part("Реквизиты",api.wallets(),setWallets),part("Заявки",api.orders(),setOrders),part("Цены",api.prices(),setPrices),part("Тариф",api.tariff(),setTariff),part("История",api.events(),setEvents),part("Банки",api.bankSettings(),setBankSettings),part("Владельцы",api.ownerProfiles(),setOwners)]);
   setError(failures.filter(Boolean).join("; "));setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
@@ -121,6 +122,11 @@ export default function AdminVizoraPayPage(){
 
    {tab==="banks"&&<><p className="apay-empty" style={{padding:"2px 0",textAlign:"left"}}>Включённые банки горят на сайте. Выключенные показаны серым с текстом «скоро».</p><div className="apay-banks">{PAY_BANKS.map(b=>{const on=enabled(b.code);return <div className="apay-bank" key={b.code}><BankLogo code={b.code} size={34}/>{b.name}<button type="button" className={`apay-btn ${on?"on":""}`} aria-pressed={on} disabled={busy||loading} onClick={()=>{if(on?window.confirm(`Выключить ${b.name}? Он пропадёт и с работающих табличек.`):b.verified||window.confirm(`Для ${b.name} нет готовой ссылки: покупатель будет копировать номер вручную. Включить?`))void execute(()=>api.setBankEnabled(b.code,!on),`${b.name}: ${on?"выключен":"включён"}`);}}>{on?"Вкл.":"Выкл."}</button></div>;})}</div></>}
 
+   {tab==="prices"&&!loading&&<><form className="apay-row apay-tariff" onSubmit={event=>{event.preventDefault();const f=new FormData(event.currentTarget);const read=(name:string)=>String(f.get(name)??"").trim()===""?NaN:Number(f.get(name));const next={first_bank:read("first_bank"),second_bank:read("second_bank"),next_bank:read("next_bank")};if(Object.values(next).some(v=>!Number.isFinite(v)||v<0)){setError("Заполните все три цены.");return;}void execute(()=>api.setTariff(next),"Тариф сохранён");}}>
+    {([["first_bank","Табличка с 1 банком"],["second_bank","Второй банк, +"],["next_bank","Каждый следующий, +"]] as const).map(([name,label])=><label key={name}>{label}<input name={name} type="number" min={0} step=".01" required defaultValue={Number(tariff[name])}/></label>)}
+    <button type="submit" className="apay-btn" disabled={busy}>Сохранить</button>
+    <p>Сейчас за одну табличку: {[1,2,3,4].map(n=>`${n} банк. — ${signPrice(n,tariff)}`).join(", ")} сомони.</p>
+   </form><p className="apay-empty" style={{padding:"2px 0",textAlign:"left"}}>Доплата за вид: 0 — входит в цену, пусто — «цена по запросу».</p></>}
    {tab==="prices"&&<div className="apay-prices">{[...prices].sort((a,b)=>Object.keys(kinds).indexOf(a.kind)-Object.keys(kinds).indexOf(b.kind)).map(p=><form key={p.kind} onSubmit={event=>{event.preventDefault();const raw=String(new FormData(event.currentTarget).get("price")??"").trim();const sum=raw===""?null:Number(raw);if(sum!==null&&(!Number.isFinite(sum)||sum<0)){setError("Введите цену числом.");return;}void execute(()=>api.setPrice(p.kind,sum),"Цена сохранена");}}><label htmlFor={`price-${p.kind}`}>{kinds[p.kind]??p.kind}</label><input id={`price-${p.kind}`} name="price" type="number" min={0} step=".01" defaultValue={p.price_tjs??""} placeholder="сомони"/><button type="submit" className="apay-btn" disabled={busy}>ОК</button></form>)}</div>}
 
    {tab==="history"&&(visible as PayEvent[]).map(e=><article className="apay-row" key={e.id}><header><strong>{actions[e.action]??e.action}</strong>{merchantOf(e.merchant_id)&&<span className="apay-tag">{merchantOf(e.merchant_id)?.name}</span>}<time>{when(e.created_at)}</time></header></article>)}

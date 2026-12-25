@@ -1,5 +1,5 @@
 import { supabase, adminSupabase } from "./supabase";
-import { dcNextPaymentUrl, normalizeRecipient, recipientReady } from "./vizoraPay";
+import { dcNextPaymentUrl, normalizeRecipient, recipientReady, type PayTariff } from "./vizoraPay";
 
 export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;verified:boolean}> = [
  {code:"dc",name:"DC Next",logo:"/banks/dc-bank.svg",verified:true},
@@ -20,6 +20,7 @@ export async function getPayBankSettings():Promise<BankSetting[]>{
  const {data,error}=await client().from("pay_bank_settings").select("code,enabled,updated_at");
  if(error)throw error;return (data??[]) as BankSetting[];
 }
+async function getTariff(admin=false):Promise<PayTariff>{const {data,error}=await client(admin).from("pay_tariff").select("first_bank,second_bank,next_bank").single();if(error)throw error;return data as PayTariff;}
 export type Merchant = {id:string;owner_id:string;name:string;description:string;status:string;review_note:string};
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
@@ -47,6 +48,7 @@ async function mutate<T>(table:PayTable,method:"insert"|"update"|"delete",value:
 }
 export const payRepository={
  bankSettings:getPayBankSettings,
+ tariff:()=>getTariff(),
  merchants:()=>select<Merchant>("pay_merchants"),
  branches:()=>select<Branch>("pay_branches"),
  registers:()=>select<Register>("pay_registers"),
@@ -111,6 +113,8 @@ export const payAdminRepository={
   if(error)throw error;
  },
  quoteOrder:async(id:string,total:number)=>{const {error}=await client(true).rpc("pay_admin_quote_order",{p_id:id,p_total:total});if(error)throw error;},
+ tariff:()=>getTariff(true),
+ setTariff:async(t:PayTariff)=>{const {error}=await client(true).rpc("pay_admin_set_tariff",{p_first:t.first_bank,p_second:t.second_bank,p_next:t.next_bank});if(error)throw error;},
  setPrice:async(kind:string,price:number|null)=>{
   const {error}=await client(true).rpc("pay_admin_set_price",{p_kind:kind,p_price:price});if(error)throw error;
  }

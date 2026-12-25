@@ -12,6 +12,14 @@ export function dcNextPaymentUrl(recipient: string): string {
 /** Opens the Alif app. Alif has no link with a filled-in number, so the number is copied first. */
 export const ALIF_PAY_URL = "https://go.alif.mobi/yFVj/alifPay";
 
+export type PayTariff = { first_bank: number; second_bank: number; next_bank: number };
+export const DEFAULT_TARIFF: PayTariff = { first_bank: 100, second_bank: 30, next_bank: 10 };
+
+/** Price of one sign with this many banks. The same rule is applied by pay_submit_order. */
+export function signPrice(banks: number, tariff: PayTariff = DEFAULT_TARIFF): number {
+  return Number(tariff.first_bank) + (banks >= 2 ? Number(tariff.second_bank) : 0) + Math.max(0, banks - 2) * Number(tariff.next_bank);
+}
+
 /** Digits only; for Alif also drops the country code. */
 export function normalizeRecipient(bank: string, value: string): string {
   if (bank === "dc") return value.replace(/\D/g, "").slice(0, 16);
