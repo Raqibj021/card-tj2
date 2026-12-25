@@ -131,14 +131,11 @@
 
 /* ---------- landing: fits one screen ---------- */
 .vpl{box-sizing:border-box;display:flex;max-width:1080px;height:calc(100dvh - 81px);min-height:432px;margin:0 auto;padding:12px 14px max(12px,env(safe-area-inset-bottom))}
-.vpl-hero{position:relative;display:grid;flex:1;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,2dvh,20px);min-height:0;max-height:760px;overflow:hidden;border-radius:26px;background:linear-gradient(165deg,#0c4da8,#08285a 62%,#071e42);padding:clamp(14px,3dvh,28px) 18px;color:#fff}
+.vpl-hero{position:relative;display:grid;flex:1;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2dvh,20px);min-height:0;max-height:760px;overflow:hidden;border-radius:26px;background:linear-gradient(165deg,#0c4da8,#08285a 62%,#071e42);padding:clamp(14px,3dvh,28px) 18px;color:#fff}
 .vpl-hero h1{margin:clamp(8px,2dvh,18px) 0 6px;font-size:clamp(25px,min(8.4vw,5.2dvh),46px);font-weight:800;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
 .vpl-hero p{max-width:520px;margin:0;color:#cfe2fb;font-size:clamp(13px,2.1dvh,17px);line-height:1.42}
-.vpl-sign{display:flex;place-self:center;flex-direction:column;align-items:center;justify-content:space-evenly;height:min(100%,280px);max-height:100%;aspect-ratio:3/4;min-height:0;overflow:hidden;border-radius:20px;background:#fff;color:#0b2545;transform:rotate(4deg);box-shadow:0 20px 50px rgba(0,0,0,.32)}
-.vpl-sign b{font-size:13px;font-weight:800}.vpl-sign i{color:#1478ee;font-style:normal}
-.vpl-sign span{display:grid;place-items:center;height:42%;aspect-ratio:1;border-radius:18%;background:#e2f0ff;color:#1478ee;animation:vpl-tap 2.4s ease-out infinite}
-.vpl-sign span svg{width:60%;height:60%}.vpl-sign>svg{width:auto;height:18%}
-@keyframes vpl-tap{0%{box-shadow:0 0 0 0 rgba(20,120,238,.42)}70%,100%{box-shadow:0 0 0 24px rgba(20,120,238,0)}}
+.vpl-sign{position:relative;min-height:0}
+.vpl-sign>div{position:absolute;top:50%;left:50%;width:max-content;transform:translate(-50%,-50%)}
 .vpl-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
 .vpl-steps li{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
 .vpl-steps span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.13);color:#a9d2ff}
@@ -147,8 +144,9 @@
 .vpl-act a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:15px;background:rgba(255,255,255,.14);padding:4px 8px;color:#fff;font-size:13.5px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none}
 .vpl-act a svg{flex:none}
 .vpl-act a.main{grid-column:1/-1;min-height:52px;background:#fff;color:#0a4aa3;font-size:16px;font-weight:800}
-@media(max-height:560px) and (max-width:799px){.vpl-sign{display:none}.vpl-hero{grid-template-rows:auto 1fr auto}.vpl-steps{align-self:center}}
-@media(min-width:800px){.vpl{align-items:center;padding:20px}.vpl-hero{grid-template:"t s" auto "l s" auto "a s" auto/minmax(0,1fr) 260px;align-content:center;gap:clamp(16px,4dvh,34px) 40px;padding:clamp(20px,5dvh,52px)}.vpl-text{grid-area:t}.vpl-sign{grid-area:s;height:320px}.vpl-steps{grid-area:l;max-width:560px}.vpl-steps li{flex-direction:row;text-align:left}.vpl-steps b{font-size:14px}.vpl-act{grid-area:a;max-width:560px}}
+@media(min-height:561px) and (max-width:799px){.vpl-steps{display:none}}
+@media(max-height:560px) and (max-width:799px){.vpl-sign{display:none}.vpl-steps{align-self:center}}
+@media(min-width:800px){.vpl{align-items:center;padding:20px}.vpl-hero{grid-template:"t s" auto "l s" auto "a s" auto/minmax(0,1fr) 300px;align-content:center;gap:clamp(16px,4dvh,34px) 40px;padding:clamp(20px,5dvh,52px)}.vpl-text{grid-area:t}.vpl-sign{grid-area:s;height:min(440px,62dvh)}.vpl-steps{grid-area:l;max-width:560px}.vpl-steps li{flex-direction:row;text-align:left}.vpl-steps b{font-size:14px}.vpl-act{grid-area:a;max-width:560px}}
 
 /* ---------- my orders ---------- */
 .vpm{max-width:680px}
