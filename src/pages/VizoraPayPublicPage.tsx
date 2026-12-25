@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowUpRight, BadgeCheck, ChevronRight, Contact, Copy, Check, Instagram, SearchX, Star, WifiOff } from "lucide-react";
 import BankPicker from "../components/pay/BankPicker";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
@@ -11,6 +11,7 @@ import "../components/pay/pay.css";
 /** Opens when a buyer touches an NFC sign or scans its QR. Stands alone: no site menu, one job — pay. */
 export default function VizoraPayPublicPage(){
  const {slug=""}=useParams();
+ const [searchParams]=useSearchParams();const requestedBank=searchParams.get("bank");
  const {language,setLanguage}=useApp();
  const [data,setData]=useState<PublicPayRegister|null>(null);
  const [enabled,setEnabled]=useState<string[]>(["dc","alif"]);
@@ -19,20 +20,21 @@ export default function VizoraPayPublicPage(){
  const tr=(r:string,t:string,e:string)=>language==="ru"?r:language==="tj"?t:e;
  useEffect(()=>{
   let active=true;setBusy(true);setFailed(false);
-  void payRepository.publicRegister(slug).then(d=>{if(!active)return;setData(d);setSelected(d?.wallets.length===1?d.wallets[0].bank:"");setBusy(false);}).catch(()=>{if(active){setFailed(true);setBusy(false);}});
+  void payRepository.publicRegister(slug).then(d=>{if(!active)return;setData(d);setSelected(d?.wallets.some(w=>w.bank===requestedBank)?requestedBank!:d?.wallets.length===1?d.wallets[0].bank:"");setBusy(false);}).catch(()=>{if(active){setFailed(true);setBusy(false);}});
   void payRepository.bankSettings().then(rows=>{if(active)setEnabled(rows.filter(r=>r.enabled).map(r=>r.code));}).catch(()=>{});
   return()=>{active=false;};
- },[slug,attempt]);
+ },[slug,attempt,requestedBank]);
  useEffect(()=>{if(data)document.title=`${data.business} — Vizora Pay`;},[data]);
 
  // One bank and nothing else to choose: go straight to the transfer, no page and no advert in between.
- const solo=Boolean(data?.payment&&data.wallets.length===1&&!data.card&&!data.reviews);
+ const solo=Boolean(data?.payment&&(data.wallets.length===1||data.wallets.some(w=>w.bank===requestedBank))&&!data.card&&!data.reviews);
  useEffect(()=>{
   if(!solo||!data)return;
   // DC opens with the number filled in. Alif needs one tap: browsers copy a number only after a touch.
-  const url=paymentUrl(data.wallets[0].bank,data.wallets[0].recipient);
+  const target=data.wallets.find(w=>w.bank===requestedBank)??data.wallets[0];
+  const url=paymentUrl(target.bank,target.recipient);
   if(url)window.location.replace(url);
- },[solo,data]);
+ },[solo,data,requestedBank]);
 
  const wallet=data?.wallets.find(w=>w.bank===selected);
  const direct=wallet?paymentUrl(wallet.bank,wallet.recipient):null;
@@ -70,7 +72,7 @@ export default function VizoraPayPublicPage(){
      soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Сейчас можно оплатить через","ба наздикӣ пайваст мешавад. Ҳоло пардохт тавассути","is coming soon. For now you can pay with")}/>}
     {wallet&&<div className="vpt-pay" key={wallet.bank}>
      <button type="button" className="vpt-num" onClick={()=>void copy(wallet.recipient)}><span><small>{copied?tr("Скопировано","Нусха гирифта шуд","Copied"):tr("Номер получателя","Рақами қабулкунанда","Recipient number")}</small><strong>{formatRecipient(wallet.bank,wallet.recipient)}</strong></span>{copied?<Check size={20}/>:<Copy size={20}/>}</button>
-     {wallet.bank==="alif"?<button type="button" className="vpt-go" onClick={()=>void payAlif(wallet.recipient)}>{tr("Скопировать и оплатить","Нусха гирифтан ва пардохт","Copy and pay")}<ArrowUpRight size={20}/></button>
+     {wallet.bank==="alif"?<button type="button" className="vpt-go" onClick={()=>void payAlif(wallet.recipient)}>{tr("Скопировать и открыть Alif","Нусха гирифтан ва кушодани Alif","Copy and open Alif")}<ArrowUpRight size={20}/></button>
       :direct?<a className="vpt-go" href={direct}>{tr(`Оплатить в ${bankName}`,`Пардохт дар ${bankName}`,`Pay in ${bankName}`)}<ArrowUpRight size={20}/></a>
       :<button type="button" className="vpt-go" onClick={()=>void copy(wallet.recipient)}>{tr("Скопировать номер","Нусхаи рақам","Copy the number")}<Copy size={18}/></button>}
      {copyFailed&&<p role="alert" className="vpt-warn">{tr("Не удалось скопировать. Нажмите на номер и удерживайте его.","Нусха гирифта нашуд. Рақамро пахш карда нигоҳ доред.","Could not copy. Press and hold the number.")}</p>}
