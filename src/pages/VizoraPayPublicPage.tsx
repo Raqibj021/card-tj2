@@ -25,6 +25,15 @@ export default function VizoraPayPublicPage(){
  },[slug,attempt]);
  useEffect(()=>{if(data)document.title=`${data.business} — Vizora Pay`;},[data]);
 
+ // One bank and nothing else to choose: go straight to the transfer, no page and no advert in between.
+ const solo=Boolean(data?.payment&&data.wallets.length===1&&!data.card&&!data.reviews);
+ useEffect(()=>{
+  if(!solo||!data)return;
+  // DC opens with the number filled in. Alif needs one tap: browsers copy a number only after a touch.
+  const url=paymentUrl(data.wallets[0].bank,data.wallets[0].recipient);
+  if(url)window.location.replace(url);
+ },[solo,data]);
+
  const wallet=data?.wallets.find(w=>w.bank===selected);
  const direct=wallet?paymentUrl(wallet.bank,wallet.recipient):null;
  const bankName=PAY_BANKS.find(b=>b.code===selected)?.name??selected;
@@ -37,28 +46,28 @@ export default function VizoraPayPublicPage(){
   if(!recipientReady("alif",phone)){setCopyFailed(true);return;}
   if(await copy(phone))window.location.assign(ALIF_PAY_URL);
  };
- const shell=(content:React.ReactNode)=><main className="vpt"><div className="vpt-in">
+ const shell=(content:React.ReactNode,advert=true)=><main className="vpt"><div className="vpt-in">
   <div className="vpt-top"><img src="/brand/vizora-logo-card-transparent.png" alt="Vizora"/><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
   {content}
-  <aside className="vpt-ad">
+  {advert&&<aside className="vpt-ad">
    <img src="/brand/vizora-logo-white.png" alt="Vizora"/>
    <h2>{tr("Такая же табличка для вашего бизнеса","Чунин лавҳа барои тиҷорати шумо","The same sign for your business")}</h2>
    <p>{tr("Клиент прикладывает телефон и сразу платит. Делаем и настраиваем мы.","Мизоҷ телефонро мегузорад ва дарҳол пардохт мекунад. Мо месозем ва танзим мекунем.","Customers tap their phone and pay. We make it and set it up.")}</p>
    <div className="vpt-ad-btns"><Link to="/pay/order">{tr("Заказать","Фармоиш додан","Order")}</Link><Link to="/start">{tr("Электронная визитка","Визиткаи электронӣ","Digital card")}</Link></div>
    <div className="vpt-ad-soc"><a href="https://instagram.com/vizora.tj" target="_blank" rel="noreferrer"><Instagram size={16}/>vizora.tj</a><a href="https://wa.me/992177445511" target="_blank" rel="noreferrer"><WhatsAppIcon size={16}/>177 44 55 11</a></div>
-  </aside>
+  </aside>}
  </div></main>;
 
- if(busy)return shell(<div className="vpt-state" aria-busy="true"><span className="vpt-wait"/><p style={{marginTop:24}}>{tr("Открываем оплату…","Пардохт кушода мешавад…","Opening payment…")}</p></div>);
+ if(busy)return shell(<div className="vpt-state" aria-busy="true"><span className="vpt-wait"/><p style={{marginTop:24}}>{tr("Открываем оплату…","Пардохт кушода мешавад…","Opening payment…")}</p></div>,false);
  if(failed)return shell(<div className="vpt-state"><WifiOff size={40}/><h1>{tr("Нет связи","Алоқа нест","No connection")}</h1><p>{tr("Проверьте интернет и попробуйте ещё раз.","Интернетро санҷед ва аз нав кӯшиш кунед.","Check your internet and try again.")}</p><button type="button" className="vpt-go" onClick={()=>setAttempt(n=>n+1)}>{tr("Повторить","Аз нав","Try again")}</button></div>);
  if(!data)return shell(<div className="vpt-state"><SearchX size={40}/><h1>{tr("Табличка ещё не включена","Лавҳа ҳанӯз фаъол нест","This sign is not active yet")}</h1><p>{tr("Спросите у продавца другой способ оплаты.","Аз фурӯшанда роҳи дигари пардохтро пурсед.","Ask the seller for another way to pay.")}</p></div>);
  return shell(<>
   <header className="vpt-shop"><h1>{data.business}</h1><p><BadgeCheck size={17}/>{tr("Проверено Vizora","Аз ҷониби Vizora санҷида шуд","Checked by Vizora")} · {[data.branch,data.label].filter(Boolean).join(" · ")}</p></header>
   {data.payment&&<section className="vpt-box">
-   <h2>{tr("Чем оплатите?","Бо кадом бонк пардохт мекунед?","How would you like to pay?")}</h2>
+   <h2>{solo?tr(`Оплата через ${bankName}`,`Пардохт тавассути ${bankName}`,`Pay with ${bankName}`):tr("Чем оплатите?","Бо кадом бонк пардохт мекунед?","How would you like to pay?")}</h2>
    {data.wallets.length>0?<>
-    <BankPicker strip live={data.wallets.map(w=>w.bank)} hidden={enabled} selected={[selected]} onToggle={code=>{setSelected(code);setCopied(false);setCopyFailed(false);}}
-     soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Сейчас можно оплатить через","ба наздикӣ пайваст мешавад. Ҳоло пардохт тавассути","is coming soon. For now you can pay with")}/>
+    {!solo&&<BankPicker strip live={data.wallets.map(w=>w.bank)} hidden={enabled} selected={[selected]} onToggle={code=>{setSelected(code);setCopied(false);setCopyFailed(false);}}
+     soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Сейчас можно оплатить через","ба наздикӣ пайваст мешавад. Ҳоло пардохт тавассути","is coming soon. For now you can pay with")}/>}
     {wallet&&<div className="vpt-pay" key={wallet.bank}>
      <button type="button" className="vpt-num" onClick={()=>void copy(wallet.recipient)}><span><small>{copied?tr("Скопировано","Нусха гирифта шуд","Copied"):tr("Номер получателя","Рақами қабулкунанда","Recipient number")}</small><strong>{formatRecipient(wallet.bank,wallet.recipient)}</strong></span>{copied?<Check size={20}/>:<Copy size={20}/>}</button>
      {wallet.bank==="alif"?<button type="button" className="vpt-go" onClick={()=>void payAlif(wallet.recipient)}>{tr("Скопировать и оплатить","Нусха гирифтан ва пардохт","Copy and pay")}<ArrowUpRight size={20}/></button>
@@ -76,5 +85,5 @@ export default function VizoraPayPublicPage(){
    {data.reviews&&<a href={data.reviews} target="_blank" rel="noopener noreferrer"><Star size={21}/>{tr("Оставить отзыв","Шарҳ гузоштан","Leave a review")}<ChevronRight size={18}/></a>}
   </nav>}
   {data.payment&&<p className="vpt-note">{tr("Деньги идут напрямую продавцу через ваш банк.","Маблағ бевосита ба фурӯшанда тавассути бонки шумо меравад.","The money goes straight to the seller through your bank.")}</p>}
- </>);
+ </>,!solo);
 }
