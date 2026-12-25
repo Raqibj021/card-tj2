@@ -234,3 +234,33 @@
 .vpo-dc-step p,.vpo-dc-note{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0}
 .vpo-dc-step img{display:block;width:100%;max-width:300px;height:auto;margin:9px auto 0;border:1px solid var(--line);border-radius:9px;background:#fff}
 .vpo-dc-note{margin:0 2px}
+
+
+/* NFC payment chooser: all available methods act in one tap. */
+.vpt.vpt-choose{background:linear-gradient(165deg,#deedff 0,#f0f6fd 300px,#f8fbff 700px)}
+.vpt-choose .vpt-in{max-width:460px;gap:14px}
+.vpt-choose .vpt-shop{padding:19px 14px 18px;border-radius:22px;background:linear-gradient(150deg,#0c4da8,#08285a);color:white;box-shadow:0 12px 28px #0b3c8720}
+.vpt-choose .vpt-shop h1{font-size:clamp(24px,7vw,34px)}
+.vpt-choose .vpt-shop p{color:#d8e9ff;font-size:12px;line-height:1.4}
+.vpt-choose .vpt-shop svg{color:#9bddc7}
+.vpt-choose .vpt-box{padding:16px;border:1px solid #dce8f6;box-shadow:0 8px 24px #1344820a}
+.vpt-choose .vpt-box h2{font-size:20px;margin-bottom:5px}
+.vpt-choice-caption{margin:0 0 14px;color:#536d8e;font-size:13px;line-height:1.45}
+.vpt-bank-actions{display:grid;gap:10px}
+.vpt-bank-action{display:grid;grid-template-columns:50px minmax(0,1fr) 20px;align-items:center;gap:11px;width:100%;min-height:76px;box-sizing:border-box;border:1px solid #cbdff5;border-radius:16px;background:#f0f6ff;color:#0b3975;padding:12px;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.vpt-bank-action.alif{border-color:#bfe3d3;background:#edf9f3;color:#075f43}
+.vpt-bank-action:active{transform:scale(.98)}
+.vpt-bank-action:focus-visible{outline:2px solid #1478ee;outline-offset:3px}
+.vpt-bank-action b,.vpt-bank-action small{display:block;overflow-wrap:anywhere}
+.vpt-bank-action b{font-size:17px;line-height:1.25}
+.vpt-bank-action small{font-size:12px;line-height:1.35;opacity:.85;margin-top:3px}
+.vpt-bank-action>svg{justify-self:end}
+.vpt-choose .vpt-note{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
+.vpt-choose .vpt-note svg{flex:none;color:#1478ee}
+.vpt-choose .vpt-ad{border-radius:16px;padding:12px 14px;margin-top:auto}
+.vpt-choose .vpt-ad img{height:20px}
+.vpt-choose .vpt-ad h2{font-size:15px;max-width:none;margin:7px 0 4px}
+.vpt-choose .vpt-ad p{display:none}
+.vpt-choose .vpt-ad-btns a{font-size:12px;min-height:37px;border-radius:10px}
+.vpt-choose .vpt-ad-soc{margin-top:5px;font-size:11px}
+@media(prefers-reduced-motion:reduce){.vpt-bank-action,.vpm-order-chevron{transition:none}}
