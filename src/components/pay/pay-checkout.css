@@ -83,3 +83,37 @@
 .vpm-compact-pay .vpo-send{min-height:40px;padding:7px;font-size:13px}
 
 .vpm-top .vpm-bell{position:relative;flex:none}.vpm-bell b{position:absolute;top:-5px;right:-5px;background:#e9f8ff;color:#12568e;border-radius:9px;min-width:16px;text-align:center;font-size:10px;line-height:16px;padding:0 3px}.vpm-branded .vpm-hero button.vpm-new{border:0;cursor:pointer}.vpm .vpm-order-toggle:disabled{grid-template-columns:minmax(0,1fr) auto;}
+
+/* Match the denser mobile order form on the order detail and receipt screens. */
+@media(max-width:619px){
+ .vpo-order .vpo-qr-upload{margin-top:6px;padding:7px;gap:4px;border-radius:9px}
+ .vpo-order .vpo-qr-title{gap:6px;font-size:12px}
+ .vpo-order .vpo-qr-title small,.vpo-order .vpo-qr-upload>small{font-size:11px}
+ .vpo-order .vpo-qr-upload .vpo-qr-pick{padding:5px 7px;min-height:44px;border-radius:8px}
+ .vpo.vpm-branded{margin:0 auto;padding:7px 8px 16px;border-radius:0;min-height:100dvh}
+ .vpm-branded .vpm-hero{padding:9px 10px;margin-bottom:7px;border-radius:13px}
+ .vpm-branded .vpm-hero>div{margin:5px 0 0;gap:6px}
+ .vpm-branded .vpm-hero>.vpm-top{margin-top:0}
+ .vpm .vpo-head h1{font-size:21px;margin:0}
+ .vpm .vpm-new{min-height:36px;font-size:12px;padding:0 9px;border-radius:9px}
+ .vpm .vpm-list{gap:6px}
+ .vpm .vpm-order-card{border-radius:12px}
+ .vpm-order-toggle{padding:8px 9px;gap:6px}
+ .vpm-order-identity,.vpm-order-meta{gap:3px}
+ .vpm-order-body{padding:6px 8px 9px}
+ .vpm-edit-link{margin-bottom:4px;padding:5px 7px;min-height:36px}
+ .vpm .vpm-steps li+li::before{top:14px;right:calc(50% + 19px);left:calc(-50% + 19px);height:2px}
+ .vpm .vpm-steps b{margin-top:3px}
+ .vpm .vpm-steps small:empty{min-height:0}
+ .vpm .vpm-hint{margin:4px 0}
+ .vpm article ul{padding:4px 0 0;margin:4px 0}
+ .vpm article ul li{padding:2px 0;font-size:12px}
+ .vpm article ul strong{font-size:14px}
+ .vpm .vpm-order-body .vpm-checkout{gap:6px;margin-top:6px;padding:7px;border-radius:10px}
+ .vpm-compact-pay .vpm-pay-method{flex-direction:row;align-items:center;gap:4px;padding:4px;border-radius:8px}
+ .vpm-compact-pay .vpm-pay-method>span{width:28px!important;height:28px!important;border-radius:7px}
+ .vpm-compact-pay .vpm-pay-button{flex:1;min-width:0;min-height:44px;font-size:11px;overflow-wrap:anywhere}
+ .vpm-compact-pay .vpo-field input{min-height:42px;font-size:16px;padding:5px 7px}
+ .vpm-compact-pay .vpo-field input[type=file]{font-size:12px}
+ .vpm-compact-pay .vpo-send{min-height:44px}
+}
