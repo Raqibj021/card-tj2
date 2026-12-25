@@ -22,22 +22,31 @@ export function startAutoUpdate() {
   const formHasValues = () => Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"))
     .some((el) => !["hidden", "checkbox", "radio", "button", "submit"].includes((el as HTMLInputElement).type) && el.value.trim() !== "" && !el.readOnly);
 
-  const check = async (reason: "visible" | "timer") => {
+  const payPage = () => /^\/(?:pay(?:\/|$)|admin\/pay\/?$)/.test(window.location.pathname);
+  const check = async (reason: "visible" | "timer" | "chunk") => {
     if (reloading) return;
     try {
       const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const { id } = (await res.json()) as { id?: string };
-      if (!id || id === __BUILD_ID__) return;
+      if (!id || id === __BUILD_ID__ || reloading) return;
       // never interrupt someone filling a form or in the middle of sign-up / payment
       if (busyPage() || formHasValues()) return;
       const idle = Date.now() - lastInput > 60_000 && !typing();
-      if (reason === "visible" || idle) {
+      if (reason === "visible" || reason === "chunk" || idle) {
         // once per new release: if the server still hands out the old page, don't loop
         const key = "vizora.reloadedFor";
         try { if (sessionStorage.getItem(key) === id) return; sessionStorage.setItem(key, id); } catch { /* private mode */ }
-        reloading = true;
-        window.location.reload();
+        if (payPage()) {
+          const next = new URL(window.location.href);
+          if (next.searchParams.get("__vizora_release") === id) return;
+          next.searchParams.set("__vizora_release", id);
+          reloading = true;
+          window.location.replace(next.toString());
+        } else {
+          reloading = true;
+          window.location.reload();
+        }
       }
     } catch {
       /* offline: try again later */
@@ -46,6 +55,9 @@ export function startAutoUpdate() {
 
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void check("visible"); });
   window.addEventListener("focus", () => void check("visible"));
+  // A previous build may request a lazy route that was replaced during deployment.
+  // Check the release before retrying; leave the error boundary intact if offline.
+  window.addEventListener("vite:preloadError", () => { if (payPage()) void check("chunk"); });
   window.setInterval(() => { if (document.visibilityState === "visible") void check("timer"); }, 60_000);
   window.setTimeout(() => void check("timer"), 5_000);
 }
