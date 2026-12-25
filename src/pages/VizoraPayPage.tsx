@@ -1,15 +1,10 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, ArrowUpRight, Check, CreditCard, Nfc, QrCode, Smartphone, Store, Wallet } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Nfc, QrCode, Smartphone, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
-import BankPicker from "../components/pay/BankPicker";
-import { payRepository } from "../lib/payRepository";
 import { useApp } from "../context/AppContext";
 
 export default function VizoraPayPage(){
  const {language}=useApp();
- const [enabled,setEnabled]=useState<string[]|null>(null);
- useEffect(()=>{void payRepository.bankSettings().then(rows=>setEnabled(rows.filter(row=>row.enabled).map(row=>row.code))).catch(()=>setEnabled(null));},[]);
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const steps=[
   {icon:Nfc,title:tr("Приложить телефон","Телефонро гузоштан","Tap the phone"),desc:tr("Или сканировать QR","Ё QR-ро скан кунед","Or scan the QR")},
@@ -27,7 +22,7 @@ export default function VizoraPayPage(){
      <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">{tr("NFC-таблички для магазинов, кафе и услуг. Одна постоянная ссылка — разные банки и кассы.","Лавҳаҳои NFC барои мағоза ва хизматрасонӣ. Як пайванди доимӣ барои бонкҳо ва хазинаҳо.","NFC signs for stores and services. One permanent link for your banks and registers.")}</p>
      <div className="mt-5 flex flex-wrap gap-2.5">
       <Link to="/pay/order" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-[#052b28] shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-300"><CreditCard size={18}/>{tr("Заказать NFC-табличку","Фармоиши лавҳаи NFC","Order an NFC sign")}<ArrowRight size={16}/></Link>
-      <Link to="/pay/dashboard" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"><Store size={17}/>{tr("Мои кассы","Хазинаҳои ман","My registers")}</Link>
+      <Link to="/pay/dashboard" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"><Store size={17}/>{tr("Уже есть табличка","Аллакай лавҳа дорам","I already have a sign")}</Link>
      </div>
     </div>
     <div className="hidden items-center justify-center md:flex" aria-hidden="true">
@@ -45,18 +40,5 @@ export default function VizoraPayPage(){
     <span className="min-w-0"><b className="block text-[11px] leading-tight sm:text-sm">{i+1}. {title}</b><small className="mt-1 hidden text-[11px] opacity-60 sm:block">{desc}</small></span>
    </div>)}
   </section>
-  <section id="banks" className="rounded-2xl border border-slate-400/20 p-4 sm:p-5">
-   <h2 className="text-lg font-bold">{tr("Банки для оплаты","Бонкҳо барои пардохт","Payment banks")}</h2>
-   <p className="mb-3 mt-0.5 text-xs opacity-60">{tr("Горят те, что уже работают. Остальные подключаем.","Равшанҳо аллакай кор мекунанд. Дигаронро пайваст мекунем.","The lit ones work now. We are connecting the rest.")}</p>
-   <BankPicker live={enabled??["dc","alif"]} soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("подключим в ближайшее время. Пока доступны","ба наздикӣ пайваст мешавад. Ҳоло дастрас","is coming soon. Available now")}/>
-  </section>
-  <div className="grid gap-3 sm:grid-cols-2">
-   <Link to="/pay/order" className="group flex items-center gap-3 rounded-2xl border border-slate-400/20 p-4 transition hover:border-emerald-500/50 hover:bg-emerald-500/[.045]">
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500"><CreditCard size={23}/></span><span className="min-w-0 flex-1"><b className="block text-sm">{tr("Нужна NFC-табличка?","Лавҳаи NFC лозим аст?","Need an NFC sign?")}</b><small className="mt-0.5 block text-xs opacity-60">{tr("Выбор формата и заказ","Интихоби намуд ва фармоиш","Choose a format and order")}</small></span><ArrowUpRight size={18} className="text-emerald-500"/>
-   </Link>
-   <Link to="/pay/dashboard" className="group flex items-center gap-3 rounded-2xl border border-slate-400/20 p-4 transition hover:border-emerald-500/50 hover:bg-emerald-500/[.045]">
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-500"><Store size={23}/></span><span className="min-w-0 flex-1"><b className="block text-sm">{tr("Уже есть табличка?","Аллакай лавҳа доред?","Already have a sign?")}</b><small className="mt-0.5 block text-xs opacity-60">{tr("Управление банками и кассами","Идораи бонкҳо ва хазинаҳо","Manage banks and registers")}</small></span><ArrowUpRight size={18} className="text-sky-500"/>
-   </Link>
-  </div>
  </main>;
 }

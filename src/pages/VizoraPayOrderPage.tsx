@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Minus, Palette, Plus, QrCode, Sticker } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, X } from "lucide-react";
 import BankPicker from "../components/pay/BankPicker";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
@@ -28,6 +28,7 @@ export default function VizoraPayOrderPage(){
  const [form,setForm]=useState<Draft>(readDraft);
  const [merchants,setMerchants]=useState<Merchant[]>([]);
  const [prices,setPrices]=useState<Record<string,number|null>>({});
+ const pricesRef=useRef<HTMLDialogElement>(null);
  const [tariff,setTariff]=useState(DEFAULT_TARIFF);
  const [live,setLive]=useState<string[]>(["dc","alif"]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[savedId,setSavedId]=useState("");
@@ -85,7 +86,7 @@ export default function VizoraPayOrderPage(){
     <section className="vpo-card"><h2>{tr("Куда получать оплату","Пардохт ба куҷо меояд","Where payments go")}</h2>
      <BankPicker live={live} selected={banks} onToggle={code=>set({banks:form.banks.includes(code)?form.banks.filter(c=>c!==code):[...form.banks,code]})}
       soonLabel={tr("Скоро","Ба наздикӣ","Coming soon")} soonText={tr("сможете добавить в ближайшее время. Сейчас доступны","ба наздикӣ илова карда метавонед. Ҳоло дастрас","can be added soon. Available now")}/>
-     <p className="vpo-need">{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}: {tr("1 банк","1 бонк","1 bank")} — {signPrice(1,tariff)}, {tr("2 банка","2 бонк","2 banks")} — {signPrice(2,tariff)}, {tr("3 банка","3 бонк","3 banks")} — {signPrice(3,tariff)} {tr("сомони, каждый следующий","сомонӣ, ҳар бонки дигар","TJS, each further bank")} +{Number(tariff.next_bank)}. {tr("Табличка входит в цену.","Лавҳа ба нарх дохил аст.","The sign is included.")}</p>
+     <button type="button" className="vpo-price" onClick={()=>pricesRef.current?.showModal()}><Tag size={19}/><span><small>{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}</small><b>{banks.length?"":tr("от ","аз ","from ")}{sign} {tr("сомони","сомонӣ","TJS")}</b></span><em>{tr("Все цены","Ҳамаи нархҳо","All prices")}</em></button>
      {banks.length>0&&<div className="vpo-fields">{banks.map(code=>{const value=form.wallets[code]??"",ok=recipientReady(code,value);return <label className="vpo-field" key={code}>
       {code==="dc"?tr("Реквизит DC Next (16 цифр)","Реквизити DC Next (16 рақам)","DC Next account (16 digits)"):code==="alif"?tr("Номер телефона в Alif","Рақами телефон дар Alif","Alif phone number"):tr(`Номер получателя, ${bankName(code)}`,`Рақами қабулкунанда, ${bankName(code)}`,`Recipient number, ${bankName(code)}`)}
       <input className={ok?"ok":""} inputMode={code==="dc"||code==="alif"?"numeric":"text"} autoComplete="off" maxLength={code==="dc"?23:code==="alif"?20:80} value={formatRecipient(code,value)} placeholder={code==="dc"?"0000 0000 0000 0000":code==="alif"?"900 00 00 00":""} onChange={e=>set({wallets:{...form.wallets,[code]:normalizeRecipient(code,e.target.value)}})}/>
@@ -114,5 +115,11 @@ export default function VizoraPayOrderPage(){
      :<Link className="vpo-send" to="/login" state={{from:"/pay/order"}}>{tr("Войти и отправить","Ворид шудан ва фиристодан","Sign in and send")}</Link>}
    </aside>
   </div>
+  <dialog ref={pricesRef} className="vpo-dialog" aria-labelledby="pay-prices-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}><div>
+   <header><h2 id="pay-prices-title">{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}</h2><button type="button" aria-label={tr("Закрыть","Пӯшидан","Close")} onClick={()=>pricesRef.current?.close()}><X size={20}/></button></header>
+   <ul>{[1,2,3,4].map(n=><li key={n} className={banks.length===n?"now":""}><span>{language==="en"?`${n} ${n===1?"bank":"banks"}`:language==="tj"?`${n} бонк`:`${n} ${n===1?"банк":"банка"}`}</span><b>{signPrice(n,tariff)} {tr("сомони","сомонӣ","TJS")}</b></li>)}</ul>
+   <p>{tr(`Каждый следующий банк +${Number(tariff.next_bank)} сомони. Сама табличка входит в цену. «Свой дизайн» считаем отдельно.`,`Ҳар бонки дигар +${Number(tariff.next_bank)} сомонӣ. Худи лавҳа ба нарх дохил аст. «Тарҳи шахсӣ» алоҳида ҳисоб мешавад.`,`Each further bank adds ${Number(tariff.next_bank)} TJS. The sign is included. Custom design is quoted separately.`)}</p>
+   <button type="button" className="vpo-send" onClick={()=>pricesRef.current?.close()}>{tr("Понятно","Фаҳмо","Got it")}</button>
+  </div></dialog>
  </main>;
 }
