@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, UserRound, Wallet, ShoppingBag, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, UserRound, Wallet, ShoppingBag, ShieldCheck, Upload, X } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import BankPicker from "../components/pay/BankPicker";
 import DcRecipientGuide from "../components/pay/DcRecipientGuide";
@@ -36,6 +36,7 @@ export default function VizoraPayOrderPage(){
  const [tariff,setTariff]=useState(DEFAULT_TARIFF);
  const [live,setLive]=useState<string[]>(["dc","alif"]);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [dcQr,setDcQr]=useState<File|null>(null),[qrError,setQrError]=useState("");
  const set=(changes:Partial<Draft>)=>setForm(old=>({...old,...changes}));
  useEffect(()=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form]);
  useEffect(()=>{
@@ -70,7 +71,7 @@ export default function VizoraPayOrderPage(){
   if(!user||busy||missing.length)return;
   setBusy(true);setError("");
   try{
-   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim()});
+   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null});
    try{sessionStorage.removeItem(DRAFT);}catch{/* private mode */}
    navigate("/pay/orders",{state:{sent:result.id}});
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
@@ -96,7 +97,7 @@ export default function VizoraPayOrderPage(){
       <input className={ok?"ok":""} inputMode={code==="dc"||code==="alif"?"numeric":"text"} autoComplete="off" maxLength={code==="dc"?23:code==="alif"?20:80} value={formatRecipient(code,value)} placeholder={code==="dc"?"0000 0000 0000 0000":code==="alif"?"900 00 00 00":""} onChange={e=>set({wallets:{...form.wallets,[code]:normalizeRecipient(code,e.target.value)}})}/>
       {code==="dc"?<em><span>{tr("Введите номер под вашим DC QR-кодом, а не номер банковской карты.","Рақами зери DC QR-рамзи худро ворид кунед, на рақами корти бонкӣ.","Enter the number below your DC QR code, not your bank card number.")}</span><b className={ok?"ok":""}>{value.length}/16</b></em>
        :code==="alif"?<em><span>{tr("9 цифр без +992. Покупатель нажмёт кнопку: номер скопируется и откроется Alif.","9 рақам бе +992. Харидор тугмаро пахш мекунад: рақам нусха мешавад ва Alif кушода мешавад.","9 digits without +992. The customer taps a button: the number is copied and Alif opens.")}</span><b className={ok?"ok":""}>{value.length}/9</b></em>:null}
-     </label>{code==="dc"&&<DcRecipientGuide/>}</div>;})}</div>}
+     </label>{code==="dc"&&<><DcRecipientGuide/><div className="vpo-qr-upload"><div className="vpo-qr-title"><QrCode size={21}/><div><strong>{tr("QR-код DC Next","QR-рамзи DC Next","DC Next QR code")}</strong><small>{tr("По желанию: приложите сохранённый QR без суммы.","Ихтиёрӣ: QR-рамзи бе маблағро замима кунед.","Optional: attach the saved QR without an amount.")}</small></div></div>{user?<><label className="vpo-qr-pick"><Upload size={17}/><span>{dcQr?dcQr.name:tr("Прикрепить QR-код","Замимаи QR-рамз","Attach QR code")}</span><input type="file" accept="image/jpeg,image/png" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png"].includes(file.type)||!file.size||file.size>5*1024*1024){setQrError(tr("Только JPG или PNG до 5 МБ","Танҳо JPG ё PNG то 5 МБ","JPG or PNG up to 5 MB"));e.target.value="";return;}setQrError("");setDcQr(file);}}/></label>{dcQr&&<button type="button" className="vpo-qr-remove" onClick={()=>{setDcQr(null);setQrError("");}}><X size={14}/>{tr("Удалить файл","Нест кардани файл","Remove file")}</button>}{qrError&&<small role="alert">{qrError}</small>}</>:<Link to="/login" state={{from:"/pay/order"}} className="vpo-qr-login">{tr("Войдите, чтобы прикрепить QR","Барои замимаи QR ворид шавед","Sign in to attach QR")}</Link>}<small>JPG / PNG · 5 MB</small></div></>}</div>;})}</div>}
     </section>
 
     <section className="vpo-card vpo-owner"><div className="vpo-section-head"><span className="vpo-section-icon"><UserRound size={21}/></span><div><h2>{tr("Данные заказчика","Маълумоти фармоишгар","Customer details")}</h2><p>{tr("Для оформления заказа и связи с вами.","Барои фармоиш ва тамос бо шумо.","For your order and contacting you.")}</p></div><small>03</small></div>
