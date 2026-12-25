@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, ArrowRight, Check, CreditCard, Minus, Palette, Plus, QrCode, Sticker, Tag, UserRound, Wallet, ShoppingBag, ShieldCheck, Upload, X } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import BankPicker from "../components/pay/BankPicker";
 import DcRecipientGuide from "../components/pay/DcRecipientGuide";
 import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
-import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
+import { PAY_BANKS, orderItems, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
@@ -30,8 +30,10 @@ export default function VizoraPayOrderPage(){
  const {language}=useApp();
  const {user,profile}=useAuth();
  const navigate=useNavigate();
+ const [params]=useSearchParams();const editId=params.get("edit");
+ const [editReady,setEditReady]=useState(!editId),[existingDesign,setExistingDesign]=useState(false),[existingQr,setExistingQr]=useState(false),[design,setDesign]=useState<File|null>(null),[logoChanged,setLogoChanged]=useState(false);
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
- const [form,setForm]=useState<Draft>(readDraft);
+ const [form,setForm]=useState<Draft>(()=>editId?empty:readDraft());
  const [merchants,setMerchants]=useState<Merchant[]>([]);
  const [prices,setPrices]=useState<Record<string,number|null>>({});
  const pricesRef=useRef<HTMLDialogElement>(null);
@@ -44,7 +46,7 @@ export default function VizoraPayOrderPage(){
  const [logo,setLogo]=useState<string|null>(null);
  const [dcQr,setDcQr]=useState<File|null>(null),[qrError,setQrError]=useState("");
  const set=(changes:Partial<Draft>)=>setForm(old=>({...old,...changes}));
- useEffect(()=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form]);
+ useEffect(()=>{try{if(!editId)sessionStorage.setItem(DRAFT,JSON.stringify(form));}catch{/* private mode */}},[form,editId]);
  useEffect(()=>{
   void api.prices().then(rows=>setPrices(Object.fromEntries(rows.map(r=>[r.kind,r.price_tjs])))).catch(()=>{});
   void api.tariff().then(setTariff).catch(()=>{});
@@ -53,6 +55,7 @@ export default function VizoraPayOrderPage(){
  useEffect(()=>{if(user)void api.merchants().then(rows=>setMerchants(rows.filter(m=>m.owner_id===user.id&&m.status!=="blocked"))).catch(()=>{});},[user]);
  useEffect(()=>{if(profile?.phone)setForm(old=>old.contact?old:{...old,contact:profile.phone??""});},[profile?.phone]);
 
+ useEffect(()=>{if(!editId||!user?.id)return;let active=true;setEditReady(false);setError("");Promise.all([api.orders(),api.merchants(),api.wallets()]).then(async ([orders,shops,wallets])=>{const o=orders.find(x=>x.id===editId&&x.owner_id===user.id&&x.status==="new"&&x.payment_status==="awaiting"&&!x.receipt_path);if(!o||!o.merchant_id)throw new Error("Заявка уже недоступна для изменения");const shop=shops.find(x=>x.id===o.merchant_id);if(!shop)throw new Error("Торговая точка недоступна");const logo=await api.getMerchantLogo(shop.id);if(!active)return;const lines=o.notes.split(/\\n|\n/);const val=(prefix:string)=>lines.find(l=>l.startsWith(prefix))?.slice(prefix.length)??"";setMerchants(shops.filter(m=>m.owner_id===user.id&&m.status!=="blocked"));setForm({...empty,merchantId:shop.id,business:shop.name,items:{...empty.items,...Object.fromEntries(orderItems(o).map(i=>[i.kind,i.quantity]))},banks:o.bank_codes,wallets:Object.fromEntries(wallets.filter(w=>w.register_id===o.register_id).map(w=>[w.bank_code,w.recipient])),contact:val("Контакт: "),address:val("Доставка: "),notes:val("Пожелания: ")});setLogo(logo);setExistingDesign(!!o.design_path);setExistingQr(!!o.dc_qr_path);setEditReady(true);}).catch(e=>{if(active)setError(e.message??String(e));});return()=>{active=false;};},[editId,user?.id]);
  const total=types.reduce((sum,t)=>sum+form.items[t.code],0);
  const chosen=types.filter(t=>form.items[t.code]>0);
  const banks=form.banks.filter(code=>live.includes(code));
@@ -66,6 +69,8 @@ export default function VizoraPayOrderPage(){
   return {...old,items:{...old.items,[code]:Math.max(0,Math.min(MAX-others,Math.floor(value)||0))}};
  });
  const missing=[
+  !editReady&&tr("загрузка заявки","боркунии дархост","loading order"),
+  form.items.custom>0&&!form.notes.trim()&&!design&&!existingDesign&&tr("описание или образец дизайна","тавсиф ё намунаи тарҳ","design description or reference"),
   !total&&tr("количество табличек","миқдори лавҳаҳо","how many signs"),
   !merchantId&&form.business.trim().length<2&&tr("название бизнеса","номи тиҷорат","business name"),
   !banks.length&&tr("банк","бонк","a bank"),
@@ -77,20 +82,21 @@ export default function VizoraPayOrderPage(){
   if(!user||busy||missing.length)return;
   setBusy(true);setError("");
   try{
-   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null,logo});
+   const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null,logo,logoChanged,orderId:editId,design:form.items.custom?design:null});
    try{sessionStorage.removeItem(DRAFT);}catch{/* private mode */}
-   navigate("/pay/orders",{state:{sent:result.id}});
+   navigate("/pay/orders?order="+encodeURIComponent(result.id),{replace:!!editId,state:{sent:result.id}});
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  };
 
 
  return <main ref={orderRef} className="vpo vpo-order">
-  <header className="vpo-head vpo-order-hero"><div className="vpo-hero-top"><VizoraPayBrand/><Link to="/pay"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link></div><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><div className="vpo-order-progress">{[{label:tr("Таблички","Лавҳаҳо","Signs"),done:total>0},{label:tr("Банки","Бонкҳо","Banks"),done:banks.length>0&&banks.every(b=>recipientReady(b,form.wallets[b]??""))},{label:tr("Контакты","Тамос","Contact"),done:!!(merchantId||form.business.trim().length>=2)&&/^[-+() \d]{7,25}$/.test(form.contact.trim())}].map((s,i)=><span key={i} className={s.done?"done":""}><i>{s.done?<Check size={13}/>:i+1}</i>{s.label}</span>)}</div></header>
+  <header className="vpo-head vpo-order-hero"><div className="vpo-hero-top"><VizoraPayBrand/><Link to={editId?`/pay/orders?order=${editId}`:"/pay"}><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link></div><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><div className="vpo-order-progress">{[{label:tr("Таблички","Лавҳаҳо","Signs"),done:total>0},{label:tr("Банки","Бонкҳо","Banks"),done:banks.length>0&&banks.every(b=>recipientReady(b,form.wallets[b]??""))},{label:tr("Контакты","Тамос","Contact"),done:!!(merchantId||form.business.trim().length>=2)&&/^[-+() \d]{7,25}$/.test(form.contact.trim())}].map((s,i)=><span key={i} className={s.done?"done":""}><i>{s.done?<Check size={13}/>:i+1}</i>{s.label}</span>)}</div></header>
   <div className="vpo-grid">
    <div className="vpo-main">
     <section className="vpo-card vpo-product"><div className="vpo-section-head"><span className="vpo-section-icon"><ShoppingBag size={21}/></span><div><h2>{tr("Таблички и количество","Лавҳаҳо ва миқдор","Signs and quantity")}</h2><p>{tr("Выберите формат и нужное количество.","Навъ ва миқдорро интихоб кунед.","Choose a format and quantity.")}</p></div><small>01</small></div>
      <div className="vpo-types">{types.map(t=>{const Icon=t.icon,count=form.items[t.code],price=prices[t.code];return <div key={t.code} className={`vpo-type ${count?"on":""}`}><button type="button" className="vpo-type-pick" aria-pressed={count>0} disabled={!count&&total>=MAX} onClick={()=>setCount(t.code,count?0:1)}><span className="vpo-type-visual"><Icon size={25}/></span><b>{t[language]}</b><small>{price!=null?`${(sign+Number(price)).toLocaleString("ru-RU")} ${tr("сомони за шт.","сомонӣ барои 1 дона","TJS each")}`:tr("Цена по запросу","Нарх бо дархост","Price on request")}</small>{count>0&&<i className="vpo-type-check"><Check size={12} strokeWidth={3}/></i>}</button>
       <div className="vpo-step"><button type="button" disabled={!count} aria-label={`${t[language]} −1`} onClick={()=>setCount(t.code,count-1)}><Minus size={17}/></button><input type="number" inputMode="numeric" min={0} max={MAX} aria-label={t[language]} value={count||""} placeholder="0" onChange={e=>setCount(t.code,Number(e.target.value))}/><button type="button" disabled={total>=MAX} aria-label={`${t[language]} +1`} onClick={()=>setCount(t.code,count+1)}><Plus size={17}/></button></div></div>;})}</div>
+     {form.items.custom>0&&<div className="vpo-custom"><strong>{tr("Индивидуальный дизайн","Тарҳи шахсӣ","Custom design")} · +50 {tr("сомони","сомонӣ","TJS")}</strong><textarea rows={2} maxLength={500} value={form.notes} onChange={e=>set({notes:e.target.value})} placeholder={tr("Что хотите видеть на табличке?","Дар лавҳа чӣ мехоҳед?","Describe your design")}/><label className="vpo-inline-upload"><Upload size={17}/><span>{design?.name??(existingDesign?tr("Образец прикреплён · заменить","Намуна замима шуд","Reference attached · replace"):tr("Прикрепить образец или логотип","Намуна ё логотип","Attach reference or logo"))}</span><input type="file" accept="image/jpeg,image/png,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024||!file.size){setError("JPG / PNG / PDF · max 5 MB");return;}setDesign(file);setError("");}}/></label><small>JPG · PNG · PDF / 5 MB</small></div>}
     </section>
 
     <section className="vpo-card vpo-banks"><div className="vpo-section-head"><span className="vpo-section-icon"><Wallet size={21}/></span><div><h2>{tr("Банки и реквизиты","Бонкҳо ва реквизитҳо","Banks and payment details")}</h2><p>{tr("Выберите банки, через которые вам будут платить.","Бонкҳоро барои қабули пардохт интихоб кунед.","Choose the banks that receive your payments.")}</p></div><small>02</small></div>
@@ -102,20 +108,20 @@ export default function VizoraPayOrderPage(){
       <input className={ok?"ok":""} inputMode={code==="dc"||code==="alif"?"numeric":"text"} autoComplete="off" maxLength={code==="dc"?23:code==="alif"?20:80} value={formatRecipient(code,value)} placeholder={code==="dc"?"0000 0000 0000 0000":code==="alif"?"900 00 00 00":""} onChange={e=>set({wallets:{...form.wallets,[code]:normalizeRecipient(code,e.target.value)}})}/>
       {code==="dc"?<em><span>{tr("Введите номер под вашим DC QR-кодом, а не номер банковской карты.","Рақами зери DC QR-рамзи худро ворид кунед, на рақами корти бонкӣ.","Enter the number below your DC QR code, not your bank card number.")}</span><b className={ok?"ok":""}>{value.length}/16</b></em>
        :code==="alif"?<em><span>{tr("9 цифр без +992. Покупатель нажмёт кнопку: номер скопируется и откроется Alif.","9 рақам бе +992. Харидор тугмаро пахш мекунад: рақам нусха мешавад ва Alif кушода мешавад.","9 digits without +992. The customer taps a button: the number is copied and Alif opens.")}</span><b className={ok?"ok":""}>{value.length}/9</b></em>:null}
-     </label>{code==="dc"&&<><DcRecipientGuide/><div className="vpo-qr-upload"><div className="vpo-qr-title"><QrCode size={21}/><div><strong>{tr("QR-код DC Next","QR-рамзи DC Next","DC Next QR code")}</strong><small>{tr("По желанию: приложите сохранённый QR без суммы.","Ихтиёрӣ: QR-рамзи бе маблағро замима кунед.","Optional: attach the saved QR without an amount.")}</small></div></div>{user?<><label className="vpo-qr-pick"><Upload size={17}/><span>{dcQr?dcQr.name:tr("Прикрепить QR-код","Замимаи QR-рамз","Attach QR code")}</span><input type="file" accept="image/jpeg,image/png" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png"].includes(file.type)||!file.size||file.size>5*1024*1024){setQrError(tr("Только JPG или PNG до 5 МБ","Танҳо JPG ё PNG то 5 МБ","JPG or PNG up to 5 MB"));e.target.value="";return;}setQrError("");setDcQr(file);}}/></label>{dcQr&&<button type="button" className="vpo-qr-remove" onClick={()=>{setDcQr(null);setQrError("");}}><X size={14}/>{tr("Удалить файл","Нест кардани файл","Remove file")}</button>}{qrError&&<small role="alert">{qrError}</small>}</>:<Link to="/login" state={{from:"/pay/order"}} className="vpo-qr-login">{tr("Войдите, чтобы прикрепить QR","Барои замимаи QR ворид шавед","Sign in to attach QR")}</Link>}<small>JPG / PNG · 5 MB</small></div></>}</div>;})}</div>}
+     </label>{code==="dc"&&<><DcRecipientGuide/><div className="vpo-qr-upload"><div className="vpo-qr-title"><QrCode size={21}/><div><strong>{tr("QR-код DC Next","QR-рамзи DC Next","DC Next QR code")}</strong><small>{tr("По желанию: приложите сохранённый QR без суммы.","Ихтиёрӣ: QR-рамзи бе маблағро замима кунед.","Optional: attach the saved QR without an amount.")}</small></div></div>{user?<><label className="vpo-qr-pick"><Upload size={17}/><span>{dcQr?dcQr.name:existingQr?tr("QR прикреплён · заменить","QR замима шуд","QR attached · replace"):tr("Прикрепить QR-код","Замимаи QR-рамз","Attach QR code")}</span><input type="file" accept="image/jpeg,image/png" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png"].includes(file.type)||!file.size||file.size>5*1024*1024){setQrError(tr("Только JPG или PNG до 5 МБ","Танҳо JPG ё PNG то 5 МБ","JPG or PNG up to 5 MB"));e.target.value="";return;}setQrError("");setDcQr(file);}}/></label>{dcQr&&<button type="button" className="vpo-qr-remove" onClick={()=>{setDcQr(null);setQrError("");}}><X size={14}/>{tr("Удалить файл","Нест кардани файл","Remove file")}</button>}{qrError&&<small role="alert">{qrError}</small>}</>:<Link to="/login" state={{from:"/pay/order"}} className="vpo-qr-login">{tr("Войдите, чтобы прикрепить QR","Барои замимаи QR ворид шавед","Sign in to attach QR")}</Link>}<small>JPG / PNG · 5 MB</small></div></>}</div>;})}</div>}
     </section>
 
     <section className="vpo-card vpo-owner"><div className="vpo-section-head"><span className="vpo-section-icon"><UserRound size={21}/></span><div><h2>{tr("Данные заказчика","Маълумоти фармоишгар","Customer details")}</h2><p>{tr("Для оформления заказа и связи с вами.","Барои фармоиш ва тамос бо шумо.","For your order and contacting you.")}</p></div><small>03</small></div>
      <div className="vpo-two">
-      {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} onChange={e=>{setLogo(null);set({merchantId:e.target.value});}}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+      {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} disabled={!!editId} onChange={e=>{setLogo(null);setLogoChanged(false);set({merchantId:e.target.value});}}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
       {!merchantId&&<label>{tr("Название, его увидит покупатель","Ном, харидор онро мебинад","Name shown to customers")}<input maxLength={100} value={form.business} onChange={e=>set({business:e.target.value})} placeholder={tr("Например: Кафе Сомон","Масалан: Қаҳвахонаи Сомон","For example: Cafe Somon")}/></label>}
       <label>{tr("Телефон для связи","Телефон барои тамос","Contact phone")}<input type="tel" autoComplete="tel" maxLength={25} value={form.contact} onChange={e=>set({contact:e.target.value})} placeholder="+992 900 00 00 00"/></label>
      </div>
      <details className="vpo-extra"><summary>{tr("Дополнительно: адрес, дизайн, логотип","Иловагӣ: суроға, тарҳ, логотип","Optional: address, design, logo")}</summary><div className="vpo-two">
       <label>{tr("Адрес доставки (по желанию)","Суроғаи расонидан (ихтиёрӣ)","Delivery address (optional)")}<input maxLength={180} value={form.address} onChange={e=>set({address:e.target.value})}/></label>
-      <label>{tr("Пожелания по дизайну (по желанию)","Хоҳишҳо оид ба тарҳ (ихтиёрӣ)","Design wishes (optional)")}<input maxLength={500} value={form.notes} onChange={e=>set({notes:e.target.value})}/></label>
+      {!form.items.custom&&<label>{tr("Пожелания по дизайну (по желанию)","Хоҳишҳо оид ба тарҳ (ихтиёрӣ)","Design wishes (optional)")}<input maxLength={500} value={form.notes} onChange={e=>set({notes:e.target.value})}/></label>}
      </div>
-     <div className="mt-3">{user?<MerchantLogoPicker value={logo} onChange={setLogo} disabled={busy}/>:<Link to="/login" state={{from:"/pay/order"}} className="text-sm text-blue-600">{tr("Войдите, чтобы добавить логотип магазина (необязательно)","Барои иловаи логотип ворид шавед (ихтиёрӣ)","Sign in to add a store logo (optional)")}</Link>}</div>
+     <div className="mt-3">{user?<MerchantLogoPicker value={logo} onChange={v=>{setLogo(v);setLogoChanged(true);}} disabled={busy||!editReady}/>:<Link to="/login" state={{from:"/pay/order"}} className="text-sm text-blue-600">{tr("Войдите, чтобы добавить логотип магазина (необязательно)","Барои иловаи логотип ворид шавед (ихтиёрӣ)","Sign in to add a store logo (optional)")}</Link>}</div>
      </details>
     </section>
     {missing.length>0&&<p className="vpo-need" id="vpo-missing">{tr("Осталось заполнить","Бояд пур кунед","Still needed")}: {missing.join(", ")}.</p>}
@@ -132,7 +138,7 @@ export default function VizoraPayOrderPage(){
   <dialog ref={pricesRef} className="vpo-dialog" aria-labelledby="pay-prices-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}><div>
    <header><h2 id="pay-prices-title">{tr("Цена одной таблички","Нархи як лавҳа","Price per sign")}</h2><button type="button" aria-label={tr("Закрыть","Пӯшидан","Close")} onClick={()=>pricesRef.current?.close()}><X size={20}/></button></header>
    <ul>{[1,2,3,4].map(n=><li key={n} className={banks.length===n?"now":""}><span>{language==="en"?`${n} ${n===1?"bank":"banks"}`:language==="tj"?`${n} бонк`:`${n} ${n===1?"банк":"банка"}`}</span><b>{signPrice(n,tariff)} {tr("сомони","сомонӣ","TJS")}</b></li>)}</ul>
-   <p>{tr(`Каждый следующий банк +${Number(tariff.next_bank)} сомони. Сама табличка входит в цену. «Свой дизайн» считаем отдельно.`,`Ҳар бонки дигар +${Number(tariff.next_bank)} сомонӣ. Худи лавҳа ба нарх дохил аст. «Тарҳи шахсӣ» алоҳида ҳисоб мешавад.`,`Each further bank adds ${Number(tariff.next_bank)} TJS. The sign is included. Custom design is quoted separately.`)}</p>
+   <p>{tr(`Каждый следующий банк +${Number(tariff.next_bank)} сомони. Сама табличка входит в цену. Индивидуальный дизайн +50 сомони.`,`Ҳар бонки дигар +${Number(tariff.next_bank)} сомонӣ. Худи лавҳа ба нарх дохил аст. Тарҳи шахсӣ +50 сомонӣ.`,`Each further bank adds ${Number(tariff.next_bank)} TJS. The sign is included. Custom design adds 50 TJS.`)}</p>
    <button type="button" className="vpo-send" onClick={()=>pricesRef.current?.close()}>{tr("Понятно","Фаҳмо","Got it")}</button>
   </div></dialog>
  </main>;

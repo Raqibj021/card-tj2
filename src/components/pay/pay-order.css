@@ -130,3 +130,13 @@
 .vpo-order .vpo-summary .vpo-err{margin:0 0 6px;padding:7px;font-size:12px;max-height:100px;overflow:auto}
 @media(min-width:620px){.vpo.vpo-order{padding:14px;padding-bottom:calc(var(--order-bar-height) + 18px)}.vpo-order .vpo-types{grid-template-columns:repeat(4,minmax(0,1fr))}.vpo-order .vpo-card{padding:14px}.vpo-order .vpo-summary{padding:9px 16px max(9px,env(safe-area-inset-bottom))}.vpo-summary-bar{grid-template-columns:minmax(0,1fr) minmax(0,280px)}}
 @media(prefers-reduced-motion:no-preference){.vpo-order .vpo-summary{animation:vpo-edge 4s ease-in-out infinite}@keyframes vpo-edge{0%,100%{box-shadow:0 -3px 18px #1478ee45}50%{box-shadow:0 -3px 23px #1fcba34d}}}
+
+
+/* A continuous moving highlight runs around the perimeter of the floating total. */
+@property --pay-ring-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.vpo-order .vpo-summary{bottom:max(8px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),1060px);border:2px solid transparent;border-radius:17px;padding:9px 12px;background:linear-gradient(130deg,#124c91,#071d43) padding-box,conic-gradient(from var(--pay-ring-angle),#2458a5 0deg,#46a5fc 80deg,#e7ffff 115deg,#52e8bf 145deg,#2458a5 220deg,#2458a5 360deg) border-box;box-shadow:0 8px 28px #09295d44}
+.vpo-order .vpo-summary .vpo-send{background:linear-gradient(120deg,#e9f6ff,#fff);box-shadow:0 3px 12px #0002;color:#0b418b}
+.vpo.vpo-order{padding-bottom:calc(var(--order-bar-height) + 30px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:no-preference){.vpo-order .vpo-summary{animation:pay-ring-travel 3.8s linear infinite}}
+@keyframes pay-ring-travel{to{--pay-ring-angle:360deg}}
+@media(prefers-reduced-motion:reduce){.vpo-order .vpo-summary{animation:none}}

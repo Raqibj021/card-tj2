@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImagePlus, Store, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { useApp } from "../../context/AppContext";
 
 /** Decode and re-encode raster logos: preserve proportions/transparency, discard metadata. */
@@ -25,12 +25,14 @@ export default function MerchantLogoPicker({value,onChange,disabled=false}:{valu
  const tr=(r:string,t:string,e:string)=>language==="ru"?r:language==="tj"?t:e;
  const [working,setWorking]=useState(false),[error,setError]=useState("");
  const change=async(file:File)=>{setWorking(true);setError("");try{await onChange(await prepareLogo(file));}catch{setError(tr("Не удалось добавить логотип. Выберите JPG, PNG или WebP до 5 МБ и попробуйте снова.","Логотип илова нашуд. JPG, PNG ё WebP то 5 МБ интихоб кунед.","Could not add the logo. Choose JPG, PNG or WebP up to 5 MB and retry."));}finally{setWorking(false);}};
- return <div className="flex items-center gap-3 rounded-xl border border-slate-400/25 p-3 min-w-0">
-  <span className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 w-16 h-16 overflow-hidden">{value?<img src={value} alt="" className="w-full h-full object-contain p-1"/>:<Store size={27}/>}</span>
-  <div className="min-w-0 flex-1 space-y-1"><b className="block text-sm">{tr("Логотип магазина (необязательно)","Логотипи мағоза (ихтиёрӣ)","Store logo (optional)")}</b><p className="text-xs opacity-75">{tr("Покупатели увидят его на странице оплаты NFC.","Харидорон онро дар саҳифаи пардохти NFC мебинанд.","Customers see it on the NFC payment page.")}</p>
-   <div className="flex flex-wrap items-center gap-3"><label className="relative inline-flex items-center gap-1.5 rounded-lg border border-blue-500/35 px-2.5 py-2 text-xs font-semibold text-blue-600 focus-within:ring-2 focus-within:ring-blue-500 cursor-pointer"><ImagePlus size={15}/>{working?tr("Обработка…","Коркард…","Processing…"):value?tr("Заменить","Иваз кардан","Replace"):tr("Загрузить","Бор кардан","Upload")}<input aria-label={tr("Загрузить логотип","Бор кардани логотип","Upload logo")} type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled||working} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void change(file);}}/></label>
-   {value&&<button type="button" disabled={disabled||working} className="inline-flex items-center gap-1 text-xs text-rose-500" onClick={async()=>{setError("");setWorking(true);try{await onChange(null);}catch{setError(tr("Не удалось удалить","Нест нашуд","Could not remove"));}finally{setWorking(false);}}}><X size={14}/>{tr("Удалить","Нест кардан","Remove")}</button>}</div>
-   {error&&<p role="alert" className="text-xs text-rose-500">{error}</p>}
-  </div>
+ return <div className="pay-logo-picker">
+  <label className="pay-logo-row">
+   <span className="pay-logo-preview">{value?<img src={value} alt=""/>:<ImagePlus size={21}/>}</span>
+   <span className="pay-logo-title"><b>{tr("Логотип магазина","Логотипи мағоза","Store logo")}</b><small>{working?tr("Обработка…","Коркард…","Processing…"):value?tr("Нажмите для замены","Барои иваз пахш кунед","Tap to replace"):tr("PNG · JPG · WebP","PNG · JPG · WebP","PNG · JPG · WebP")}</small></span>
+   <span className="pay-logo-action">{value?tr("Заменить","Иваз","Replace"):tr("Добавить","Илова","Add")}</span>
+   <input aria-label={tr("Загрузить логотип","Бор кардани логотип","Upload logo")} type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled||working} onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void change(file);}}/>
+  </label>
+  {value&&<button type="button" className="pay-logo-remove" aria-label={tr("Удалить логотип","Нест кардани логотип","Remove logo")} disabled={disabled||working} onClick={async()=>{setError("");setWorking(true);try{await onChange(null);}catch{setError(tr("Не удалось удалить","Нест нашуд","Could not remove"));}finally{setWorking(false);}}}><X size={17}/></button>}
+  {error&&<p role="alert" className="text-xs text-rose-500">{error}</p>}
  </div>;
 }
