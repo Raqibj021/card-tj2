@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Check, ClipboardList, CreditCard, Nfc, Store, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ClipboardList, CreditCard, Nfc, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import VizoraPayPlaque from "../components/pay/VizoraPayPlaque";
 import { useApp } from "../context/AppContext";
@@ -26,7 +26,7 @@ export default function VizoraPayPage(){
  ];
  return <main className="vpl"><section className="vpl-hero">
   <div className="vpl-text">
-   <VizoraPayBrand/>
+   <div className="vpl-brand-row"><VizoraPayBrand/><Link to="/" className="vpl-back"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link></div>
    <h1>{tr("Приложи. Оплати. Готово!","Телефонро гузор. Пардохт кун. Тайёр!","Tap. Pay. Done!")}</h1>
    <p>{tr("NFC-таблички для магазинов, кафе и услуг. Деньги приходят сразу на ваш счёт.","Лавҳаҳои NFC барои мағоза, қаҳвахона ва хизматрасонӣ. Пул дарҳол ба ҳисоби шумо меояд.","NFC signs for shops, cafes and services. Money goes straight to your account.")}</p>
   </div>
