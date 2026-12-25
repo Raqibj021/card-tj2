@@ -13,7 +13,7 @@ export function notificationSection(kind: string): Exclude<NotificationSection, 
   if (value.startsWith("organization_") || value.includes("invitation") || value.includes("employee")) return "organization";
   if (value.startsWith("payment_") || value.includes("subscription") || value.includes("plan_") || value.includes("tariff")) return "payments";
   if (value.startsWith("card_") || value === "card_review" || value.startsWith("verification_")) return "cards";
-  if (value === "service" || value.startsWith("service_") || value.startsWith("contract_") || value.startsWith("order_")) return "services";
+  if (value.startsWith("vizora_pay_") || value === "service" || value.startsWith("service_") || value.startsWith("contract_") || value.startsWith("order_")) return "services";
   if (value.startsWith("support_") || value.includes("ticket")) return "support";
   return "account";
 }
