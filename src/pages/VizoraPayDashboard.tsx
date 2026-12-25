@@ -1,4 +1,5 @@
 import BankLogo from "../components/pay/BankLogo";
+import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -17,6 +18,7 @@ export default function VizoraPayDashboard(){
  const [merchants,setMerchants]=useState<Merchant[]>([]),[branches,setBranches]=useState<Branch[]>([]);
  const [registers,setRegisters]=useState<Register[]>([]),[wallets,setWallets]=useState<Wallet[]>([]);
  const [orders,setOrders]=useState<PayOrder[]>([]),[events,setEvents]=useState<PayEvent[]>([]);
+ const [merchantLogo,setMerchantLogo]=useState<string|null>(null),[logoLoading,setLogoLoading]=useState(false);
  const [merchantId,setMerchantId]=useState(""),[registerId,setRegisterId]=useState("");
  const [branchName,setBranchName]=useState(""),[branchAddress,setBranchAddress]=useState("");
  const [bank,setBank]=useState("dc"),[recipient,setRecipient]=useState(""),[qr,setQr]=useState("");
@@ -41,6 +43,7 @@ export default function VizoraPayDashboard(){
   try{await work();await load();setMessage(success);}catch(e){setMessage(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  };
  const merchant=merchants.find(x=>x.id===merchantId);
+ useEffect(()=>{let active=true;setMerchantLogo(null);setLogoLoading(!!merchantId);if(merchantId)void api.getMerchantLogo(merchantId).then(v=>{if(active)setMerchantLogo(v);}).catch(()=>{}).finally(()=>{if(active)setLogoLoading(false);});return()=>{active=false;};},[merchantId]);
  const merchantBranches=branches.filter(x=>x.merchant_id===merchantId);
  const merchantRegisters=registers.filter(x=>x.merchant_id===merchantId);
  const selectedRegister=registers.find(x=>x.id===registerId&&x.merchant_id===merchantId);
@@ -70,7 +73,8 @@ export default function VizoraPayDashboard(){
   {message&&<p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">{message}</p>}
   {(activeTab==="registers"||activeTab==="branches")&&<section className={`grid gap-3 ${activeTab==="branches"?"md:grid-cols-2":"md:grid-cols-1"}`}>
    <article className="rounded-2xl border border-slate-400/25 p-4 space-y-2"><h2 className="flex items-center gap-2 text-sm font-semibold"><Building2 size={18}/> {tr("Торговая точка","Нуқтаи савдо","Merchant")}</h2>
-    <select className={field} value={merchantId} onChange={e=>{setMerchantId(e.target.value);setRegisterId(registers.find(x=>x.merchant_id===e.target.value)?.id??"");}}><option value="">{tr("Выберите бизнес","Тиҷоратро интихоб кунед","Choose business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name} · {named(statusNames,m.status)}</option>)}</select>
+    <select className={field} disabled={busy} value={merchantId} onChange={e=>{setMerchantId(e.target.value);setRegisterId(registers.find(x=>x.merchant_id===e.target.value)?.id??"");}}><option value="">{tr("Выберите бизнес","Тиҷоратро интихоб кунед","Choose business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name} · {named(statusNames,m.status)}</option>)}</select>
+    {merchant&&activeTab==="registers"&&<MerchantLogoPicker key={merchant.id} value={merchantLogo} disabled={busy||logoLoading||merchant.status==="blocked"} onChange={async logo=>{setBusy(true);try{await api.setMerchantLogo(merchant.id,logo);setMerchantLogo(logo);setMessage(tr("Логотип сохранён","Логотип ҳифз шуд","Logo saved"));}finally{setBusy(false);}}}/>}
    </article>
    {activeTab==="branches"&&<article className="rounded-2xl border border-slate-400/30 p-4 space-y-3"><h2 className="flex gap-2 font-semibold"><Store size={18}/> {tr("Филиалы","Филиалҳо","Branches")}</h2>
     <div className="flex flex-col gap-2"><input value={branchName} onChange={e=>setBranchName(e.target.value)} maxLength={100} className={field} placeholder={tr("Название филиала","Номи филиал","Branch name")}/><input value={branchAddress} onChange={e=>setBranchAddress(e.target.value)} maxLength={200} className={field} placeholder={tr("Адрес (необязательно)","Суроға","Address (optional)")}/><button className={action} disabled={busy||!merchant||!branchName.trim()} onClick={()=>void run(async()=>{await api.createBranch(merchantId,branchName.trim(),branchAddress.trim());setBranchName("");setBranchAddress("");},tr("Филиал добавлен","Филиал илова шуд","Branch added"))}>{tr("Добавить филиал","Иловаи филиал","Add branch")}</button></div>
