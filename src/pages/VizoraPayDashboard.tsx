@@ -1,12 +1,13 @@
 import BankLogo from "../components/pay/BankLogo";
+import SignLinkCard from "../components/pay/SignLinkCard";
 import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import QRCode from "qrcode";
 import { useApp } from "../context/AppContext";
-import { payRepository as api, PAY_BANKS, type Merchant, type Branch, type Register, type Wallet, type PayOrder, type PayEvent } from "../lib/payRepository";
-import { Building2, WalletCards, Plus, Store, QrCode, Copy, ShieldCheck, History, ShoppingBag, RefreshCw } from "lucide-react";
+import { payRepository as api, PAY_BANKS, registerUrl, type Merchant, type Branch, type Register, type Wallet, type PayOrder, type PayEvent } from "../lib/payRepository";
+import { Building2, WalletCards, Plus, Store, ShieldCheck, History, ShoppingBag, RefreshCw } from "lucide-react";
 
 const field="w-full rounded-xl border border-slate-400/30 bg-transparent p-3 outline-none focus:border-emerald-500";
 const action="rounded-xl bg-emerald-600 px-4 py-2.5 text-white disabled:opacity-50";
@@ -49,8 +50,8 @@ export default function VizoraPayDashboard(){
  const selectedRegister=registers.find(x=>x.id===registerId&&x.merchant_id===merchantId);
  const enabledBanks=PAY_BANKS.filter(b=>enabledBankCodes?.includes(b.code));
  const currentWallets=wallets.filter(x=>x.register_id===selectedRegister?.id).sort((a,b)=>a.sort_order-b.sort_order);
- const publicUrl=selectedRegister?`${window.location.origin}/pay/m/${selectedRegister.slug}`:"";
- useEffect(()=>{let alive=true;if(!publicUrl){setQr("");return;}void QRCode.toDataURL(publicUrl,{width:420,margin:2,errorCorrectionLevel:"H"}).then(v=>{if(alive)setQr(v);}).catch(()=>setQr(""));return()=>{alive=false;};},[publicUrl]);
+ const publicUrl=selectedRegister?registerUrl(selectedRegister.slug):"";
+ useEffect(()=>{let alive=true;if(!publicUrl){setQr("");return;}void QRCode.toDataURL(publicUrl,{width:1200,margin:2,errorCorrectionLevel:"H"}).then(v=>{if(alive)setQr(v);}).catch(()=>setQr(""));return()=>{alive=false;};},[publicUrl]);
  const switchRegister=(id:string)=>{setRegisterId(id);};
  const saveSettings=async()=>{
   if(!selectedRegister)return;
@@ -82,10 +83,10 @@ export default function VizoraPayDashboard(){
    </article>}
   </section>}
   {activeTab==="registers"&&merchant&&<section className="rounded-2xl border border-slate-400/25 p-4 space-y-3 sm:p-5">
-    <h2 className="flex items-center gap-2 text-lg font-bold"><WalletCards size={20}/> {tr("Кассы и постоянные NFC-ссылки","Хазинаҳо ва пайвандҳои NFC","Registers and permanent NFC URLs")}</h2>
+    <h2 className="flex items-center gap-2 text-lg font-bold"><WalletCards size={20}/> {tr("Ваши таблички","Лавҳаҳои шумо","Your signs")}</h2>
     {!merchantRegisters.length&&<Link to="/pay/order" className="text-emerald-500 font-semibold">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link>}
     <div className="flex flex-wrap gap-2">{merchantRegisters.map(r=><button key={r.id} onClick={()=>switchRegister(r.id)} className={r.id===selectedRegister?.id?action:secondary}>{r.label} · {named(statusNames,r.status)}</button>)}</div>
-    {selectedRegister&&<><div className="flex flex-wrap items-center gap-3"><span className="text-sm opacity-70">{tr("Касса","Хазина","Register")}: <b>{selectedRegister.label}</b></span><button className="text-sm text-blue-500 underline" onClick={()=>{const next=window.prompt(tr("Название кассы","Номи хазина","Register name"),selectedRegister.label);if(next!==null&&next.trim())void run(()=>api.updateRegister(selectedRegister.id,{label:next.trim()}),tr("Касса обновлена","Хазина тағйир ёфт","Register updated"));}}>{tr("Переименовать","Иваз кардан","Rename")}</button><button className="text-sm text-rose-500 underline" onClick={()=>{if(window.confirm(tr("Удалить кассу и её кошельки?","Хазинаро нест кунед?","Delete register and wallets?")))void run(()=>api.deleteRegister(selectedRegister.id),tr("Касса удалена","Нест шуд","Register deleted"));}}>{tr("Удалить кассу","Нест кардани хазина","Delete register")}</button></div><div className="grid gap-6 md:grid-cols-[1fr_260px]">
+    {selectedRegister&&<><div className="flex flex-wrap items-center gap-3"><span className="text-sm opacity-70">{tr("Касса","Хазина","Register")}: <b>{selectedRegister.label}</b></span><button className="text-sm text-blue-500 underline" onClick={()=>{const next=window.prompt(tr("Название кассы","Номи хазина","Register name"),selectedRegister.label);if(next!==null&&next.trim())void run(()=>api.updateRegister(selectedRegister.id,{label:next.trim()}),tr("Касса обновлена","Хазина тағйир ёфт","Register updated"));}}>{tr("Переименовать","Иваз кардан","Rename")}</button><button className="text-sm text-rose-500 underline" onClick={()=>{if(window.confirm(tr("Удалить кассу и её кошельки?","Хазинаро нест кунед?","Delete register and wallets?")))void run(()=>api.deleteRegister(selectedRegister.id),tr("Касса удалена","Нест шуд","Register deleted"));}}>{tr("Удалить кассу","Нест кардани хазина","Delete register")}</button></div><SignLinkCard key={publicUrl} url={publicUrl} qr={qr} fileName={`vizora-pay-${merchant.name}-${selectedRegister.label}`} banks={currentWallets.filter(w=>enabledBankCodes?.includes(w.bank_code)).map(w=>w.bank_code)} payment={selectedRegister.enable_payment} services={[selectedRegister.enable_card&&selectedRegister.card_url?tr("визитка","визитка","card"):"",selectedRegister.enable_reviews&&selectedRegister.reviews_url?tr("отзывы","шарҳҳо","reviews"):""].filter(Boolean)} live={selectedRegister.status==="active"&&merchant.status==="active"}/><div>
      <div className="space-y-4">
       <h3 className="font-semibold">{tr("Банки и кошельки","Бонкҳо ва ҳамёнҳо","Banks and wallets")}</h3>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
@@ -98,17 +99,16 @@ export default function VizoraPayDashboard(){
        <span className="flex items-center gap-2"><BankLogo code={w.bank_code} size={33}/><span><b>{PAY_BANKS.find(b=>b.code===w.bank_code)?.name??w.bank_code}</b><small className="block font-mono opacity-70">{w.recipient}</small></span></span><div className="flex gap-2"><button className="text-blue-500" onClick={()=>{const value=window.prompt(selectedRegister.status==="active"?tr("Новый номер. После изменения табличка не будет работать, пока администратор не проверит номер.","Рақами нав. То санҷиши маъмур лавҳа кор намекунад.","New number. The sign stops working until an administrator checks it."):tr("Новый номер получателя","Рақами нави қабулкунанда","New recipient number"),w.recipient);if(value!==null&&value.trim()!==w.recipient)void run(()=>api.saveWallet(w.register_id,w.bank_code,value.trim(),w.sort_order,w.id),"Реквизиты обновлены. Нужна повторная проверка.");}}>{tr("Изменить","Тағйир","Edit")}</button><button className="text-rose-500" onClick={()=>{if(window.confirm("Удалить кошелёк?"))void run(()=>api.deleteWallet(w.id),"Удалено");}}>{tr("Удалить","Нест","Delete")}</button></div>
       </div>)}
       <details className="rounded-2xl border border-emerald-500/30 p-4"><summary className="cursor-pointer font-semibold">{tr("Тестовый просмотр кассы (без перевода денег)","Пешнамоиши хазина (бе пардохт)","Preview register without transferring money")}</summary><div className="mt-3 space-y-2 text-sm"><strong>{merchant?.name} · {selectedRegister.label}</strong>{currentWallets.map(w=><p key={w.id} className="rounded-xl border border-slate-400/20 p-2">{PAY_BANKS.find(x=>x.code===w.bank_code)?.name??w.bank_code} · {w.recipient}</p>)}<p className="text-xs opacity-70">{tr("Режим проверки только показывает данные. Банковское приложение не открывается.","Пешнамоиш танҳо маълумотро нишон медиҳад.","Preview displays details only and does not open banking apps.")}</p></div></details>
-      <details className="rounded-xl border border-slate-400/20 p-3"><summary className="cursor-pointer text-sm font-semibold">{tr("Дополнительно: визитка и отзывы","Иловагӣ: визитка ва шарҳҳо","Optional: card and reviews")}</summary>
+      <details className="rounded-xl border border-slate-400/20 p-3"><summary className="cursor-pointer text-sm font-semibold">{tr("Услуги на странице: визитка и отзывы","Хизматҳо: визитка ва шарҳҳо","Services: card and reviews")}</summary>
       <div key={selectedRegister.id} className="space-y-3">
        <label className="flex gap-3"><input id="pay-payment-toggle" type="checkbox" defaultChecked={selectedRegister.enable_payment}/>{tr("Оплата","Пардохт","Payment")}</label>
        <label className="flex gap-3"><input id="pay-card-toggle" type="checkbox" defaultChecked={selectedRegister.enable_card}/>{tr("Электронная визитка","Визиткаи электронӣ","Digital business card")}</label>
        <input id="pay-card-url" className={field} type="url" defaultValue={selectedRegister.card_url} placeholder="https://vizora.tj/..."/>
        <label className="flex gap-3"><input id="pay-reviews-toggle" type="checkbox" defaultChecked={selectedRegister.enable_reviews}/>{tr("Отзывы Google","Шарҳҳои Google","Google reviews")}</label>
        <input id="pay-reviews-url" className={field} type="url" defaultValue={selectedRegister.reviews_url} placeholder="https://search.google.com/local/writereview?placeid=..."/>
-       <button className={action} disabled={busy} onClick={()=>void run(saveSettings,tr("Настройки сохранены","Танзимот ҳифз шуд","Settings saved"))}>{tr("Сохранить настройки","Ҳифз кардан","Save settings")}</button>
+       <button className={action} disabled={busy} onClick={()=>{if(selectedRegister.status==="active"&&!window.confirm(tr("После сохранения табличка не будет работать, пока администратор не проверит изменения. Сохранить?","Баъди ҳифз то санҷиши маъмур лавҳа кор намекунад. Ҳифз кунем?","The sign stops working until an administrator checks the changes. Save?")))return;void run(saveSettings,tr("Настройки сохранены","Танзимот ҳифз шуд","Settings saved"));}}>{tr("Сохранить настройки","Ҳифз кардан","Save settings")}</button>
       </div></details>
      </div>
-     <aside className="space-y-3 text-center"><h3 className="font-bold"><QrCode className="inline mr-2"/>QR / NFC</h3><div className="mx-auto w-full max-w-[190px] rounded-2xl bg-white p-2.5">{qr&&<img src={qr} alt="QR code for permanent register URL" className="w-full"/>}</div><p className="break-all text-xs">{publicUrl}</p><div className="flex flex-wrap justify-center gap-2"><button className={secondary} onClick={()=>void navigator.clipboard.writeText(publicUrl)}><Copy size={16} className="inline"/> {tr("Копировать","Нусха","Copy")}</button>{qr&&<a href={qr} download={`vizora-pay-${selectedRegister.slug}.png`} className={secondary}>{tr("Скачать QR","QR-ро гиред","Download QR")}</a>}</div><p className="text-xs opacity-70">{tr("Записывайте на NFC только эту ссылку. После изменения реквизитов ссылка остаётся прежней.","Ба NFC танҳо ин пайвандро нависед.","Program this URL on NFC. It never changes.")}</p>{selectedRegister.status!=="active"&&<p className="text-sm text-amber-600">{tr("Касса ещё не активирована администратором","Хазина ҳанӯз фаъол нест","Register is awaiting activation")}</p>}</aside>
     </div></>}
    </section>}
   {activeTab==="history"&&<section className="grid gap-3">

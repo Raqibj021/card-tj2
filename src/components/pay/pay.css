@@ -177,6 +177,23 @@
 .vpm-banks{display:flex;gap:5px}
 .vpm-live{display:flex;align-items:center;gap:8px;margin-top:10px;border-radius:13px;background:color-mix(in srgb,#1478ee 12%,transparent);padding:11px 13px;color:var(--accent);font-size:13.5px;font-weight:700;text-decoration:none}
 
+/* ---------- shop link in the customer cabinet ---------- */
+.vps{display:flex;align-items:center;gap:20px;border:1.5px solid color-mix(in srgb,#10b981 45%,transparent);border-radius:20px;background:color-mix(in srgb,#10b981 9%,transparent);padding:16px}
+.vps-main{display:grid;flex:1;gap:9px;min-width:0;justify-items:start}
+.vps h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:800;line-height:1.25}
+.vps h3 em{border-radius:8px;background:rgba(245,158,11,.18);padding:3px 9px;font-size:12px;font-style:normal;font-weight:700}
+.vps h3 em.on{background:#059669;color:#fff}
+.vps p{margin:0;font-size:14px;line-height:1.45}
+.vps .vps-url{box-sizing:border-box;width:100%;border:1px dashed color-mix(in srgb,#10b981 55%,transparent);border-radius:12px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;user-select:all}
+.vps-what{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.vps-what>span:not([aria-hidden]){border-radius:9px;font-size:13px;font-weight:700}
+.vps-act{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.vps-act>*{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:1.5px solid color-mix(in srgb,#10b981 45%,transparent);border-radius:14px;padding:0 15px;font-size:14px;font-weight:700;cursor:pointer}
+.vps-act .main{flex:1 1 190px;border-color:#059669;background:#059669;color:#fff}
+.vps small{font-size:12.5px;line-height:1.45;opacity:.75}
+.vps-qr{flex:none;width:168px;border-radius:16px;background:#fff;padding:8px}
+@media(max-width:640px){.vps{flex-direction:column;align-items:stretch}.vps-qr{align-self:center;width:180px}}
+
 /* ---------- admin ---------- */
 .apay{display:grid;gap:8px;padding:8px 0;color:#172a42}
 .apay-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
@@ -264,3 +281,15 @@
 .vpt-choose .vpt-ad-btns a{font-size:12px;min-height:37px;border-radius:10px}
 .vpt-choose .vpt-ad-soc{margin-top:5px;font-size:11px}
 @media(prefers-reduced-motion:reduce){.vpt-bank-action,.vpm-order-chevron{transition:none}}
+
+.apay-shop{display:grid;gap:6px;padding:4px 2px}
+.apay-shop>b{display:flex;align-items:center;gap:7px;font-size:13.5px}.apay-shop>b svg{color:#1478ee}
+.apay-shop code{border-radius:8px;background:#fff;padding:7px 9px;font-size:12.5px;overflow-wrap:anywhere;user-select:all}
+.apay-shop small{color:#4c5f78;font-size:12.5px;line-height:1.4}
+.apay-shop>div{display:flex;flex-wrap:wrap;gap:6px}
+.apay-shop>div>*{display:inline-flex;align-items:center;gap:6px;min-height:38px;border:1px solid #cfdcea;border-radius:10px;background:#fff;padding:0 12px;color:#1b4d86;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.apay-shop>div>.main{border-color:#1478ee;background:#1478ee;color:#fff}
+.apay-links details{border-top:1px solid #d8e4f1;padding-top:4px}
+.apay-links summary{min-height:30px;color:#4c5f78;font-size:12.5px;font-weight:700;line-height:30px;cursor:pointer}
+.apay,.apay-links,.apay-shop{grid-template-columns:minmax(0,1fr)}
+.apay-row{min-width:0}

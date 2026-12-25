@@ -5,7 +5,7 @@ import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
 import { PAY_BANKS, orderItems, payAdminRepository as api, paymentUrl, registerUrl, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting, type PayOwnerProfile } from "../lib/payRepository";
-import { DEFAULT_TARIFF, formatRecipient, signPrice, type PayTariff } from "../lib/vizoraPay";
+import { DEFAULT_TARIFF, formatRecipient, signOpens, signPrice, type PayTariff } from "../lib/vizoraPay";
 import "../components/pay/pay.css";
 
 type Tab="orders"|"registers"|"merchants"|"banks"|"prices"|"history";
@@ -71,11 +71,19 @@ export default function AdminVizoraPayPage(){
  const visible=rows.slice((current-1)*PAGE,current*PAGE);
 
  /** Everything needed to program a sign: the permanent page for the NFC chip, plus direct bank links. */
- const links=(reg:Register,name:string)=><div className="apay-links">
-  <div className="apay-link"><Nfc size={20}/><span><b>Ссылка для NFC и QR</b><small>{registerUrl(reg.slug).replace("https://","")}</small></span><button type="button" title="Копировать ссылку для NFC" onClick={()=>void copy(registerUrl(reg.slug),"Ссылка для NFC скопирована")}><Copy size={16}/></button><button type="button" title="Скачать QR" onClick={()=>void saveQr(reg.slug,name).catch(()=>setError("Не удалось создать QR"))}><QrCode size={16}/></button></div>
-  {wallets.filter(w=>w.register_id===reg.id).sort((a,b)=>a.sort_order-b.sort_order).map(w=>{const url=paymentUrl(w.bank_code,w.recipient)??(w.bank_code==="alif"?`${registerUrl(reg.slug)}?bank=alif`:null);return <div className="apay-link" key={w.id}><BankLogo code={w.bank_code} size={28}/><span><b>{bankName(w.bank_code)}</b><small>{formatRecipient(w.bank_code,w.recipient)}</small></span><button type="button" title={url?"Копировать ссылку":"Копировать номер"} onClick={()=>void copy(url??w.recipient,url?"Ссылка скопирована":"Номер скопирован")}><Copy size={16}/></button>{url?<a href={url} target="_blank" rel="noreferrer" title="Проверить"><ArrowUpRight size={16}/></a>:<span/>}</div>;})}
-  {!wallets.some(w=>w.register_id===reg.id)&&<small>Реквизиты не добавлены</small>}
- </div>;
+ const links=(reg:Register,name:string)=>{
+  const own=wallets.filter(w=>w.register_id===reg.id).sort((a,b)=>a.sort_order-b.sort_order);
+  const shown=reg.enable_payment?own.filter(w=>enabled(w.bank_code)):[];
+  const services=[reg.enable_card&&reg.card_url?"визитка":"",reg.enable_reviews&&reg.reviews_url?"отзывы":""].filter(Boolean);
+  const opens=signOpens(shown.length,services.length);
+  const live=reg.status==="active"&&merchantOf(reg.merchant_id)?.status==="active";
+  return <div className="apay-links">
+   <div className="apay-shop"><b><Nfc size={18}/>Ссылка магазина: её пишем на NFC</b><code>{registerUrl(reg.slug).replace("https://","")}</code>
+    <small>{opens==="empty"?"Банков и услуг пока нет.":opens==="bank"?`Сразу откроет ${bankName(shown[0].bank_code)}.`:`Откроет страницу с выбором: ${[...shown.map(w=>bankName(w.bank_code)),...services].join(", ")}.`}{!live&&" Заработает после подтверждения оплаты."}</small>
+    <div><button type="button" className="main" onClick={()=>void copy(registerUrl(reg.slug),"Ссылка магазина скопирована")}><Copy size={16}/>Скопировать</button><button type="button" onClick={()=>void saveQr(reg.slug,name).catch(()=>setError("Не удалось создать QR"))}><QrCode size={16}/>QR</button>{live&&<a href={registerUrl(reg.slug)} target="_blank" rel="noreferrer"><ArrowUpRight size={16}/>Открыть</a>}</div></div>
+   {own.length>0?<details><summary>Реквизиты и отдельные ссылки банков ({own.length})</summary>{own.map(w=>{const url=paymentUrl(w.bank_code,w.recipient)??(w.bank_code==="alif"?`${registerUrl(reg.slug)}?bank=alif`:null);return <div className="apay-link" key={w.id}><BankLogo code={w.bank_code} size={28}/><span><b>{bankName(w.bank_code)}</b><small>{formatRecipient(w.bank_code,w.recipient)}</small></span><button type="button" title={url?"Копировать ссылку":"Копировать номер"} onClick={()=>void copy(url??w.recipient,url?"Ссылка банка скопирована":"Номер скопирован")}><Copy size={16}/></button>{url?<a href={url} target="_blank" rel="noreferrer" title="Проверить"><ArrowUpRight size={16}/></a>:<span/>}</div>;})}</details>:<small>Реквизиты не добавлены</small>}
+  </div>;
+ };
 
  return <AdminShell title="Vizora Pay" description="Чеки, заказы и готовые ссылки для NFC" compact actions={<button type="button" className="admin-toolbar-button" title="Обновить" disabled={busy||loading} onClick={()=>void execute(async()=>{},"Обновлено")}><RefreshCw size={16}/><span className="admin-btn-label">Обновить</span></button>}>
   <div className="apay">

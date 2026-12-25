@@ -20,6 +20,12 @@ export function signPrice(banks: number, tariff: PayTariff = DEFAULT_TARIFF): nu
   return Number(tariff.first_bank) + (banks >= 2 ? Number(tariff.second_bank) : 0) + Math.max(0, banks - 2) * Number(tariff.next_bank);
 }
 
+/** What a buyer sees after touching a sign: nothing set up, the bank itself, or the shop page with a choice. */
+export function signOpens(banks: number, services: number): "empty" | "bank" | "page" {
+  if (banks + services === 0) return "empty";
+  return banks === 1 && services === 0 ? "bank" : "page";
+}
+
 /** Digits only; for Alif also drops the country code. */
 export function normalizeRecipient(bank: string, value: string): string {
   if (bank === "dc") return value.replace(/\D/g, "").slice(0, 16);

@@ -1,0 +1,38 @@
+import { useState } from "react";
+import { Check, Copy, Download, ExternalLink, Nfc } from "lucide-react";
+import BankLogo from "./BankLogo";
+import { PAY_BANKS } from "../../lib/payRepository";
+import { signOpens } from "../../lib/vizoraPay";
+import { useApp } from "../../context/AppContext";
+import "./pay.css";
+
+type Props={url:string;qr:string;fileName:string;banks:string[];payment:boolean;services:string[];live:boolean};
+
+/** The one permanent link of a shop: goes on the NFC chip and into the QR, whatever number of banks it has. */
+export default function SignLinkCard({url,qr,fileName,banks,payment,services,live}:Props){
+ const {language}=useApp();
+ const [copied,setCopied]=useState<"yes"|"no"|"">("");
+ const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
+ const shown=payment?banks:[],name=PAY_BANKS.find(b=>b.code===shown[0])?.name??"";
+ const opens=signOpens(shown.length,services.length);
+ const text=opens==="empty"?tr("Пока пусто: добавьте банк ниже.","Ҳоло холӣ: дар поён бонк илова кунед.","Nothing yet: add a bank below.")
+  :opens==="bank"?tr(`Сразу откроется оплата в ${name}.`,`Дарҳол пардохт дар ${name} кушода мешавад.`,`Opens payment in ${name} at once.`)
+  :tr("Откроется страница магазина, где покупатель выбирает:","Саҳифаи мағоза кушода мешавад, харидор интихоб мекунад:","Opens the shop page, where the customer chooses:");
+ const copy=async()=>{try{await navigator.clipboard.writeText(url);setCopied("yes");window.setTimeout(()=>setCopied(""),2500);}catch{setCopied("no");}};
+ return <section className="vps" aria-labelledby="sign-link-title">
+  <div className="vps-main">
+   <h3 id="sign-link-title"><Nfc size={21}/>{tr("Ссылка магазина для NFC и QR","Пайванди мағоза барои NFC ва QR","Shop link for NFC and QR")}<em className={live?"on":""}>{live?tr("Работает","Фаъол","Live"):tr("Ещё не включена","Ҳанӯз фаъол нест","Not live yet")}</em></h3>
+   <p className="vps-url">{url.replace("https://","")}</p>
+   <p>{text}</p>
+   {opens==="page"&&<div className="vps-what">{shown.map(code=><BankLogo key={code} code={code} size={34}/>)}{services.map(s=><span key={s}>{s}</span>)}</div>}
+   <div className="vps-act">
+    <button type="button" className="main" onClick={()=>void copy()}>{copied==="yes"?<Check size={18}/>:<Copy size={18}/>}{copied==="yes"?tr("Скопировано","Нусха шуд","Copied"):tr("Скопировать ссылку","Нусхаи пайванд","Copy link")}</button>
+    {live&&<a href={url} target="_blank" rel="noreferrer"><ExternalLink size={17}/>{tr("Открыть","Кушодан","Open")}</a>}
+    {qr&&<a href={qr} download={`${fileName.replace(/[^\p{L}\p{N}]+/gu,"-")}.png`}><Download size={17}/>QR</a>}
+   </div>
+   {copied==="no"&&<p role="alert">{tr("Не удалось скопировать. Выделите ссылку вручную.","Нусха нашуд. Пайвандро дастӣ интихоб кунед.","Could not copy. Select the link by hand.")}</p>}
+   <small>{live?tr("Ссылка постоянная, табличку перезаписывать не нужно. После смены банка или номера она снова заработает, когда администратор проверит изменения.","Пайванд доимӣ аст, лавҳаро аз нав навиштан лозим нест. Баъди иваз кардани бонк ё рақам он пас аз санҷиши маъмур боз кор мекунад.","The link is permanent, no need to rewrite the sign. After you change a bank or number, it works again once an administrator checks it."):tr("Ссылка уже постоянная, её можно записать на NFC. Заработает после подтверждения оплаты заказа.","Пайванд аллакай доимӣ аст. Пас аз тасдиқи пардохти фармоиш кор мекунад.","The link is already permanent. It goes live once your order payment is confirmed.")}</small>
+  </div>
+  {qr&&<img className="vps-qr" src={qr} alt={tr("QR-код магазина","QR-рамзи мағоза","Shop QR code")}/>}
+ </section>;
+}
