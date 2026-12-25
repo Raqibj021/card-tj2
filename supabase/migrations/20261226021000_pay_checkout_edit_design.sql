@@ -63,3 +63,62 @@ begin
 end $$;
 revoke all on function public.pay_save_checkout(uuid,uuid,text,jsonb,jsonb,text,text,text,text,text,boolean,text) from public,anon;
 grant execute on function public.pay_save_checkout(uuid,uuid,text,jsonb,jsonb,text,text,text,text,text,boolean,text) to authenticated;
+
+-- Notifications open the exact order, including confirmation of receipt upload.
+CREATE OR REPLACE FUNCTION private.pay_order_change_notice()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare v_no text:='№ '||upper(left(new.id::text,8)); v_text text:='';
+begin
+ if new.status is distinct from old.status or new.price_tjs is distinct from old.price_tjs then
+  if new.status is distinct from old.status then
+   v_text:=case new.status when 'processing' then 'Заявка '||v_no||' в работе: готовим ваши таблички.'
+    when 'completed' then 'Заявка '||v_no||' готова. Мы свяжемся с вами, чтобы передать таблички.'
+    when 'cancelled' then 'Заявка '||v_no||' отменена.'||coalesce(' Причина: '||nullif(btrim(new.admin_note),''),'')
+    else 'Заявка '||v_no||' снова на рассмотрении.' end;
+  end if;
+  if new.price_tjs is distinct from old.price_tjs then
+   v_text:=concat_ws(' ',nullif(v_text,''),'Стоимость заявки '||v_no||': '||coalesce(new.price_tjs::text||' сомони','по запросу')||'.');
+  end if;
+  insert into public.notifications(user_id,kind,title,body,action_url)
+  values(new.owner_id,'vizora_pay_order','Ваша заявка Vizora Pay',v_text,'/pay/orders?order='||new.id::text);
+  insert into public.pay_events(actor_id,merchant_id,order_id,action,detail)
+  values(auth.uid(),new.merchant_id,new.id,'pay_orders.review',
+    jsonb_build_object('old_status',old.status,'new_status',new.status,
+      'old_price',old.price_tjs,'new_price',new.price_tjs));
+ end if;
+ return new;
+end $function$;
+
+CREATE OR REPLACE FUNCTION private.pay_order_receipt_notice()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare v_name text;
+begin
+ if tg_op='INSERT' then
+  if new.price_tjs is not null then return new; end if;
+ elsif new.payment_status='review' and old.payment_status is distinct from 'review' then
+  insert into public.notifications(user_id,kind,title,body,action_url)
+  values(new.owner_id,'vizora_pay_order','Чек получен','Чек принят на проверку. Заказ № '||upper(left(new.id::text,8))||'.','/pay/orders?order='||new.id::text);
+ elsif new.payment_status='rejected' and old.payment_status is distinct from 'rejected' then
+  insert into public.notifications(user_id,kind,title,body,action_url)
+  values(new.owner_id,'vizora_pay_order','Чек требует уточнения','Загрузите новый чек для заказа № '||upper(left(new.id::text,8))||'. '||coalesce(new.admin_note,''),'/pay/orders?order='||new.id::text);
+  return new;
+ elsif new.delivered_at is not null and old.delivered_at is null then
+  insert into public.notifications(user_id,kind,title,body,action_url)
+  values(new.owner_id,'vizora_pay_order','Заказ выдан','Заказ № '||upper(left(new.id::text,8))||' выдан. Спасибо!','/pay/orders?order='||new.id::text);
+  return new;
+ else return new;
+ end if;
+ select name into v_name from public.pay_merchants where id=new.merchant_id;
+ insert into public.notifications(user_id,kind,title,body,action_url)
+ select p.id,'vizora_pay_order',case when tg_op='INSERT' then 'Vizora Pay: запрос цены' else 'Vizora Pay: новый чек оплаты' end,
+ coalesce('«'||v_name||'» — ','')||'табличек: '||new.quantity,'/admin/pay' from public.profiles p where p.role='admin';
+ return new;
+end $function$;
