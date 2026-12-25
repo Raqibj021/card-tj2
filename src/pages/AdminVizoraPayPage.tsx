@@ -5,11 +5,11 @@ import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
 import { PAY_BANKS, orderItems, payAdminRepository as api, paymentUrl, registerUrl, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting, type PayOwnerProfile } from "../lib/payRepository";
-import { ALIF_PAY_URL, DEFAULT_TARIFF, formatRecipient, signPrice, type PayTariff } from "../lib/vizoraPay";
+import { DEFAULT_TARIFF, formatRecipient, signPrice, type PayTariff } from "../lib/vizoraPay";
 import "../components/pay/pay.css";
 
 type Tab="orders"|"registers"|"merchants"|"banks"|"prices"|"history";
-const tabs:{id:Tab;title:string}[]=[{id:"orders",title:"Заявки"},{id:"registers",title:"Кассы"},{id:"merchants",title:"Бизнесы"},{id:"banks",title:"Банки"},{id:"prices",title:"Цены"},{id:"history",title:"История"}];
+const tabs:{id:Tab;title:string}[]=[{id:"orders",title:"Заявки"},{id:"registers",title:"Таблички"},{id:"banks",title:"Банки"},{id:"prices",title:"Цены"},{id:"history",title:"История"}];
 const names:Record<string,string>={new:"Новая",pending:"На проверке",active:"Активно",blocked:"Заблокировано",processing:"В работе",completed:"Готово",cancelled:"Отменена"};
 const kinds:Record<string,string>={stand:"Настольная табличка",sticker:"NFC-наклейка",card:"NFC-карта",custom:"Свой дизайн"};
 const actions:Record<string,string>={"pay_orders.insert":"Новая заявка","pay_orders.update":"Заявка изменена","pay_orders.review":"Статус или цена заявки","pay_merchants.insert":"Новый бизнес","pay_merchants.update":"Бизнес изменён","pay_registers.insert":"Новая касса","pay_registers.update":"Касса изменена","register.activated":"Касса включена","pay_wallets.insert":"Добавлен банк","pay_wallets.update":"Изменены реквизиты","pay_wallets.delete":"Удалён банк"};
@@ -53,7 +53,7 @@ export default function AdminVizoraPayPage(){
  const saveQr=async(slug:string,name:string)=>{const a=document.createElement("a");a.href=await QRCode.toDataURL(registerUrl(slug),{width:1200,margin:2,errorCorrectionLevel:"H"});a.download=`vizora-pay-${name.replace(/[^\p{L}\p{N}]+/gu,"-")}.png`;a.click();};
  const merchantOf=(id:string|null)=>merchants.find(m=>m.id===id);
  const ownerLine=(id:string)=>{const o=owners.find(p=>p.id===id);return o?[o.full_name,o.phone,o.email].filter(Boolean).join(" · "):"";};
- const pending:Partial<Record<Tab,number>>={orders:orders.filter(o=>o.status==="new").length,registers:registers.filter(r=>r.status==="pending").length,merchants:merchants.filter(m=>m.status==="pending").length};
+ const pending:Partial<Record<Tab,number>>={orders:orders.filter(o=>o.status==="new"&&(o.payment_status==="review"||o.price_tjs===null)).length};
  const enabled=(code:string)=>bankSettings.find(b=>b.code===code)?.enabled??false;
 
  const rows=useMemo(()=>{
@@ -61,7 +61,7 @@ export default function AdminVizoraPayPage(){
   const own=(id:string)=>{const o=owners.find(p=>p.id===id);return [o?.full_name,o?.phone,o?.email].join(" ");};
   const shop=(id:string|null)=>merchants.find(m=>m.id===id)?.name;
   const numbers=(id:string|null)=>wallets.filter(w=>w.register_id===id).map(w=>w.recipient).join(" ");
-  if(tab==="orders")return orders.filter(o=>has(o.status,o.id,o.notes,shop(o.merchant_id),numbers(o.register_id),own(o.owner_id)));
+  if(tab==="orders")return orders.filter(o=>(o.status!=="new"||o.payment_status==="review"||o.price_tjs===null)&&has(o.status,o.id,o.notes,shop(o.merchant_id),numbers(o.register_id),own(o.owner_id)));
   if(tab==="registers")return registers.filter(r=>has(r.status,r.label,r.slug,shop(r.merchant_id),numbers(r.id)));
   if(tab==="merchants")return merchants.filter(m=>has(m.status,m.name,own(m.owner_id)));
   return tab==="history"?events:[];
@@ -72,7 +72,7 @@ export default function AdminVizoraPayPage(){
  /** Everything needed to program a sign: the permanent page for the NFC chip, plus direct bank links. */
  const links=(reg:Register,name:string)=><div className="apay-links">
   <div className="apay-link"><Nfc size={20}/><span><b>Ссылка для NFC и QR</b><small>{registerUrl(reg.slug).replace("https://","")}</small></span><button type="button" title="Копировать ссылку для NFC" onClick={()=>void copy(registerUrl(reg.slug),"Ссылка для NFC скопирована")}><Copy size={16}/></button><button type="button" title="Скачать QR" onClick={()=>void saveQr(reg.slug,name).catch(()=>setError("Не удалось создать QR"))}><QrCode size={16}/></button></div>
-  {wallets.filter(w=>w.register_id===reg.id).sort((a,b)=>a.sort_order-b.sort_order).map(w=>{const url=paymentUrl(w.bank_code,w.recipient)??(w.bank_code==="alif"?ALIF_PAY_URL:null);return <div className="apay-link" key={w.id}><BankLogo code={w.bank_code} size={28}/><span><b>{bankName(w.bank_code)}</b><small>{formatRecipient(w.bank_code,w.recipient)}</small></span><button type="button" title={w.bank_code==="dc"?"Копировать прямую ссылку DC":"Копировать номер"} onClick={()=>void copy(w.bank_code==="dc"&&url?url:w.recipient,w.bank_code==="dc"?"Прямая ссылка DC скопирована":"Номер скопирован")}><Copy size={16}/></button>{url?<a href={url} target="_blank" rel="noreferrer" title="Проверить"><ArrowUpRight size={16}/></a>:<span/>}</div>;})}
+  {wallets.filter(w=>w.register_id===reg.id).sort((a,b)=>a.sort_order-b.sort_order).map(w=>{const url=paymentUrl(w.bank_code,w.recipient)??(w.bank_code==="alif"?`${registerUrl(reg.slug)}?bank=alif`:null);return <div className="apay-link" key={w.id}><BankLogo code={w.bank_code} size={28}/><span><b>{bankName(w.bank_code)}</b><small>{formatRecipient(w.bank_code,w.recipient)}</small></span><button type="button" title={url?"Копировать ссылку":"Копировать номер"} onClick={()=>void copy(url??w.recipient,url?"Ссылка скопирована":"Номер скопирован")}><Copy size={16}/></button>{url?<a href={url} target="_blank" rel="noreferrer" title="Проверить"><ArrowUpRight size={16}/></a>:<span/>}</div>;})}
   {!wallets.some(w=>w.register_id===reg.id)&&<small>Реквизиты не добавлены</small>}
  </div>;
 
@@ -88,16 +88,16 @@ export default function AdminVizoraPayPage(){
     const reg=registers.find(r=>r.id===o.register_id),shop=merchantOf(o.merchant_id)?.name??"Без бизнеса",closed=o.status==="cancelled"||o.status==="completed";
     const ready=reg?.status==="active"&&merchantOf(reg.merchant_id)?.status==="active";
     return <article className="apay-row" key={o.id}>
-     <header><strong>{shop}</strong><Tag value={o.status}/><time>{when(o.created_at)}</time></header>
+     <header><strong>{shop}</strong>{o.status==="new"?<span className="apay-tag new">{o.payment_status==="review"?"Чек на проверке":o.price_tjs===null?"Нужна цена":"Ожидает оплаты"}</span>:<Tag value={o.status}/>}<time>{when(o.created_at)}</time></header>
      <p><b>{orderItems(o).map(i=>`${kinds[i.kind]??i.kind} × ${i.quantity}`).join(", ")}</b> · всего {o.quantity} · {o.price_tjs===null?"цена не указана":`${Number(o.price_tjs).toLocaleString("ru-RU")} сомони`}</p>
      <p>{[ownerLine(o.owner_id),...o.notes.split("\n")].filter(Boolean).join(" · ")}</p>
      {reg?links(reg,shop):<p>Старая заявка без кассы: {o.bank_codes.map(bankName).join(", ")}</p>}
+     {o.receipt_path&&<div className="apay-act"><span>Чек · {o.payer_name}</span><button type="button" onClick={()=>void api.receiptUrl(o.receipt_path!).then(url=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.click();}).catch(()=>setError("Не удалось открыть чек"))}>Открыть чек <ArrowUpRight size={15}/></button></div>}
      <div className="apay-act">
-      {!closed&&reg&&!ready&&<button type="button" className="main" disabled={busy} onClick={()=>void execute(()=>api.activateOrder(o.id),"Оплата включена, табличку можно записывать")}><Zap size={15}/>Включить оплату</button>}
-      {o.status==="new"&&(ready||!reg)&&<button type="button" className="main" disabled={busy} onClick={()=>review("order",o.id,"processing")}>В работу</button>}
-      {closed&&<button type="button" disabled={busy} onClick={()=>review("order",o.id,"processing")}>Вернуть в работу</button>}
-      {!closed&&<><button type="button" disabled={busy} onClick={()=>{const raw=window.prompt("Сумма заказа, сомони",String(o.price_tjs??""));if(raw===null)return;const sum=Number(raw.replace(",","."));if(!raw.trim()||!Number.isFinite(sum)||sum<0){setError("Введите сумму числом.");return;}void execute(()=>api.quoteOrder(o.id,sum),"Сумма сохранена");}}>Сумма</button>
-      <button type="button" className={ready?"main":""} disabled={busy} onClick={()=>review("order",o.id,"completed")}><Check size={15}/>Готово</button>
+      {o.status==="new"&&o.payment_status==="review"&&<><button type="button" className="main" disabled={busy} onClick={()=>{if(window.confirm("Чек проверен, деньги поступили?"))void execute(()=>api.confirmPayment(o.id,true),"Оплата подтверждена. Табличка активирована.");}}><Check size={15}/>Подтвердить оплату</button><button type="button" disabled={busy} onClick={()=>{const note=window.prompt("Причина отклонения чека");if(note!==null)void execute(()=>api.confirmPayment(o.id,false,note),"Чек отклонён");}}>Отклонить чек</button></>}
+      {closed&&(o.payment_status==="paid"||o.payment_status==="legacy")&&<button type="button" disabled={busy} onClick={()=>review("order",o.id,"processing")}>Вернуть в работу</button>}
+      {!closed&&<>{!["review","paid"].includes(o.payment_status)&&<button type="button" disabled={busy} onClick={()=>{const raw=window.prompt("Сумма заказа, сомони",String(o.price_tjs??""));if(raw===null)return;const sum=Number(raw.replace(",","."));if(!raw.trim()||!Number.isFinite(sum)||sum<0){setError("Введите сумму числом.");return;}void execute(()=>api.quoteOrder(o.id,sum),"Сумма сохранена");}}>Сумма</button>}
+      {(o.payment_status==="paid"||o.payment_status==="legacy")&&<button type="button" className={ready?"main":""} disabled={busy} onClick={()=>review("order",o.id,"completed")}><Check size={15}/>Готово</button>}
       <button type="button" disabled={busy} onClick={()=>review("order",o.id,"cancelled")}>Отменить</button></>}
       <button type="button" className="del" title="Удалить заявку" aria-label="Удалить заявку" disabled={busy} onClick={()=>remove("order",o.id,ready?"Удалить заявку? Включённая табличка продолжит работать.":"Удалить заявку?")}><Trash2 size={15}/></button>
      </div>
@@ -108,7 +108,7 @@ export default function AdminVizoraPayPage(){
     {r.status==="active"&&shop?.status!=="active"&&<p>Оплата не откроется: бизнес ещё не одобрен.</p>}
     {links(r,`${shop?.name??""} ${r.label}`)}
     <div className="apay-act">
-     {r.status!=="active"&&<button type="button" className="main" disabled={busy} onClick={()=>review("register",r.id,"active")}><Zap size={15}/>Включить</button>}
+     {r.status!=="active"&&orders.some(o=>o.register_id===r.id&&o.payment_status==="paid")&&<button type="button" className="main" disabled={busy} onClick={()=>review("register",r.id,"active")}><Zap size={15}/>Включить</button>}
      {r.status!=="blocked"&&<button type="button" disabled={busy} onClick={()=>review("register",r.id,"blocked")}><Ban size={15}/>Блокировать</button>}
      <button type="button" className="del" title="Удалить кассу" aria-label="Удалить кассу" disabled={busy} onClick={()=>remove("register",r.id,"Удалить кассу? Таблички с её ссылкой перестанут работать.")}><Trash2 size={15}/></button>
     </div></article>;})}
