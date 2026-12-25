@@ -8,9 +8,9 @@ import {
   Bell,
   Sun,
   UserRound,
-  Nfc,
   X
 } from "lucide-react";
+import { VizoraPayMark } from "../VizoraPayBrand";
 import { Link, NavLink, useLocation } from "react-router";
 import { useApp } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext";
@@ -34,7 +34,7 @@ export default function Header() {
     { to: "/directory", text: copy.directory, icon: Search },
     { to: "/organizations", text: copy.organizations, icon: Building2 },
     { to: "/services", text: copy.services },
-    { to: "/pay", text: copy.pay, icon: Nfc },
+    { to: "/pay", text: copy.pay, icon: VizoraPayMark },
     { to: "/about", text: copy.about },
     { to: "/dashboard", text: copy.dashboard, icon: LayoutDashboard },
     ...(user ? [{ to: "/dashboard/leads", text: copy.leads }] : [])
@@ -129,7 +129,7 @@ export default function Header() {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""} ${to === "/pay" ? "border border-emerald-500/30 bg-emerald-500/[.08] font-bold" : ""}`
+                  `mobile-nav-link ${isActive ? "mobile-nav-link-active" : ""}`
                 }
               >
                 {Icon && <Icon size={18} />}
