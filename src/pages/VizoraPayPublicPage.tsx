@@ -55,10 +55,10 @@ export default function VizoraPayPublicPage(){
   if(await copy(phone))window.location.assign(ALIF_PAY_URL);
  };
  const shell=(content:React.ReactNode,advert=true)=><main className={`vpt vpt-polished${chooser?" vpt-choose":""}`}><div className="vpt-in">
-  <div className="vpt-top"><VizoraPayBrand tone="dark" className="h-[30px]"/><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
+  <div className="vpt-top"><Link to="/pay" className="vp-home-brand" aria-label="Vizora Pay"><VizoraPayBrand tone="dark" className="h-[30px]"/></Link><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
   {content}
   {advert&&<aside className="vpt-ad vpt-footer">
-   <div className="vpt-footer-brand"><VizoraPayBrand tone="dark" className="h-5"/><span>{tr("Для вашего бизнеса","Барои тиҷорати шумо","For your business")}</span></div>
+   <div className="vpt-footer-brand"><Link to="/pay" className="vp-home-brand" aria-label="Vizora Pay"><VizoraPayBrand tone="dark" className="h-5"/></Link><span>{tr("Для вашего бизнеса","Барои тиҷорати шумо","For your business")}</span></div>
    <Link className="vpt-order-link" to="/pay/order"><Nfc size={19}/>{tr("Заказать NFC-табличку","Фармоиши лавҳаи NFC","Order an NFC sign")}<ArrowUpRight size={16}/></Link>
    <div className="vpt-ad-soc"><a href="https://wa.me/992177445511" target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsAppIcon size={20}/></a><a href="https://instagram.com/vizora.tj" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={20}/></a><a href="https://t.me/Mert_mert" target="_blank" rel="noreferrer" aria-label="Telegram"><Send size={20}/></a></div>
   </aside>}
