@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import QRCode from "qrcode";
 import { Nfc, QrCode, Smartphone, ScanLine } from "lucide-react";
+import VizoraPayBrand from "../VizoraPayBrand";
 import { useApp } from "../../context/AppContext";
 
 /**
@@ -32,9 +33,7 @@ export default function VizoraPayPlaque(){
    <div className="pointer-events-none absolute -bottom-10 -left-24 h-32 w-48 rounded-full bg-emerald-300/25 blur-2xl"/>
    <div className="pointer-events-none absolute inset-[3px] rounded-[19px] border border-white/15 sm:rounded-[22px]"/>
    <div className="relative flex items-center justify-center gap-1.5">
-    <img src="/brand/vizora-mark-white.png" alt="" className="h-6 w-6 object-contain sm:h-7 sm:w-7"/>
-    <strong className="text-[13px] font-black tracking-tight sm:text-[16px]">VIZORA</strong>
-    <span className="rounded-[7px] bg-emerald-400 px-1.5 py-[2px] text-[9px] font-black italic text-[#05352e] sm:text-[11px]">PAY</span>
+    <VizoraPayBrand className="h-[25px] sm:h-[31px]"/>
    </div>
    <h2 className="relative mt-3 text-center text-[18px] font-black leading-[1.08] tracking-[-.03em] sm:mt-4 sm:text-[22px]">
     {tr("Оплачивайте","Пардохт кунед","Pay with")}<br/>

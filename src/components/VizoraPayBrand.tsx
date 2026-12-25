@@ -1,8 +1,10 @@
-/** Vizora Pay wordmark uses the original Vizora mark from the site's own brand library. */
-export default function VizoraPayBrand({light=true}:{light?:boolean}){
- return <span className="inline-flex items-center gap-2.5" aria-label="Vizora Pay">
-  <img src={light?"/brand/vizora-mark-white.png":"/brand/vizora-mark-clean.webp"} alt="" className="h-10 w-10 object-contain"/>
-  <strong className={`text-2xl font-black tracking-tight ${light?"text-white":"text-[#071b35]"}`}>VIZORA</strong>
-  <span className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1.5 text-lg font-extrabold italic text-white">PAY</span>
- </span>;
+/** Vizora Pay logo. "white" for dark surfaces, "dark" for light ones, "auto" follows the site theme. */
+export default function VizoraPayBrand({tone="white",className="h-8"}:{tone?:"white"|"dark"|"auto";className?:string}){
+ const logo=(name:"white"|"dark",extra="")=><img src={`/brand/vizora-pay-${name}.webp`} alt="Vizora Pay" width={900} height={name==="white"?145:143} className={`w-auto max-w-full object-contain ${className} ${extra}`}/>;
+ return tone==="auto"?<>{logo("dark","dark:hidden")}{logo("white","hidden dark:block")}</>:logo(tone);
+}
+
+/** The V sign alone, for menus. */
+export function VizoraPayMark({size=18}:{size?:number|string}){
+ return <img src="/brand/vizora-pay-mark.webp" alt="" style={{width:size,height:size}} className="shrink-0 object-contain"/>;
 }

@@ -5,6 +5,7 @@ import BankPicker from "../components/pay/BankPicker";
 import DcRecipientGuide from "../components/pay/DcRecipientGuide";
 import { PAY_BANKS, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
@@ -76,7 +77,7 @@ export default function VizoraPayOrderPage(){
 
 
  return <main className="vpo">
-  <header className="vpo-head"><Link to="/pay"><ArrowLeft size={16}/>Vizora Pay</Link><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><p>{tr("Покупатель приложит телефон и сразу попадёт на оплату вам.","Харидор телефонро мегузорад ва дарҳол ба пардохти шумо мегузарад.","Customers tap their phone and go straight to paying you.")}</p></header>
+  <header className="vpo-head"><Link to="/pay"><ArrowLeft size={16}/><VizoraPayBrand tone="auto" className="h-6"/></Link><h1>{tr("Заказать NFC-таблички","Фармоиши лавҳаҳои NFC","Order NFC signs")}</h1><p>{tr("Покупатель приложит телефон и сразу попадёт на оплату вам.","Харидор телефонро мегузорад ва дарҳол ба пардохти шумо мегузарад.","Customers tap their phone and go straight to paying you.")}</p></header>
   <div className="vpo-grid">
    <div className="vpo-main">
     <section className="vpo-card"><h2>{tr("Какие таблички и сколько","Кадом лавҳаҳо ва чандто","Which signs and how many")}</h2>

@@ -5,6 +5,7 @@ import BankPicker from "../components/pay/BankPicker";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { PAY_BANKS, payRepository, paymentUrl, type PublicPayRegister } from "../lib/payRepository";
 import { ALIF_PAY_URL, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import "../components/pay/pay.css";
 
@@ -49,7 +50,7 @@ export default function VizoraPayPublicPage(){
   if(await copy(phone))window.location.assign(ALIF_PAY_URL);
  };
  const shell=(content:React.ReactNode,advert=true)=><main className="vpt"><div className="vpt-in">
-  <div className="vpt-top"><img src="/brand/vizora-logo-card-transparent.png" alt="Vizora"/><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
+  <div className="vpt-top"><VizoraPayBrand tone="dark" className="h-[30px]"/><div className="vpt-lang" role="group" aria-label="Language">{([["ru","RU"],["tj","TJ"],["en","EN"]] as const).map(([code,label])=><button type="button" key={code} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div></div>
   {content}
   {advert&&<aside className="vpt-ad">
    <img src="/brand/vizora-logo-white.png" alt="Vizora"/>
