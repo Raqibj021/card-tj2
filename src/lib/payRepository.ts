@@ -98,6 +98,8 @@ export const payRepository={
  }
 };
 export const payAdminRepository={
+ editShopPage:async(input:{merchantId:string;registerId:string|null;name:string;label:string;payment:boolean;card:boolean;cardUrl:string;reviews:boolean;reviewsUrl:string;recipients:Record<string,string>})=>{const {error}=await client(true).rpc("pay_admin_edit_shop_page",{p_merchant:input.merchantId,p_register:input.registerId,p_name:input.name,p_label:input.label,p_payment:input.payment,p_card:input.card,p_card_url:input.cardUrl,p_reviews:input.reviews,p_reviews_url:input.reviewsUrl,p_recipients:input.recipients});if(error)throw new Error(error.message);},
+ getMerchantLogo:async(id:string):Promise<string|null>=>{const {data,error}=await client(true).rpc("pay_get_merchant_logo",{p_merchant_id:id});if(error)throw error;return typeof data==="string"?data:null;},
  ownerProfiles:async():Promise<PayOwnerProfile[]>=>{const {data,error}=await client(true).from("profiles").select("id,full_name,email,phone").limit(1000);if(error)throw error;return (data??[]) as PayOwnerProfile[];},
  bankSettings:async()=>{const {data,error}=await client(true).from("pay_bank_settings").select("code,enabled,updated_at");if(error)throw error;return (data??[]) as BankSetting[];},
  setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
