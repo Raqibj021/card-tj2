@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="business-profile-verification" content="u0KdXuKg9wbVTj98wYQJ-v7j-uZx01u8lMqKTIn90I0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Vizora.tj — современные электронные визитки для специалистов и компаний Таджикистана."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="https://vizora.tj/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vizora.tj" />
+    <meta property="og:url" content="https://vizora.tj/" />
+    <meta property="og:title" content="Vizora.tj — электронные визитки" />
+    <meta
+      property="og:description"
+      content="Vizora.tj — современные электронные визитки для специалистов и компаний Таджикистана."
+    />
+    <meta property="og:image" content="https://vizora.tj/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Vizora.tj — электронные визитки</title>
+    <script>
+      (function () {
+        var redirect = sessionStorage.getItem("vizora-spa-redirect");
+        if (redirect) {
+          sessionStorage.removeItem("vizora-spa-redirect");
+          history.replaceState(null, "", redirect);
+          // A visitor sent here from another address waits for that page,
+          // so the home page's static search text stays out of view.
+          document.documentElement.classList.add("spa-redirect");
+        }
+      })();
+    </script>
+    <script>
+      // Messages sent by the old bot used /start directly. Keep Telegram's signed
+      // fragment, initialize the isolated session and enter the same wizard.
+      if (/^\/start\/?$/i.test(location.pathname) && /(?:^#|&)tgWebAppData=/.test(location.hash)) {
+        history.replaceState(null, "", "/telegram/?view=create" + location.hash);
+      }
+      if (/^\/telegram\/?$/i.test(location.pathname)) {
+        document.write('<script src="https://telegram.org/js/telegram-web-app.js?61"><\/script>');
+      }
+    </script>
+    <style>.spa-redirect .seo-static { display: none; }</style>
+    <script>
+      // Same theme rule as the app, so the first screen is not a flash of the wrong colour.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("vizora.theme2") ? localStorage.getItem("vizora.theme") : null; } catch (e) {}
+        if (t !== "light") {
+          document.documentElement.classList.add("boot-dark");
+        }
+      })();
+    </script>
+    <style>
+      /* Shown until the app starts: the logo, as on the loading screen. The page text stays in the HTML for search engines. */
+      .boot-splash { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #f0efe9; animation: boot-out .3s ease 8s forwards; }
+      .boot-splash img { width: min(250px, 64vw); height: auto; animation: boot-in .5s ease both; }
+      .boot-splash .boot-logo-dark, .boot-dark .boot-splash .boot-logo-light { display: none; }
+      .boot-dark .boot-splash { background: #07101f; }
+      .boot-dark .boot-splash .boot-logo-dark { display: block; }
+      @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+      @keyframes boot-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+    </style>
+    <link rel="manifest" href="/vizora.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
+    <script type="module" crossorigin src="/assets/index-CJk9D7E-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DaWCS7Wn.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+

@@ -14,7 +14,8 @@
         }
         // vizora.tj is served from the domain root. Redirecting to the first path
         // segment sends /organization/... back to the same 404 forever.
-        location.replace(location.origin + "/");
+        var payRoute = /^\/(?:pay(?:\/|$)|admin\/pay\/?$)/.test(location.pathname);
+        location.replace(location.origin + "/" + (payRoute ? "?__vizora_spa=" + Date.now() : ""));
       })();
     </script>
   </head>
