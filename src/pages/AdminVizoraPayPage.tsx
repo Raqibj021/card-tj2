@@ -118,7 +118,7 @@ export default function AdminVizoraPayPage(){
     const ready=reg?.status==="active"&&merchantOf(reg.merchant_id)?.status==="active";
     return <article className="apay-row" key={o.id}>
      <header><strong>{shop}</strong>{o.status==="new"?<span className="apay-tag new">{o.payment_status==="review"?"Чек на проверке":o.price_tjs===null?"Нужна цена":"Ожидает оплаты"}</span> :<Tag value={o.delivered_at?"delivered":o.status}/>}<time>{when(o.created_at)}</time></header>
-     <p><b>{orderItems(o).map(i=>`${kinds[i.kind]??i.kind} × ${i.quantity}`).join(", ")}</b> · всего {o.quantity} · {o.price_tjs===null?"цена не указана":`${Number(o.price_tjs).toLocaleString("ru-RU")} сомони`}</p>
+     <p><b>{orderItems(o).map(i=>i.kind==="custom"?"Индивидуальный дизайн":`${kinds[i.kind]??i.kind} × ${i.quantity}`).join(", ")}</b> · всего {o.quantity} · {o.price_tjs===null?"цена не указана":`${Number(o.price_tjs).toLocaleString("ru-RU")} сомони`}</p>
      <details><summary className="cursor-pointer text-sm opacity-80">Контакты и детали заказа</summary><p>{[ownerLine(o.owner_id),...o.notes.split(/\\n|\n/)].filter(Boolean).join(" · ")}</p></details>
      {reg&&<div className="apay-act"><button type="button" onClick={()=>{selectShop(reg.merchant_id,reg.id);window.scrollTo({top:0,behavior:"smooth"});}}><Eye size={16}/>Выбрать магазин</button></div>}
      {reg?links(reg,shop):<p>Старая заявка без кассы: {o.bank_codes.map(bankName).join(", ")}</p>}
