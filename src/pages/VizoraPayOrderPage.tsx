@@ -96,7 +96,7 @@ export default function VizoraPayOrderPage(){
      </label>;})}</div>}
     </section>
 
-    <section className="vpo-card"><h2>{tr("Бизнес и контакты","Тиҷорат ва тамос","Business and contacts")}</h2>
+    <section className="vpo-card"><h2>{tr("Название и контакты","Ном ва тамос","Name and contact")}</h2>
      <div className="vpo-two">
       {merchants.length>0&&<label>{tr("Бизнес","Тиҷорат","Business")}<select value={merchantId} onChange={e=>set({merchantId:e.target.value})}><option value="">{tr("Новый бизнес","Тиҷорати нав","New business")}</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
       {!merchantId&&<label>{tr("Название, его увидит покупатель","Ном, харидор онро мебинад","Name shown to customers")}<input maxLength={100} value={form.business} onChange={e=>set({business:e.target.value})} placeholder={tr("Например: Кафе Сомон","Масалан: Қаҳвахонаи Сомон","For example: Cafe Somon")}/></label>}
@@ -112,8 +112,8 @@ export default function VizoraPayOrderPage(){
     <div className="vpo-total"><span>{tr("Табличек","Лавҳаҳо","Signs")}: <b>{total}</b></span><strong>{cost===null?tr("Цена по запросу","Нарх бо дархост","On request"):`${cost.toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`}</strong></div>
     {missing.length>0&&<p className="vpo-need">{tr("Осталось заполнить","Бояд пур кунед","Still needed")}: {missing.join(", ")}.</p>}
     {error&&<p role="alert" className="vpo-err">{error}</p>}
-    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):tr("Отправить заявку","Фиристодани дархост","Send order")}</button>
-     :<Link className="vpo-send" to="/login" state={{from:"/pay/order"}}>{tr("Войти и отправить","Ворид шудан ва фиристодан","Sign in and send")}</Link>}
+    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):cost===null?tr("Запросить цену","Нархро пурсидан","Request a quote"):tr("Перейти к оплате","Ба пардохт гузаштан","Continue to payment")}</button>
+     :<Link className="vpo-send" to="/login" state={{from:"/pay/order"}}>{tr("Войти и продолжить","Ворид шудан ва идома додан","Sign in and continue")}</Link>}
    </aside>
   </div>
   <dialog ref={pricesRef} className="vpo-dialog" aria-labelledby="pay-prices-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}><div>
