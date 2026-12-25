@@ -10,6 +10,7 @@ import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
 import "../components/pay/pay-order.css";
+import "../components/pay/pay-checkout.css";
 
 const types:{code:PayKind;icon:typeof CreditCard;ru:string;tj:string;en:string}[]=[
  {code:"stand",icon:QrCode,ru:"Настольная табличка",tj:"Лавҳаи рӯимизӣ",en:"Desk stand"},
