@@ -9,7 +9,7 @@ import { DEFAULT_TARIFF, formatRecipient, signOpens, signPrice, type PayTariff }
 import "../components/pay/pay.css";
 
 type Tab="orders"|"registers"|"merchants"|"banks"|"prices"|"history";
-const tabs:{id:Tab;title:string}[]=[{id:"orders",title:"Заявки"},{id:"registers",title:"Таблички"},{id:"banks",title:"Банки"},{id:"prices",title:"Цены"},{id:"history",title:"История"}];
+const tabs:{id:Tab;title:string}[]=[{id:"orders",title:"Заявки"},{id:"registers",title:"Таблички"},{id:"merchants",title:"Торговые точки"},{id:"banks",title:"Банки"},{id:"prices",title:"Цены"},{id:"history",title:"История"}];
 const names:Record<string,string>={new:"Новая",pending:"На проверке",active:"Активно",blocked:"Заблокировано",processing:"Изготавливается",completed:"Готово",delivered:"Выдано",cancelled:"Отменена"};
 const kinds:Record<string,string>={stand:"Настольная табличка",sticker:"NFC-наклейка",card:"NFC-карта",custom:"Свой дизайн"};
 const actions:Record<string,string>={"pay_orders.insert":"Новая заявка","pay_orders.update":"Заявка изменена","pay_orders.review":"Статус или цена заявки","pay_merchants.insert":"Новый бизнес","pay_merchants.update":"Бизнес изменён","pay_registers.insert":"Новая касса","pay_registers.update":"Касса изменена","register.activated":"Касса включена","pay_wallets.insert":"Добавлен банк","pay_wallets.update":"Изменены реквизиты","pay_wallets.delete":"Удалён банк"};
@@ -125,12 +125,11 @@ export default function AdminVizoraPayPage(){
     </div></article>;})}
 
    {tab==="merchants"&&(visible as Merchant[]).map(m=><article className="apay-row" key={m.id}>
-    <header><strong>{m.name}</strong><Tag value={m.status}/></header>
+    <header><strong>{m.name}</strong>{m.status==="pending"?<span className="apay-tag new">Не активировано</span>:<Tag value={m.status}/>}</header>
     <p>{[ownerLine(m.owner_id),`касс: ${registers.filter(r=>r.merchant_id===m.id).length}`,m.review_note].filter(Boolean).join(" · ")}</p>
     <div className="apay-act">
-     {m.status!=="active"&&<button type="button" className="main" disabled={busy} onClick={()=>review("merchant",m.id,"active")}><Check size={15}/>Одобрить</button>}
      {m.status!=="blocked"&&<button type="button" disabled={busy} onClick={()=>review("merchant",m.id,"blocked")}><Ban size={15}/>Блокировать</button>}
-     <button type="button" className="del" title="Удалить бизнес" aria-label="Удалить бизнес" disabled={busy} onClick={()=>remove("merchant",m.id,"Удалить бизнес вместе с кассами? Все его таблички перестанут работать.")}><Trash2 size={15}/></button>
+     {m.status==="pending"&&<button type="button" className="del" disabled={busy} onClick={()=>{if(window.confirm(`Удалить «${m.name}» и неоплаченные заявки без чека?`))void execute(()=>api.deleteUnusedMerchant(m.id),"Торговая точка удалена");}}><Trash2 size={15}/>Удалить</button>}
     </div></article>)}
 
    {tab==="banks"&&<><section className="apay-row"><header><strong>Оплата заказов в Vizora</strong></header><p>DC Next: {checkoutDc?`•••• ${checkoutDc.slice(-4)}`:"Прямая ссылка не настроена"}. Alif: 92 921 35 37.</p><div className="apay-act"><button type="button" className="main" disabled={busy||loading} onClick={()=>{const raw=window.prompt("Ваш 16-значный номер под DC QR-кодом (не номер обычной карты)",checkoutDc??"");if(raw===null)return;const number=raw.replace(/\s/g,"");if(!/^\d{16}$/.test(number)){setError("Введите 16 цифр DC QR.");return;}if(window.confirm(`Использовать номер •••• ${number.slice(-4)} для оплаты заказов Vizora?`))void execute(()=>api.setCheckoutDc(number),"Прямая оплата DC настроена");}}>{checkoutDc?"Изменить DC QR":"Настроить DC QR"}</button></div></section><p className="apay-empty" style={{padding:"2px 0",textAlign:"left"}}>Включённые банки горят на сайте. Выключенные показаны серым с текстом «скоро».</p><div className="apay-banks">{PAY_BANKS.map(b=>{const on=enabled(b.code);return <div className="apay-bank" key={b.code}><BankLogo code={b.code} size={34}/>{b.name}<button type="button" className={`apay-btn ${on?"on":""}`} aria-pressed={on} disabled={busy||loading} onClick={()=>{if(on?window.confirm(`Выключить ${b.name}? Он пропадёт и с работающих табличек.`):b.verified||window.confirm(`Для ${b.name} нет готовой ссылки: покупатель будет копировать номер вручную. Включить?`))void execute(()=>api.setBankEnabled(b.code,!on),`${b.name}: ${on?"выключен":"включён"}`);}}>{on?"Вкл.":"Выкл."}</button></div>;})}</div></>}
