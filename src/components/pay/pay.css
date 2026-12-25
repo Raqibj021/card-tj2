@@ -434,3 +434,9 @@
 .vpo-order .vpo-extra .mt-3{margin-top:6px}
 .vpo-order .vpo-extra .vpo-two{gap:6px}
 .vpo-order .vpo-extra label:not(.pay-logo-row){font-size:11px}
+
+/* A clickable Pay logo without an extra button frame. */
+.vp-home-brand{display:inline-flex!important;align-items:center;min-width:0;max-width:65%;padding:0!important;border:0!important;background:none!important;text-decoration:none;box-shadow:none!important;flex:0 1 auto}
+.vp-home-brand img{max-width:100%;height:28px;width:auto;object-fit:contain}
+.vpm-top .vp-home-brand{max-width:48%}.vpm-top .vp-home-brand img{height:24px}.vpt-top .vp-home-brand{max-width:55%}.vpt-footer-brand .vp-home-brand img{height:19px}
+.vpm-edit-link{justify-content:center}.vpl-back{white-space:nowrap}.vpl-brand-row .vp-home-brand{max-width:58%}
