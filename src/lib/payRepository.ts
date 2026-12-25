@@ -1,3 +1,4 @@
+import { preparePayReceipt, uploadPayReceipt } from "./payReceiptUpload";
 import { supabase, adminSupabase } from "./supabase";
 import { dcNextPaymentUrl, normalizeRecipient, recipientReady, type PayTariff } from "./vizoraPay";
 
@@ -88,11 +89,16 @@ export const payRepository={
   if(error)throw new Error(error.message);return data as {id:string;slug:string};
  },
  submitReceipt:async(id:string,payer:string,file:File,amount:number)=>{
-  const db=client();const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Войдите в аккаунт");
-  if(file.size>5*1024*1024||!["image/png","image/jpeg","application/pdf"].includes(file.type))throw new Error("JPG, PNG, PDF · max 5 MB");
-  const path=`${user.id}/${id}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")||"receipt"}`;
-  const {error:upload}=await db.storage.from("payment-receipts").upload(path,file,{upsert:false,contentType:file.type});if(upload)throw upload;
-  const {error}=await db.rpc("pay_submit_receipt",{p_id:id,p_payer:payer,p_receipt:path,p_amount:amount});if(error)throw error;
+  const receipt=await preparePayReceipt(file);
+  const db=client();const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("receipt_auth");
+  const folder=`${user.id}/${id}/${crypto.randomUUID()}`,name=`receipt.${receipt.extension}`,path=`${folder}/${name}`;
+  const bucket=db.storage.from("payment-receipts");
+  await uploadPayReceipt(receipt,async body=>{const {error}=await bucket.upload(path,body,{upsert:false,contentType:receipt.mime});return error;},async()=>{const {data,error}=await bucket.list(folder,{search:name});return !error&&!!data?.some(item=>item.name===name);});
+  const {error}=await db.rpc("pay_submit_receipt",{p_id:id,p_payer:payer,p_receipt:path,p_amount:amount});
+  if(error){
+   const {data}=await db.from("pay_orders").select("receipt_path,payment_status").eq("id",id).maybeSingle();
+   if(data?.receipt_path!==path||data.payment_status!=="review")throw new Error("receipt_submit: "+error.message);
+  }
  },
  publicRegister:async(slug:string):Promise<PublicPayRegister|null>=>{
   const {data,error}=await client().rpc("pay_public_register",{p_slug:slug});
