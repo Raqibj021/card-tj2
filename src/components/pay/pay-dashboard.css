@@ -1,0 +1,42 @@
+/* Customer cabinet shares the light checkout design, even in the platform's dark mode. */
+.vpd{color:#102b4d;color-scheme:light;background:linear-gradient(180deg,#e3efff,#f4f7fb 350px);border-radius:25px;padding:12px 12px 24px;margin:12px auto 24px;box-sizing:border-box}
+.vpd *{min-width:0}
+.vpd-hero{background:radial-gradient(ellipse at 95% 0%,#237ada,transparent 65%),linear-gradient(150deg,#0c4da8,#08285a);box-shadow:0 7px 22px #0a3c871c}
+.vpd-primary{display:inline-flex;align-items:center;background:#10b981;color:#fff;min-height:44px}
+.vpd-tabs,.vpd-panel{background:#fff;border:1px solid #d9e5f1;box-shadow:0 4px 16px #173d6d0b}
+.vpd-tabs button{min-height:58px;font-size:12px;color:#526a85;line-height:1.15}
+.vpd-tabs button.vpd-tab-active{background:#1478ee;color:#fff}
+.vpd-tabs button:not(.vpd-tab-active):hover{background:#edf5ff}
+.vpd-notice{background:#fff8e7;border:1px solid #ebd6a5;color:#79571b;font-size:12px;line-height:1.5}
+.vpd-shop-panel{border-color:#e1dbf1;background:#fdfbff}
+.vpd-register-panel{border-color:#cbdff5}
+.vpd-shop-panel h2 svg{color:#6746af}
+.vpd-register-panel h2 svg{color:#1478ee}
+.vpd .vpd-field{box-sizing:border-box;background:white;color:#102b4d;border:1px solid #ccdbea;min-height:44px;font-size:14px}
+.vpd .vpd-field:focus{border-color:#1478ee;box-shadow:0 0 0 3px #1478ee14}
+.vpd-shop-select{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+.vpd-shop-select:has(.vpd-trash){grid-template-columns:minmax(0,1fr) 44px}
+.vpd-trash{display:grid;place-items:center;width:44px;height:44px;border:1px solid #f2cccc;background:#fff1f1;color:#b52f38;border-radius:12px;cursor:pointer}
+.vpd-trash:disabled{opacity:.5}
+.vpd-register-tools{font-size:12px}
+.vpd-settings{display:grid;gap:9px}
+.vpd-detail{border:1px solid #d5e4f4;border-radius:14px;background:#f6faff;overflow:hidden}
+.vpd-detail.vpd-services{background:#f8f5ff;border-color:#e1d8f5}
+.vpd-detail.vpd-preview{background:#f0f9f5;border-color:#d0e8dd;padding:11px 12px}
+.vpd-detail:not(.vpd-preview)>summary{display:flex;align-items:center;gap:8px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;list-style:none;color:#185ca8}
+.vpd-detail.vpd-services>summary{color:#6848a8}
+.vpd-detail>summary::-webkit-details-marker{display:none}
+.vpd-detail:not(.vpd-preview)>summary>span:first-of-type{flex:1}
+.vpd-detail:not(.vpd-preview)>summary>svg:last-child{flex:none;transition:transform .2s}
+.vpd-detail[open]:not(.vpd-preview)>summary>svg:last-child{transform:rotate(180deg)}
+.vpd-detail-body{padding:12px;border-top:1px solid #dbe6f1;background:#fff}
+.vpd-detail-body .font-mono{overflow-wrap:anywhere}
+.vpd-bank-mini{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:94px}
+.vpd-demo{display:flex;align-items:center;justify-content:center;gap:7px;color:#1265d0;background:#edf5ff;border-radius:12px;padding:11px;font-size:13px;font-weight:700;text-decoration:none}
+.vpd .vps{background:#eefaf5;border-color:#c5e5d7;color:#145c47}
+.vpd .vps-qr{width:112px;max-width:100%;padding:6px}
+.vpd .vps-act>*{min-height:42px;font-size:13px;padding:0 10px}
+.vpd .vps-act .main{flex:1 1 160px}
+.vpd .vps-url{font-size:12px}
+@media(min-width:641px){.vpd{padding:18px}.vpd .vps-qr{width:144px}}
+@media(max-width:360px){.vpd{padding:8px}.vpd-tabs button{font-size:10px}.vpd .vps{padding:12px}}
