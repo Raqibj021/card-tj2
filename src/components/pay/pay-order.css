@@ -307,3 +307,16 @@
 @media(max-width:359px){.vpo-order .vp-pair[data-mode="single"]{grid-template-columns:minmax(0,.27fr) minmax(0,1fr) minmax(0,.27fr);column-gap:3px}.vpo-order .vp-pair[data-mode="single"]>.vp-tile{width:48px;aspect-ratio:auto;min-height:58px;gap:2px;padding:3px 1px}.vpo-order .vp-pair[data-mode="single"]>.vp-tile .vp-tile-logo>span{width:25px!important;height:25px!important}.vpo-order .vp-pair[data-mode="single"]>.vp-tile b{font-size:9px}.vpo-order .vp-recipient-slot .vpo-recipient{padding:5px}}
 @media(min-width:620px){.vpo-order .vp-pair[data-mode="single"]{grid-template-columns:minmax(0,.32fr) minmax(0,1fr) minmax(0,.32fr);column-gap:9px;max-width:480px}.vpo-order .vp-pair[data-mode="single"]>.vp-tile{width:88px}.vpo-order .vp-pair[data-mode="single"]>.vp-tile .vp-tile-logo>span{width:42px!important;height:42px!important}.vpo-order .vp-pair[data-mode="multiple"]{max-width:480px}}
 @media(prefers-reduced-motion:reduce){.vpo-order .vp-live.vp-pair{transition:none!important}.vpo-order .vp-recipient-slot{animation:none!important}}
+
+/* Full-width recipient cards avoid narrow inputs and empty side gutters. */
+.vpo-order .vp-live.vp-pair[data-mode="single"],.vpo-order .vp-live.vp-pair[data-mode="multiple"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:480px}
+.vpo-order .vp-pair[data-mode]>.vp-tile[data-bank="dc"]{grid-column:1;justify-self:end;margin:0}
+.vpo-order .vp-pair[data-mode]>.vp-tile[data-bank="alif"]{grid-column:2;justify-self:start;margin:0}
+.vpo-order .vp-live.vp-pair[data-mode="empty"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.vpo-order .vp-pair[data-mode="single"]>.vp-recipient-slot{grid-column:1/-1;grid-row:2;overflow:visible}
+.vpo-order .vp-pair[data-mode="multiple"]>.vp-recipient-slot[data-bank="dc"],.vpo-order .vp-pair[data-mode="multiple"]>.vp-recipient-slot[data-bank="alif"]{grid-column:1/-1;grid-row:auto;margin:0}
+.vpo-order .vp-recipient-slot .vpo-field em>span{flex:1 1 auto}
+.vpo-order .vp-recipient-slot .vpo-qr-upload{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vpo-order .vp-recipient-slot .vpo-qr-title small{font-size:10px}
+.vpo-order .vp-recipient-slot .vpo-qr-upload>small{grid-column:1/-1}
+@media(max-width:359px){.vpo-order .vp-recipient-slot .vpo-qr-upload{grid-template-columns:1fr}}
