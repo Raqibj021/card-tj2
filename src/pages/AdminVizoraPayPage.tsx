@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Ban, Check, Copy, Nfc, QrCode, RefreshCw, Trash2, Zap } from "lucide-react";
+import { ArrowUpRight, Ban, Check, Copy, Eye, Nfc, QrCode, RefreshCw, Trash2, Zap } from "lucide-react";
 import QRCode from "qrcode";
 import AdminShell from "../components/admin/AdminShell";
 import BankLogo from "../components/pay/BankLogo";
+import VizoraPayBrand from "../components/VizoraPayBrand";
 import { signalAdminCountsChanged } from "../lib/adminNotificationRepository";
 import { PAY_BANKS, orderItems, payAdminRepository as api, paymentUrl, registerUrl, type Merchant, type Register, type Wallet, type PayOrder, type PayEvent, type BankSetting, type PayOwnerProfile } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, signOpens, signPrice, type PayTariff } from "../lib/vizoraPay";
@@ -78,15 +79,16 @@ export default function AdminVizoraPayPage(){
   const opens=signOpens(shown.length,services.length);
   const live=reg.status==="active"&&merchantOf(reg.merchant_id)?.status==="active";
   return <div className="apay-links">
-   <div className="apay-shop"><b><Nfc size={18}/>Ссылка магазина: её пишем на NFC</b><code>{registerUrl(reg.slug).replace("https://","")}</code>
-    <small>{opens==="empty"?"Банков и услуг пока нет.":opens==="bank"?`Сразу откроет ${bankName(shown[0].bank_code)}.`:`Откроет страницу с выбором: ${[...shown.map(w=>bankName(w.bank_code)),...services].join(", ")}.`}{!live&&" Заработает после подтверждения оплаты."}</small>
-    <div><button type="button" className="main" onClick={()=>void copy(registerUrl(reg.slug),"Ссылка магазина скопирована")}><Copy size={16}/>Скопировать</button><button type="button" onClick={()=>void saveQr(reg.slug,name).catch(()=>setError("Не удалось создать QR"))}><QrCode size={16}/>QR</button>{live&&<a href={registerUrl(reg.slug)} target="_blank" rel="noreferrer"><ArrowUpRight size={16}/>Открыть</a>}</div></div>
+   <div className="apay-shop"><b><Nfc size={18}/>Окно покупателя · ссылка для NFC</b><code>{registerUrl(reg.slug)}</code>
+    <small>{opens==="empty"?"Банков и услуг пока нет.":opens==="bank"?(shown[0].bank_code==="dc"?"Сразу откроет оплату DC Next.":shown[0].bank_code==="alif"?"Одна кнопка: скопировать номер и открыть Alif.":"Покажет реквизиты банка."):`Откроет страницу с выбором: ${[...shown.map(w=>bankName(w.bank_code)),...services].join(", ")}.`}{!live&&" Заработает после подтверждения оплаты."}</small>
+    <div><button type="button" className="main" onClick={()=>void copy(registerUrl(reg.slug),"Ссылка магазина скопирована")}><Copy size={16}/>Скопировать NFC-ссылку</button><button type="button" onClick={()=>void saveQr(reg.slug,name).catch(()=>setError("Не удалось создать QR"))}><QrCode size={16}/>QR</button>{live?<a href={`${registerUrl(reg.slug)}?view=1`} target="_blank" rel="noreferrer"><Eye size={16}/>Предпросмотр</a>:<a href="https://vizora.tj/pay/m/preview" target="_blank" rel="noreferrer"><Eye size={16}/>Пример</a>}</div></div>
    {own.length>0?<details><summary>Реквизиты и отдельные ссылки банков ({own.length})</summary>{own.map(w=>{const url=paymentUrl(w.bank_code,w.recipient)??(w.bank_code==="alif"?`${registerUrl(reg.slug)}?bank=alif`:null);return <div className="apay-link" key={w.id}><BankLogo code={w.bank_code} size={28}/><span><b>{bankName(w.bank_code)}</b><small>{formatRecipient(w.bank_code,w.recipient)}</small></span><button type="button" title={url?"Копировать ссылку":"Копировать номер"} onClick={()=>void copy(url??w.recipient,url?"Ссылка банка скопирована":"Номер скопирован")}><Copy size={16}/></button>{url?<a href={url} target="_blank" rel="noreferrer" title="Проверить"><ArrowUpRight size={16}/></a>:<span/>}</div>;})}</details>:<small>Реквизиты не добавлены</small>}
   </div>;
  };
 
  return <AdminShell title="Vizora Pay" description="Чеки, заказы и готовые ссылки для NFC" compact actions={<button type="button" className="admin-toolbar-button" title="Обновить" disabled={busy||loading} onClick={()=>void execute(async()=>{},"Обновлено")}><RefreshCw size={16}/><span className="admin-btn-label">Обновить</span></button>}>
-  <div className="apay">
+  <div className="apay apay-branded">
+   <section className="apay-preview-banner"><div><VizoraPayBrand className="h-6"/><h2>Окно покупателя</h2><p>Демонстрация выбора банков и услуг. Для записи NFC копируйте персональную ссылку в заявке или в разделе «Таблички».</p></div><div className="apay-preview-actions"><a href="https://vizora.tj/pay/m/preview" target="_blank" rel="noreferrer"><Eye size={17}/>Посмотреть пример</a><button type="button" onClick={()=>void copy("https://vizora.tj/pay/m/preview","Демонстрационная ссылка скопирована")}><Copy size={17}/>Копировать пример</button></div></section>
    <nav className="apay-tabs" aria-label="Разделы Vizora Pay">{tabs.map(t=><button type="button" key={t.id} aria-current={tab===t.id?"page":undefined} onClick={()=>open(t.id)}>{t.title}{(pending[t.id]??0)>0&&<em>{pending[t.id]}</em>}</button>)}</nav>
    {error&&<p role="alert" className="apay-msg bad">{error}</p>}
    {message&&<p role="status" className="apay-msg">{message}</p>}
