@@ -316,3 +316,63 @@
 .vpt-footer .vpt-ad-soc a:nth-child(2){color:#b83e82;background:#fbedf5}
 .vpt-footer .vpt-ad-soc a:nth-child(3){color:#208ac6;background:#eaf6fe}
 @media(prefers-reduced-motion:reduce){.vpt-choice-tile{transition:none}}
+
+
+/* Shared Vizora Pay visual language. Scope every rule to payment pages. */
+.vpt.vpt-polished{box-sizing:border-box;padding:clamp(12px,3vw,24px) clamp(12px,4vw,24px) max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#d9eaff 0,transparent 45%),#f4f7fc}
+.vpt-polished .vpt-in{width:100%;max-width:520px;min-height:calc(100dvh - 48px);gap:12px}
+.vpt-polished .vpt-top{min-height:44px;gap:8px}
+.vpt-polished .vpt-top>img{max-width:55%;height:auto;max-height:31px}
+.vpt-polished .vpt-shop{padding:clamp(16px,3dvh,25px) 16px;background:radial-gradient(ellipse at 95% 0%,#2179d9 0,transparent 65%),linear-gradient(150deg,#0c4da8,#08285a 82%);border-radius:24px;color:#fff;box-shadow:0 10px 24px #0b3c8720}
+.vpt-polished .vpt-shop h1{font-size:clamp(23px,7vw,36px);letter-spacing:-.03em}
+.vpt-polished .vpt-shop p{color:#d7e9ff;font-size:12px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.vpt-polished .vpt-shop p svg{color:#a0e4ce}
+.vpt-shop-logo{display:grid;place-items:center;width:70px;height:70px;box-sizing:border-box;margin:0 auto 12px;padding:7px;border:1px solid #fff6;background:#fff;border-radius:19px;overflow:hidden;box-shadow:0 5px 16px #001f4b30}
+.vpt-shop-logo img{width:100%;height:100%;object-fit:contain}
+.vpt-shop-logo span{display:grid;place-items:center;color:#1478ee}
+.vpt-shop-logo [hidden]{display:none!important}
+.vpt-polished .vpt-box{padding:16px;border:1px solid #dce8f5;box-shadow:0 7px 24px #123d750a}
+.vpt-polished .vpt-box h2{text-align:center;margin-bottom:5px;font-size:20px}
+.vpt-polished .vpt-choice-caption{text-align:center;margin-bottom:12px;font-size:12px}
+.vpt-polished .vpt-choice-grid{display:flex;flex-wrap:wrap;gap:9px;--columns:2}
+.vpt-polished .vpt-choice-tile{box-sizing:border-box;flex:1 1 calc((100% - (var(--columns) - 1)*9px)/var(--columns));min-width:0;min-height:106px;border-radius:15px;padding:11px 7px;box-shadow:0 3px 8px #103d7808}
+.vpt-polished .vpt-choice-grid[data-count="1"]{--columns:1}
+.vpt-polished .vpt-choice-grid[data-count="1"] .vpt-choice-tile{flex-direction:row;gap:14px;min-height:78px}
+.vpt-polished .vpt-choice-tile b{font-size:13px}
+.vpt-polished .vpt-service-icon{border:0;box-shadow:0 1px 6px #20365412}
+.vpt-polished .vpt-footer{gap:11px;margin-top:auto;padding:14px!important}
+.vpt-footer-brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.vpt-footer-brand>img{height:19px!important;width:auto;max-width:155px}
+.vpt-footer-brand>span{color:#526a85;font-size:11px}
+.vpt-polished .vpt-footer .vpt-order-link{background:#0c5cc4;color:white;min-height:46px}
+.vpt-polished .vpt-note{font-size:11.5px}
+@media(min-width:400px){.vpt-polished .vpt-choice-grid[data-many="yes"]{--columns:3}.vpt-polished .vpt-choice-grid[data-many="yes"] .vpt-choice-tile{min-height:100px}}
+@media(max-height:690px){.vpt-polished .vpt-in{gap:9px}.vpt-polished .vpt-shop{padding:14px}.vpt-shop-logo{width:56px;height:56px;margin-bottom:8px}.vpt-polished .vpt-choice-tile{min-height:88px;padding:7px}.vpt-polished .vpt-box{padding:12px}}
+.vpo.vpm-branded{--ink:#102b4d;--muted:#526a85;--page:#fff;--panel:#fff;--panel-2:#edf3fb;--line:#d9e5f1;--soft:#eef5ff;--accent:#1265d0;box-sizing:border-box;color:var(--ink);color-scheme:light;background:linear-gradient(180deg,#e4f0ff,#f4f7fb 350px);border-radius:26px;margin:12px auto 24px;padding:12px 12px 24px}
+.vpm-branded .vpm-hero{color:white;background:radial-gradient(ellipse at 95% 0%,#2179d9 0,transparent 65%),linear-gradient(150deg,#0c4da8,#08285a 82%);border-radius:21px;padding:16px;margin-bottom:12px}
+.vpm-branded .vpm-hero>a{color:#d7e9ff}
+.vpm-branded .vpm-hero>div{margin:10px 0 0}
+.vpm-branded .vpm-hero .vpm-new{background:#fff;color:#0c4da8;white-space:nowrap}
+.vpm-branded .vpm-order-card{background:white;box-shadow:0 4px 14px #173d6d08}
+.vpm-branded .vpm-order-card.vpm-fresh{border-color:#7fb2f3}
+.vpm-branded .vpm-order-body .vpm-checkout{border:1px solid #d9e5f1;background:#f4f8fe}
+.vpm-branded .vpm-banks{flex-wrap:wrap}
+.vpm-branded .vpm-steps b{font-size:12px;overflow-wrap:anywhere}
+.vpm-branded .vpm-order-meta{max-width:145px}
+@media(min-width:641px){.vpo.vpm-branded{padding:18px}}
+.apay.apay-branded{box-sizing:border-box;background:#f3f7fc;border:1px solid #d9e5f1;border-radius:20px;padding:10px;color:#102b4d;color-scheme:light;min-width:0}
+.apay-preview-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:radial-gradient(ellipse at 95% 0%,#2179d9 0,transparent 65%),linear-gradient(150deg,#0c4da8,#08285a 82%);border-radius:15px;color:#fff;padding:14px}
+.apay-preview-banner>div:first-child{flex:1 1 230px;min-width:0}
+.apay-preview-banner h2{font-size:18px;font-weight:800;margin:6px 0 3px}
+.apay-preview-banner p{font-size:12px;color:#d7e9ff;margin:0;line-height:1.4}
+.apay-preview-actions{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+.apay-preview-actions>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;background:#fff;color:#0c4da8;border-radius:10px;border:0;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
+.apay-preview-actions>button{background:#ffffff20;border:1px solid #ffffff50;color:#fff}
+.apay-branded .apay-tabs button[aria-current]{background:#1478ee;border-color:#1478ee}
+.apay-branded .apay-shop{padding:7px}
+.apay-branded .apay-shop>b{font-size:14px}
+.apay-branded .apay-shop code{display:block;white-space:normal;word-break:break-all}
+.apay-branded .apay-shop>div>*{min-height:42px}
+.apay-branded .apay-row header{flex-wrap:wrap}
+.apay-branded .apay-row header strong{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:400px){.apay.apay-branded{padding:6px}.apay-preview-actions{width:100%}.apay-preview-actions>*{flex:1 1 110px}.apay-branded .apay-shop>div>.main{width:100%;justify-content:center}}
