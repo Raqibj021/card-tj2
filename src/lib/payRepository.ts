@@ -25,7 +25,7 @@ export type Merchant = {id:string;owner_id:string;name:string;description:string
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;dc_qr_path:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
 export type PayKind="stand"|"sticker"|"card"|"custom";
 export type PayOrderItem={kind:PayKind;quantity:number};
 /** Orders made before several types were possible carry only kind + quantity. */
@@ -75,8 +75,11 @@ export const payRepository={
    mutate<Wallet>("pay_wallets","insert",{register_id,bank_code,recipient,sort_order});
  },
  deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
- submitOrder:async(order:{merchantId:string|null;business:string;items:Partial<Record<PayKind,number>>;wallets:Record<string,string>;contact:string;address:string;notes:string}):Promise<{id:string;slug:string}>=>{
-  const {data,error}=await client().rpc("pay_submit_order",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes});
+ checkoutDc:async():Promise<string|null>=>{const {data,error}=await client().rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"&&/^\d{16}$/.test(data)?data:null;},
+ submitOrder:async(order:{merchantId:string|null;business:string;items:Partial<Record<PayKind,number>>;wallets:Record<string,string>;contact:string;address:string;notes:string;dcQr?:File|null}):Promise<{id:string;slug:string}>=>{
+  const db=client();let qrPath:string|null=null;
+  if(order.dcQr){const file=order.dcQr;if(!order.wallets.dc||!["image/jpeg","image/png"].includes(file.type)||!file.size||file.size>5*1024*1024)throw new Error("DC QR: JPG/PNG, max 5 MB");const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Войдите в аккаунт");qrPath=`${user.id}/pay-qr/${crypto.randomUUID()}/${file.type==="image/png"?"qr.png":"qr.jpg"}`;const {error:upload}=await db.storage.from("payment-receipts").upload(qrPath,file,{upsert:false,contentType:file.type});if(upload)throw upload;}
+  const {data,error}=await db.rpc("pay_submit_order_with_qr",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes,p_dc_qr_path:qrPath});
   if(error)throw new Error(error.message);return data as {id:string;slug:string};
  },
  submitReceipt:async(id:string,payer:string,file:File,amount:number)=>{
@@ -99,6 +102,8 @@ export const payAdminRepository={
  pendingCount:async()=>{
   const {count,error}=await client(true).from("pay_orders").select("id",{count:"exact",head:true}).eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null)");if(error)throw error;return count??0;
  },
+ checkoutDc:async():Promise<string|null>=>{const {data,error}=await client(true).rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"?data:null;},
+ setCheckoutDc:async(value:string)=>{const {error}=await client(true).rpc("pay_admin_set_checkout_dc",{p_recipient:value});if(error)throw error;},
  receiptUrl:async(path:string)=>{const {data,error}=await client(true).storage.from("payment-receipts").createSignedUrl(path,300);if(error)throw error;return data.signedUrl;},
  confirmPayment:async(id:string,accept:boolean,note="")=>{const {error}=await client(true).rpc("pay_admin_payment",{p_id:id,p_accept:accept,p_note:note});if(error)throw error;},
  activateOrder:async(id:string)=>{const {error}=await client(true).rpc("pay_admin_activate_order",{p_id:id});if(error)throw new Error(error.message);},
