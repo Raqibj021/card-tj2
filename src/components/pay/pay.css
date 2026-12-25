@@ -215,3 +215,22 @@
 .apay-tariff button,.apay-tariff p{grid-column:1/-1}
 .apay-pages{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}
 @media (prefers-reduced-motion:reduce){.vp-picker *,.vpt *,.vpo-field,.vpl *,.vpm *{animation:none!important;transition:none!important}}
+
+
+/* DC recipient help — stays collapsed until requested. */
+.vpo-recipient{min-width:0}
+.vpo-recipient>.vpo-field{display:grid;gap:7px}
+.vpo-dc-guide{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vpo-dc-guide summary{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;font-weight:700;font-size:13px;color:#1478ee;list-style:none}
+.vpo-dc-guide summary::-webkit-details-marker{display:none}
+.vpo-dc-guide summary>svg{flex:none}
+.vpo-dc-chevron{margin-left:auto;transition:transform .2s}
+.vpo-dc-guide[open] .vpo-dc-chevron{transform:rotate(180deg)}
+.vpo-dc-guide summary:focus-visible{outline:2px solid #1478ee;outline-offset:-3px}
+.vpo-dc-steps{display:grid;gap:10px;padding:0 10px 10px}
+.vpo-dc-step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.vpo-dc-step-head{display:flex;gap:8px;align-items:center;font-size:14px}
+.vpo-dc-step-head>span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#1478ee;color:#fff;font-size:12px;font-weight:800}
+.vpo-dc-step p,.vpo-dc-note{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0}
+.vpo-dc-step img{display:block;width:100%;max-width:300px;height:auto;margin:9px auto 0;border:1px solid var(--line);border-radius:9px;background:#fff}
+.vpo-dc-note{margin:0 2px}
