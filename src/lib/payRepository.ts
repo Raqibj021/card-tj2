@@ -32,7 +32,7 @@ export type PayOrderItem={kind:PayKind;quantity:number};
 export const orderItems=(o:PayOrder):PayOrderItem[]=>o.items?.length?o.items:[{kind:o.kind as PayKind,quantity:o.quantity}];
 export const registerUrl=(slug:string)=>`https://vizora.tj/pay/m/${slug}`;
 export type PayEvent = {id:string;order_id:string|null;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
-export type PublicPayRegister = {id:string;label:string;business:string;branch:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
+export type PublicPayRegister = {id:string;label:string;business:string;branch:string;logo?:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
 type PayTable = "pay_merchants"|"pay_branches"|"pay_registers"|"pay_wallets"|"pay_orders"|"pay_prices"|"pay_events";
 function client(admin=false){const db=admin?adminSupabase:supabase;if(!db)throw new Error("Соединение с базой данных не настроено");return db;}
 async function select<T>(table:PayTable,admin=false):Promise<T[]>{
@@ -76,10 +76,12 @@ export const payRepository={
  },
  deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
  checkoutDc:async():Promise<string|null>=>{const {data,error}=await client().rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"&&/^\d{16}$/.test(data)?data:null;},
- submitOrder:async(order:{merchantId:string|null;business:string;items:Partial<Record<PayKind,number>>;wallets:Record<string,string>;contact:string;address:string;notes:string;dcQr?:File|null}):Promise<{id:string;slug:string}>=>{
+ getMerchantLogo:async(id:string):Promise<string|null>=>{const {data,error}=await client().rpc("pay_get_merchant_logo",{p_merchant_id:id});if(error)throw error;return typeof data==="string"?data:null;},
+ setMerchantLogo:async(id:string,logo:string|null)=>{const {error}=await client().rpc("pay_set_merchant_logo",{p_merchant_id:id,p_logo:logo});if(error)throw error;},
+ submitOrder:async(order:{merchantId:string|null;business:string;items:Partial<Record<PayKind,number>>;wallets:Record<string,string>;contact:string;address:string;notes:string;dcQr?:File|null;logo?:string|null}):Promise<{id:string;slug:string}>=>{
   const db=client();let qrPath:string|null=null;
   if(order.dcQr){const file=order.dcQr;if(!order.wallets.dc||!["image/jpeg","image/png"].includes(file.type)||!file.size||file.size>5*1024*1024)throw new Error("DC QR: JPG/PNG, max 5 MB");const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Войдите в аккаунт");qrPath=`${user.id}/pay-qr/${crypto.randomUUID()}/${file.type==="image/png"?"qr.png":"qr.jpg"}`;const {error:upload}=await db.storage.from("payment-receipts").upload(qrPath,file,{upsert:false,contentType:file.type});if(upload)throw upload;}
-  const {data,error}=await db.rpc("pay_submit_order_with_qr",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes,p_dc_qr_path:qrPath});
+  const {data,error}=await db.rpc("pay_submit_order_with_brand",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes,p_dc_qr_path:qrPath,p_logo:order.logo??null});
   if(error)throw new Error(error.message);return data as {id:string;slug:string};
  },
  submitReceipt:async(id:string,payer:string,file:File,amount:number)=>{
