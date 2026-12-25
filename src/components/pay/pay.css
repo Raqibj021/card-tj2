@@ -403,3 +403,10 @@
 .apay-shop-editor .apay-edit-check{display:flex;align-items:center;gap:8px;min-height:28px}
 .apay-shop-editor input[type=checkbox]{width:17px;height:17px;accent-color:#1478ee;padding:0}
 .apay-shop-editor .apay-act{margin:0}
+
+/* Pay owns its navigation; the platform header is not mounted on Pay routes. */
+.vpl{height:100dvh}
+.vpl-brand-row,.vpd-brand-row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.vpl-brand-row>img,.vpd-brand-row>img{max-width:65%;height:28px}
+.vpl-back,.vpd-back{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:34px;padding:0 9px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff18;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.vpd{min-height:100dvh}
