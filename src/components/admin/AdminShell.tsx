@@ -14,7 +14,7 @@ import {
   Menu,
   X
 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import BrandLogo from "../BrandLogo";
 import { payAdminRepository } from "../../lib/payRepository";
@@ -53,6 +53,11 @@ export default function AdminShell({
   const location = useLocation();
   const [mobileMenuOpen,setMobileMenuOpen] = useState(false);
   useEffect(()=>setMobileMenuOpen(false),[location.pathname]);
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const nav=navRef.current,active=nav?.querySelector<HTMLElement>("a.active");
+    if(nav&&active)nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
+  },[location.pathname]);
   const [counts, setCounts] = useState(emptyAdminNavCounts);
   const [payPending, setPayPending] = useState(0);
   const refreshCounts = useCallback(async () => {const [next,pay]=await Promise.all([adminNotificationRepository.counts(),payAdminRepository.pendingCount().catch(()=>0)]);setCounts(next);setPayPending(pay);}, []);
@@ -85,7 +90,7 @@ export default function AdminShell({
           <span><Settings2 size={16} /></span>
           <div><strong>Главный администратор</strong><small>Единый защищённый кабинет</small></div>
         </div>
-        <nav aria-label="Разделы администратора">
+        <nav ref={navRef} aria-label="Разделы администратора">
           {navigation.map(({ to, label, icon: Icon, end, count }) => (
             <NavLink key={to} to={to} end={end}>
               <Icon size={18} /><span>{label}</span>{count && counts[count] > 0 && <b className="admin-nav-badge">{counts[count] > 99 ? "99+" : counts[count]}</b>}

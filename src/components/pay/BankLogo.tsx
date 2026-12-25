@@ -37,7 +37,7 @@ export default function BankLogo({code,size=40,className=""}:{code:string;size?:
  const options=images[code]??[];
  const bankName=PAY_BANKS.find(x=>x.code===code)?.name??labels[code]??code;
  const source=options[attempt];
- return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 ${className}`} style={{width:size,height:size}} title={bankName}>
+ return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 p-1 ${code==="amonat"?"bg-slate-700":"bg-white"} ${className}`} style={{width:size,height:size}} title={bankName}>
   {source?
    <img key={source} src={source} alt={bankName} width={size-8} height={size-8} loading="lazy" decoding="async"
     className="h-full w-full object-contain" onError={()=>setAttempt(i=>i+1)}/>:

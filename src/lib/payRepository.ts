@@ -1,8 +1,9 @@
 import { supabase, adminSupabase } from "./supabase";
+import { dcNextPaymentUrl, normalizeRecipient, recipientReady, type PayTariff } from "./vizoraPay";
 
 export const PAY_BANKS: ReadonlyArray<{code:string;name:string;logo?:string;verified:boolean}> = [
  {code:"dc",name:"DC Next",logo:"/banks/dc-bank.svg",verified:true},
- {code:"alif",name:"Alif Bank",logo:"/banks/alif.svg",verified:false},
+ {code:"alif",name:"Alif Bank",logo:"/banks/alif.svg",verified:true},
  {code:"humo",name:"Humo",verified:false},{code:"eskhata",name:"Эсхата",verified:false},
  {code:"amonat",name:"Амонатбанк",verified:false},{code:"orien",name:"Ориёнбанк",verified:false},
  {code:"spitamen",name:"Спитамен",logo:"https://www.spitamenbank.tj/local/templates/sb-main-template/files/brand/logos/horizontal/svg/logo-horizontal-tj.svg",verified:false},{code:"arvand",name:"Арванд",verified:false},
@@ -19,11 +20,17 @@ export async function getPayBankSettings():Promise<BankSetting[]>{
  const {data,error}=await client().from("pay_bank_settings").select("code,enabled,updated_at");
  if(error)throw error;return (data??[]) as BankSetting[];
 }
+async function getTariff(admin=false):Promise<PayTariff>{const {data,error}=await client(admin).from("pay_tariff").select("first_bank,second_bank,next_bank").single();if(error)throw error;return data as PayTariff;}
 export type Merchant = {id:string;owner_id:string;name:string;description:string;status:string;review_note:string};
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null};
+export type PayKind="stand"|"sticker"|"card"|"custom";
+export type PayOrderItem={kind:PayKind;quantity:number};
+/** Orders made before several types were possible carry only kind + quantity. */
+export const orderItems=(o:PayOrder):PayOrderItem[]=>o.items?.length?o.items:[{kind:o.kind as PayKind,quantity:o.quantity}];
+export const registerUrl=(slug:string)=>`https://vizora.tj/pay/m/${slug}`;
 export type PayEvent = {id:string;merchant_id:string|null;action:string;detail:Record<string,unknown>;created_at:string};
 export type PublicPayRegister = {id:string;label:string;business:string;branch:string;payment:boolean;card:string;reviews:string;wallets:{bank:string;recipient:string}[]};
 type PayTable = "pay_merchants"|"pay_branches"|"pay_registers"|"pay_wallets"|"pay_orders"|"pay_prices"|"pay_events";
@@ -41,6 +48,7 @@ async function mutate<T>(table:PayTable,method:"insert"|"update"|"delete",value:
 }
 export const payRepository={
  bankSettings:getPayBankSettings,
+ tariff:()=>getTariff(),
  merchants:()=>select<Merchant>("pay_merchants"),
  branches:()=>select<Branch>("pay_branches"),
  registers:()=>select<Register>("pay_registers"),
@@ -61,14 +69,16 @@ export const payRepository={
  updateRegister:(id:string,changes:Partial<Register>)=>mutate<Register>("pay_registers","update",changes as Record<string,unknown>,id),
  deleteRegister:(id:string)=>mutate<Register>("pay_registers","delete",{},id),
  saveWallet:async(register_id:string,bank_code:string,recipient:string,sort_order:number,id?:string)=>{
-  if(bank_code==="dc"&&!/^\d{16}$/.test(recipient))throw new Error("DC Next: требуется 16-значный номер");
-  if(!/^[\w+@. -]{4,80}$/.test(recipient))throw new Error("Проверьте номер получателя");
+  recipient=normalizeRecipient(bank_code,recipient);
+  if(!recipientReady(bank_code,recipient))throw new Error(bank_code==="dc"?"DC Next: нужно ровно 16 цифр":bank_code==="alif"?"Alif: нужен номер телефона из 9 цифр":"Проверьте номер получателя");
   return id?mutate<Wallet>("pay_wallets","update",{bank_code,recipient,sort_order},id):
    mutate<Wallet>("pay_wallets","insert",{register_id,bank_code,recipient,sort_order});
  },
  deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
- createOrder:(merchant_id:string|null,kind:string,quantity:number,bank_codes:string[],design_option:string,notes:string)=>
-  mutate<PayOrder>("pay_orders","insert",{merchant_id,kind,quantity,bank_codes,design_option,notes}),
+ submitOrder:async(order:{merchantId:string|null;business:string;items:Partial<Record<PayKind,number>>;wallets:Record<string,string>;contact:string;address:string;notes:string}):Promise<{id:string;slug:string}>=>{
+  const {data,error}=await client().rpc("pay_submit_order",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes});
+  if(error)throw new Error(error.message);return data as {id:string;slug:string};
+ },
  publicRegister:async(slug:string):Promise<PublicPayRegister|null>=>{
   const {data,error}=await client().rpc("pay_public_register",{p_slug:slug});
   if(error)throw error;return (data??null) as PublicPayRegister|null;
@@ -78,7 +88,18 @@ export const payAdminRepository={
  ownerProfiles:async():Promise<PayOwnerProfile[]>=>{const {data,error}=await client(true).from("profiles").select("id,full_name,email,phone").limit(1000);if(error)throw error;return (data??[]) as PayOwnerProfile[];},
  bankSettings:async()=>{const {data,error}=await client(true).from("pay_bank_settings").select("code,enabled,updated_at");if(error)throw error;return (data??[]) as BankSetting[];},
  setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
- pendingCount:async()=>{const db=client(true);const results=await Promise.all([db.from("pay_orders").select("id",{head:true,count:"exact"}).eq("status","new"),db.from("pay_merchants").select("id",{head:true,count:"exact"}).eq("status","pending"),db.from("pay_registers").select("id",{head:true,count:"exact"}).eq("status","pending")]);for(const item of results)if(item.error)throw item.error;return results.reduce((sum,item)=>sum+(item.count??0),0);},
+ /** One order brings its own business and register, so together they count once. */
+ pendingCount:async()=>{
+  const db=client(true);
+  const [o,r,m]=await Promise.all([db.from("pay_orders").select("merchant_id,register_id").eq("status","new"),db.from("pay_registers").select("id,merchant_id").eq("status","pending"),db.from("pay_merchants").select("id").eq("status","pending")]);
+  for(const item of [o,r,m])if(item.error)throw item.error;
+  const orders=o.data??[],inOrder=new Set(orders.map(x=>x.register_id));
+  const registers=(r.data??[]).filter(x=>!inOrder.has(x.id));
+  const covered=new Set([...orders,...registers].map(x=>x.merchant_id));
+  return orders.length+registers.length+(m.data??[]).filter(x=>!covered.has(x.id)).length;
+ },
+ activateOrder:async(id:string)=>{const {error}=await client(true).rpc("pay_admin_activate_order",{p_id:id});if(error)throw new Error(error.message);},
+ remove:async(kind:"order"|"register"|"merchant",id:string)=>{const {error}=await client(true).rpc("pay_admin_delete",{p_kind:kind,p_id:id});if(error)throw new Error(error.message);},
  latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
  merchants:()=>select<Merchant>("pay_merchants",true),
  branches:()=>select<Branch>("pay_branches",true),
@@ -92,16 +113,12 @@ export const payAdminRepository={
   if(error)throw error;
  },
  quoteOrder:async(id:string,total:number)=>{const {error}=await client(true).rpc("pay_admin_quote_order",{p_id:id,p_total:total});if(error)throw error;},
+ tariff:()=>getTariff(true),
+ setTariff:async(t:PayTariff)=>{const {error}=await client(true).rpc("pay_admin_set_tariff",{p_first:t.first_bank,p_second:t.second_bank,p_next:t.next_bank});if(error)throw error;},
  setPrice:async(kind:string,price:number|null)=>{
   const {error}=await client(true).rpc("pay_admin_set_price",{p_kind:kind,p_price:price});if(error)throw error;
  }
 };
-export function dcNextPaymentUrl(recipient:string):string{
- const value=recipient.trim();if(!/^\d{16}$/.test(value))throw new Error("DC Next requires 16 digits");
- const url=new URL("https://pay.dc.tj/");
- url.search=new URLSearchParams({a:value,s:"",c:"",f1:"133",FIELD2:"",FIELD3:""}).toString();
- return url.toString();
-}
 export function paymentUrl(bank:string,recipient:string):string|null{
  if(bank==="dc")try{return dcNextPaymentUrl(recipient);}catch{return null;}
  return null; // Do not invent links to bank applications.

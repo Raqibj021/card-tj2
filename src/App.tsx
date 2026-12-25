@@ -109,14 +109,16 @@ export default function App() {
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", `/icons/${key}-192.png`);
   }, [location.pathname]);
   const standaloneAuth = ["/start", "/new-year", "/free", "/invite", "/login", "/register", "/forgot-password", "/reset-password", "/admin/login"].includes(location.pathname) || location.pathname.startsWith("/claim/");
+  // The page a customer opens by tapping an NFC sign: no site menu, no splash screen.
+  const tapPage = location.pathname.startsWith("/pay/m/");
   const standaloneAdmin = location.pathname.startsWith("/admin");
 
   const miniMode = inside || /^\/telegram\/?$/i.test(location.pathname);
   const content = (
     <div className="app-shell min-h-screen text-[var(--ink)]">
-      {!miniMode && !["/login", "/register", "/start", "/new-year"].includes(location.pathname) && <LoadingScreen />}
+      {!miniMode && !tapPage && !["/login", "/register", "/start", "/new-year"].includes(location.pathname) && <LoadingScreen />}
       <ScrollToTop />
-      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <Header />}
+      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && !tapPage && <Header />}
       <div className={modalCard ? "card-modal-background" : undefined} aria-hidden={modalCard || undefined}>
       <Routes location={modalCard ? background : location}>
         <Route path="/pay/m/:slug" element={<Suspense fallback={<div aria-busy="true" />}><VizoraPayPublicPage /></Suspense>} />
@@ -189,7 +191,7 @@ export default function App() {
           <Routes location={location}><Route path="/card/:slug" element={<CardPage />} /><Route path="/:slug" element={<CardPage />} /></Routes>
         </section>
       </div>}
-      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && <HelpWidget />}
+      {!miniMode && (!standaloneCard || modalCard) && !standaloneAuth && !standaloneAdmin && !tapPage && <HelpWidget />}
     </div>
   );
   return miniMode ? <MiniShell>{content}</MiniShell> : content;

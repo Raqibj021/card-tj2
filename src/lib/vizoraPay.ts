@@ -1,8 +1,44 @@
-/** DC Next URL format supplied by merchant; device behavior requires testing. */
+/** Payment link formats and recipient rules. Pure functions, covered by tests/vizora-pay.test.mjs. */
+
+/** DC Next transfer screen with the recipient filled in. The customer types only the amount. */
 export function dcNextPaymentUrl(recipient: string): string {
   const account = recipient.trim();
   if (!/^\d{16}$/.test(account)) throw new Error("Enter a 16-digit recipient identifier");
   const url = new URL("https://pay.dc.tj/");
   url.search = new URLSearchParams({ a: account, s: "", c: "", f1: "133", FIELD2: "", FIELD3: "" }).toString();
   return url.toString();
+}
+
+/** Opens the Alif app. Alif has no link with a filled-in number, so the number is copied first. */
+export const ALIF_PAY_URL = "https://go.alif.mobi/yFVj/alifPay";
+
+export type PayTariff = { first_bank: number; second_bank: number; next_bank: number };
+export const DEFAULT_TARIFF: PayTariff = { first_bank: 100, second_bank: 30, next_bank: 10 };
+
+/** Price of one sign with this many banks. The same rule is applied by pay_submit_order. */
+export function signPrice(banks: number, tariff: PayTariff = DEFAULT_TARIFF): number {
+  return Number(tariff.first_bank) + (banks >= 2 ? Number(tariff.second_bank) : 0) + Math.max(0, banks - 2) * Number(tariff.next_bank);
+}
+
+/** Digits only; for Alif also drops the country code. */
+export function normalizeRecipient(bank: string, value: string): string {
+  if (bank === "dc") return value.replace(/\D/g, "").slice(0, 16);
+  if (bank === "alif") {
+    const digits = value.replace(/\D/g, "");
+    return (digits.length > 9 ? digits.replace(/^(00)?992/, "") : digits).slice(0, 9);
+  }
+  return value.trim();
+}
+
+export function recipientReady(bank: string, value: string): boolean {
+  if (bank === "dc") return /^\d{16}$/.test(value);
+  if (bank === "alif") return /^\d{9}$/.test(value);
+  return /^[\w+@. -]{4,80}$/.test(value);
+}
+
+/** 1234567812345678 → 1234 5678 1234 5678, 900112233 → 900 11 22 33 */
+export function formatRecipient(bank: string, value: string): string {
+  if (bank === "dc") return value.replace(/(\d{4})(?=\d)/g, "$1 ");
+  if (bank === "alif") return [value.slice(0, 3), value.slice(3, 5), value.slice(5, 7), value.slice(7)].filter(Boolean).join(" ");
+  return value;
 }

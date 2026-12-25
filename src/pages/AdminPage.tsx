@@ -61,7 +61,7 @@ export default function AdminPage() {
     { title: "Визитки на проверке", text: "", count: data.pendingReviews, to: "/admin/moderation", icon: BadgeCheck, tone: "violet" },
     { title: "Вопросы пользователей", text: "", count: data.openTickets, to: "/admin/support", icon: BellRing, tone: "blue" },
     { title: "Заказы: печать и NFC", text: "", count: data.serviceOrders, to: "/admin/commerce", icon: ShoppingBag, tone: "green" },
-    { title: "Vizora Pay — проверки, кассы и заказы", text: "", count: payPending, to: "/admin/pay", icon: QrCode, tone: "blue" }
+    { title: "Vizora Pay", text: "", count: payPending, to: "/admin/pay", icon: QrCode, tone: "blue" }
   ] : [];
   const attention = actions.reduce((total, action) => total + action.count, 0);
 
