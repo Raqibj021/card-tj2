@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { ArrowLeft, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Copy, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
+import { ALIF_PAY_URL, dcNextPaymentUrl } from "../lib/vizoraPay";
 import { WALLETS } from "../lib/startRepository";
 import BankLogo from "../components/pay/BankLogo";
 import { orderItems, payRepository as api, type Merchant, type PayEvent, type PayOrder, type Register } from "../lib/payRepository";
@@ -8,6 +9,7 @@ import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
+import "../components/pay/pay-checkout.css";
 
 const kinds:Record<string,[string,string,string]>={stand:["Настольная табличка","Лавҳаи рӯимизӣ","Desk stand"],sticker:["NFC-наклейка","Часпаки NFC","NFC sticker"],card:["NFC-карта","Корти NFC","NFC card"],custom:["Свой дизайн","Тарҳи шахсӣ","Custom design"]};
 const STEPS=["new","processing","completed"];
@@ -21,6 +23,9 @@ export default function VizoraPayOrdersPage(){
  const [failed,setFailed]=useState(false);
  const [receiptBusy,setReceiptBusy]=useState(""),[receiptError,setReceiptError]=useState("");
  const [copyMessage,setCopyMessage]=useState("");
+ const [dcRecipient,setDcRecipient]=useState<string|null>(null);
+ useEffect(()=>{let active=true;setDcRecipient(null);if(user?.id)void api.checkoutDc().then(v=>{if(active)setDcRecipient(v);}).catch(()=>{});return()=>{active=false;};},[user?.id]);
+ const copyPayment=async(number:string,url?:string)=>{try{await navigator.clipboard.writeText(number);setCopyMessage(tr("Номер скопирован","Рақам нусха шуд","Number copied"));if(url)window.location.assign(url);}catch{setCopyMessage(tr("Не удалось скопировать. Номер можно ввести вручную.","Нусха нашуд. Рақамро дастӣ ворид кунед.","Could not copy. Enter the number manually."));}};
  const upload=async(o:PayOrder,form:HTMLFormElement)=>{if(receiptBusy||o.price_tjs===null)return;const fields=new FormData(form),file=fields.get("receipt");if(!(file instanceof File)||!file.size)return;setReceiptBusy(o.id);setReceiptError("");try{await api.submitReceipt(o.id,String(fields.get("payer")??""),file,Number(o.price_tjs));await load();}catch(e){setReceiptError((e as {message?:string})?.message??String(e));}finally{setReceiptBusy("");}};
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const userId=user?.id;
@@ -61,9 +66,9 @@ export default function VizoraPayOrdersPage(){
     </>}
     <ul>{orderItems(o).map(i=><li key={i.kind}><span>{kinds[i.kind]?tr(...kinds[i.kind]):i.kind}</span><b>× {i.quantity}</b></li>)}
      <li><span className="vpm-banks">{o.bank_codes.map(code=><BankLogo key={code} code={code} size={30}/>)}</span><strong>{o.price_tjs===null?tr("Цена по запросу","Нарх бо дархост","Price on request"):`${Number(o.price_tjs).toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`}</strong></li></ul>
-    {!off&&o.status==="new"&&o.price_tjs!==null&&["awaiting","rejected"].includes(o.payment_status)&&<form className="vpo-fields" onSubmit={e=>{e.preventDefault();void upload(o,e.currentTarget);}}>
+    {!off&&o.status==="new"&&o.price_tjs!==null&&["awaiting","rejected"].includes(o.payment_status)&&<form className="vpo-fields vpm-checkout" onSubmit={e=>{e.preventDefault();void upload(o,e.currentTarget);}}>
      <h2>{tr("Оплата заказа","Пардохти фармоиш","Order payment")}</h2><p>{tr("Переведите указанную сумму на один из кошельков Vizora и прикрепите чек.","Маблағро ба яке аз ҳамёнҳои Vizora гузаронед ва расидро бор кунед.","Transfer the total to one Vizora wallet and attach the receipt.")}</p>
-     {(["dc","alif"] as const).map(bank=><div key={bank} className="vpo-total"><span><BankLogo code={bank} size={30}/> <b>{WALLETS[bank]}</b></span><button type="button" onClick={()=>void navigator.clipboard.writeText(WALLETS[bank]).then(()=>setCopyMessage(tr("Скопировано","Нусха шуд","Copied"))).catch(()=>setCopyMessage(tr("Не удалось скопировать","Нусха нашуд","Copy failed")))}>{tr("Копировать","Нусха","Copy")}</button></div>)}
+     <div className="vpm-pay-methods"><div className="vpm-pay-method dc"><BankLogo code="dc" size={42}/><div><strong>DC Next</strong><small>{dcRecipient?`DC QR · •••• ${dcRecipient.slice(-4)}`:WALLETS.dc}</small></div>{dcRecipient?<a className="vpm-pay-button" href={dcNextPaymentUrl(dcRecipient)}>{tr("Оплатить в DC Next","Пардохт дар DC Next","Pay in DC Next")}<ArrowUpRight size={17}/></a>:<button type="button" className="vpm-pay-button" onClick={()=>void copyPayment(WALLETS.dc)}>{tr("Скопировать кошелёк","Нусхаи ҳамён","Copy wallet")}<Copy size={17}/></button>}</div><div className="vpm-pay-method alif"><BankLogo code="alif" size={42}/><div><strong>Alif</strong><small>92 921 35 37</small></div><button type="button" className="vpm-pay-button" onClick={()=>void copyPayment(WALLETS.alif,ALIF_PAY_URL)}>{tr("Скопировать и открыть Alif","Нусха гирифтан ва кушодани Alif","Copy and open Alif")}<ArrowUpRight size={17}/></button></div></div><small className="vpm-pay-hint">{tr("Проверьте получателя в приложении, введите точную сумму заказа и вернитесь сюда для загрузки чека.","Қабулкунандаро санҷед, маблағи фармоишро ворид кунед ва барои бор кардани расид баргардед.","Verify the recipient, enter the exact total and return here to upload your receipt.")}</small>
      {copyMessage&&<small role="status">{copyMessage}</small>}
      <label className="vpo-field">{tr("Имя плательщика","Номи пардохткунанда","Payer name")}<input name="payer" required minLength={2} maxLength={100}/></label>
      <label className="vpo-field">{tr("Чек оплаты (JPG, PNG, PDF до 5 МБ)","Расид (JPG, PNG, PDF то 5 МБ)","Receipt (JPG, PNG, PDF up to 5 MB)")}<input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required/></label>
