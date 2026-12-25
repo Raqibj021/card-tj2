@@ -16,7 +16,7 @@ export default function SignLinkCard({url,qr,fileName,banks,payment,services,liv
  const shown=payment?banks:[],name=PAY_BANKS.find(b=>b.code===shown[0])?.name??"";
  const opens=signOpens(shown.length,services.length);
  const text=opens==="empty"?tr("Пока пусто: добавьте банк ниже.","Ҳоло холӣ: дар поён бонк илова кунед.","Nothing yet: add a bank below.")
-  :opens==="bank"?tr(`Сразу откроется оплата в ${name}.`,`Дарҳол пардохт дар ${name} кушода мешавад.`,`Opens payment in ${name} at once.`)
+  :opens==="bank"?shown[0]==="dc"?tr(`Сразу откроется оплата в ${name}.`,`Дарҳол пардохт дар ${name} кушода мешавад.`,`Opens payment in ${name} at once.`):shown[0]==="alif"?tr("Одна кнопка: скопировать номер и открыть Alif.","Як тугма: нусхаи рақам ва кушодани Alif.","One button: copy number and open Alif."):tr("Покупатель увидит реквизиты для оплаты.","Харидор реквизитҳоро мебинад.","Buyer sees payment details.")
   :tr("Откроется страница магазина, где покупатель выбирает:","Саҳифаи мағоза кушода мешавад, харидор интихоб мекунад:","Opens the shop page, where the customer chooses:");
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setCopied("yes");window.setTimeout(()=>setCopied(""),2500);}catch{setCopied("no");}};
  return <section className="vps" aria-labelledby="sign-link-title">
