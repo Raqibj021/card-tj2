@@ -25,7 +25,7 @@ export type Merchant = {id:string;owner_id:string;name:string;description:string
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;receipt_path:string|null;payer_name:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
 export type PayKind="stand"|"sticker"|"card"|"custom";
 export type PayOrderItem={kind:PayKind;quantity:number};
 /** Orders made before several types were possible carry only kind + quantity. */
@@ -79,6 +79,13 @@ export const payRepository={
   const {data,error}=await client().rpc("pay_submit_order",{p_merchant_id:order.merchantId,p_business:order.business,p_items:order.items,p_wallets:order.wallets,p_contact:order.contact,p_address:order.address,p_notes:order.notes});
   if(error)throw new Error(error.message);return data as {id:string;slug:string};
  },
+ submitReceipt:async(id:string,payer:string,file:File,amount:number)=>{
+  const db=client();const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Войдите в аккаунт");
+  if(file.size>5*1024*1024||!["image/png","image/jpeg","application/pdf"].includes(file.type))throw new Error("JPG, PNG, PDF · max 5 MB");
+  const path=`${user.id}/${id}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")||"receipt"}`;
+  const {error:upload}=await db.storage.from("payment-receipts").upload(path,file,{upsert:false,contentType:file.type});if(upload)throw upload;
+  const {error}=await db.rpc("pay_submit_receipt",{p_id:id,p_payer:payer,p_receipt:path,p_amount:amount});if(error)throw error;
+ },
  publicRegister:async(slug:string):Promise<PublicPayRegister|null>=>{
   const {data,error}=await client().rpc("pay_public_register",{p_slug:slug});
   if(error)throw error;return (data??null) as PublicPayRegister|null;
@@ -90,14 +97,10 @@ export const payAdminRepository={
  setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
  /** One order brings its own business and register, so together they count once. */
  pendingCount:async()=>{
-  const db=client(true);
-  const [o,r,m]=await Promise.all([db.from("pay_orders").select("merchant_id,register_id").eq("status","new"),db.from("pay_registers").select("id,merchant_id").eq("status","pending"),db.from("pay_merchants").select("id").eq("status","pending")]);
-  for(const item of [o,r,m])if(item.error)throw item.error;
-  const orders=o.data??[],inOrder=new Set(orders.map(x=>x.register_id));
-  const registers=(r.data??[]).filter(x=>!inOrder.has(x.id));
-  const covered=new Set([...orders,...registers].map(x=>x.merchant_id));
-  return orders.length+registers.length+(m.data??[]).filter(x=>!covered.has(x.id)).length;
+  const {count,error}=await client(true).from("pay_orders").select("id",{count:"exact",head:true}).eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null)");if(error)throw error;return count??0;
  },
+ receiptUrl:async(path:string)=>{const {data,error}=await client(true).storage.from("payment-receipts").createSignedUrl(path,300);if(error)throw error;return data.signedUrl;},
+ confirmPayment:async(id:string,accept:boolean,note="")=>{const {error}=await client(true).rpc("pay_admin_payment",{p_id:id,p_accept:accept,p_note:note});if(error)throw error;},
  activateOrder:async(id:string)=>{const {error}=await client(true).rpc("pay_admin_activate_order",{p_id:id});if(error)throw new Error(error.message);},
  remove:async(kind:"order"|"register"|"merchant",id:string)=>{const {error}=await client(true).rpc("pay_admin_delete",{p_kind:kind,p_id:id});if(error)throw new Error(error.message);},
  latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]) as {id:string;created_at:string}[];},
