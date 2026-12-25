@@ -169,3 +169,13 @@
 .vpm-detail-screen .vpm-compact-pay .vpo-send:disabled{opacity:.65}
 @media(hover:hover){.vpm-detail-screen .vpm-bank-action:hover:not(:disabled){border-color:#84b4ec;box-shadow:0 4px 12px #1478ee22}}
 @media(prefers-reduced-motion:reduce){.vpm-detail-screen .vpm-bank-action,.vpm-detail-screen .vpo-send{transition:none!important}}
+
+.vpm .vpm-page-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 9px;color:#173e70}
+.vpm .vpm-page-title h1{font-size:20px;margin:0}
+.vpm .vpm-page-title .vpm-new{background:#e7f1ff;color:#145eae;border:1px solid #d2e4fa}
+.vpm-detail-screen .vpm-edit-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.vpm-detail-screen .vpm-edit-row .vpm-edit-link{margin:0;flex:none}
+.vpm-detail-screen .vpm-edit-row .vpm-hint{flex:1;min-width:130px;margin:0}
+.vpm-detail-screen .vpm-bank-action{min-height:94px;grid-template-rows:36px auto minmax(30px,auto)}
+.vpm-detail-screen .vpm-bank-action>span:first-child{width:36px!important;height:36px!important}
+.vpm-detail-screen .vpm-bank-cta{font-size:11px}
