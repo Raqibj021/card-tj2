@@ -35,7 +35,7 @@ export default function VizoraPayPage(){
   <nav className="vpl-act">
    <Link to="/pay/order" className="main"><CreditCard size={20}/>{tr("Заказать NFC-табличку","Фармоиши лавҳаи NFC","Order an NFC sign")}<ArrowRight size={18}/></Link>
    <Link to="/pay/orders"><ClipboardList size={18}/>{tr("Мои заявки","Дархостҳои ман","My orders")}</Link>
-   <Link to="/pay/dashboard"><Store size={18}/>{tr("Уже есть табличка","Аллакай лавҳа дорам","I have a sign")}</Link>
+   <Link to="/pay/dashboard"><Store size={18}/>{tr("Мои таблички","Лавҳаҳои ман","My signs")}</Link>
   </nav>
  </section></main>;
 }
