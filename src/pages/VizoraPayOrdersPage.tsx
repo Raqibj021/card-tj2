@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Bell, Upload, Copy, Check, CheckCircle2, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Bell, Upload, Copy, Check, Hammer, Inbox, PackageCheck, Plus, XCircle, Zap } from "lucide-react";
 import { ALIF_PAY_URL, dcNextPaymentUrl } from "../lib/vizoraPay";
 import { WALLETS } from "../lib/startRepository";
 import BankLogo from "../components/pay/BankLogo";
