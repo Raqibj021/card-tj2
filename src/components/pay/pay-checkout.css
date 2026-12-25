@@ -1,0 +1,25 @@
+/* Branded checkout methods and optional customer QR attachment. */
+.vpm .vpm-checkout{padding:14px;border-radius:18px;background:#f4f8fe;color:#102b4d;color-scheme:light;--ink:#102b4d;--muted:#536a85;--line:#d5e3f3;--page:#fff;--panel:#fff}
+.vpm-checkout h2{font-size:17px;margin:0}
+.vpm-checkout>p{font-size:13px;margin:0;line-height:1.5;color:#536a85}
+.vpm-pay-methods{display:grid;gap:10px}
+.vpm-pay-method{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px 11px;align-items:center;padding:12px;background:#fff;border:1px solid #d5e3f3;border-radius:15px}
+.vpm-pay-method strong,.vpm-pay-method small{display:block}
+.vpm-pay-method strong{font-size:15px}
+.vpm-pay-method small{font-size:13px;color:#536a85;margin-top:3px}
+.vpm-pay-button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:46px;border:0;border-radius:12px;background:#1168d2;color:#fff;padding:10px 12px;font:inherit;font-weight:750;font-size:13px;text-decoration:none;cursor:pointer}
+.vpm-pay-method.alif .vpm-pay-button{background:#087b4e}
+.vpm-pay-button:active{transform:scale(.98)}
+.vpm-pay-button:focus-visible{outline:2px solid #123b6c;outline-offset:3px}
+.vpm-pay-hint{color:#536a85;font-size:12px;line-height:1.45}
+.vpm .vpm-checkout .vpo-send{margin:0}
+.vpo-qr-upload{margin-top:12px;padding:12px;border:1px dashed #a7c8bb;background:#f2faf6;border-radius:13px;display:grid;gap:8px}
+.vpo-qr-title{display:flex;gap:9px;align-items:center;color:#087968}
+.vpo-qr-title svg{flex:none}.vpo-qr-title strong,.vpo-qr-title small{display:block}
+.vpo-qr-title small,.vpo-qr-upload>small{color:#526a85;font-size:12px;line-height:1.4}
+.vpo-order .vpo-qr-upload .vpo-qr-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #bbdccd;background:#fff;color:#08704e;padding:10px;border-radius:11px;cursor:pointer;overflow:hidden}
+.vpo-qr-pick span{overflow-wrap:anywhere;min-width:0}
+.vpo-order .vpo-qr-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.vpo-qr-pick:focus-within{outline:2px solid #087968;outline-offset:2px}
+.vpo-qr-remove,.vpo-qr-login{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#1265d0;background:transparent;border:0;font:inherit;font-size:12px;cursor:pointer}
+@media(min-width:620px){.vpm-pay-methods{grid-template-columns:repeat(2,minmax(0,1fr))}}
