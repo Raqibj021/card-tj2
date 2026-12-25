@@ -44,6 +44,38 @@ jobs:
           VITE_TELEGRAM_BOT: vizora_tj_bot
         run: npm run build
 
+      # Serve Pay entry points directly: a stale cached root document must not
+      # prevent the new order or admin screen from opening.
+      - name: Serve Vizora Pay entry points
+        run: |
+          for route in pay pay/order pay/orders pay/dashboard admin/pay; do
+            mkdir -p "dist/$route"
+            sed 's/index, follow/noindex, nofollow/' dist/index.html > "dist/$route/index.html"
+          done
+
+      # Keep only the previous release's hashed assets alongside the new ones.
+      # An open tab can still load its lazy routes during the rollout.
+      - name: Retain previous release assets
+        shell: bash
+        run: |
+          find dist/assets -type f | sed 's#^dist/##' | LC_ALL=C sort > dist/release-assets.txt
+          git fetch --no-tags --depth=1 origin gh-pages
+          previous="$(mktemp -d)"
+          trap 'rm -rf "$previous"' EXIT
+          if ! git show FETCH_HEAD:release-assets.txt > "$previous/assets.txt"; then
+            git ls-tree -r --name-only FETCH_HEAD assets > "$previous/assets.txt"
+          fi
+          while IFS= read -r asset; do
+            case "$asset" in
+              assets/*)
+                if [ ! -e "dist/$asset" ]; then
+                  mkdir -p "$(dirname "dist/$asset")"
+                  git show "FETCH_HEAD:$asset" > "dist/$asset"
+                fi
+                ;;
+            esac
+          done < "$previous/assets.txt"
+
       - name: Generate real pages and sitemap for search engines
         run: node scripts/seo-postbuild.mjs dist
 
