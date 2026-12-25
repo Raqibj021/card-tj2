@@ -26,7 +26,7 @@ export default function VizoraPayPage(){
  ];
  return <main className="vpl"><section className="vpl-hero">
   <div className="vpl-text">
-   <div className="vpl-brand-row"><VizoraPayBrand/><Link to="/" className="vpl-back"><ArrowLeft size={16}/>{tr("Назад","Бозгашт","Back")}</Link></div>
+   <div className="vpl-brand-row"><Link to="/pay" className="vp-home-brand" aria-label="Vizora Pay"><VizoraPayBrand/></Link><Link to="/" className="vpl-back"><ArrowLeft size={16}/>{tr("На Vizora.tj","Ба Vizora.tj","To Vizora.tj")}</Link></div>
    <h1>{tr("Приложи. Оплати. Готово!","Телефонро гузор. Пардохт кун. Тайёр!","Tap. Pay. Done!")}</h1>
    <p>{tr("NFC-таблички для магазинов, кафе и услуг. Деньги приходят сразу на ваш счёт.","Лавҳаҳои NFC барои мағоза, қаҳвахона ва хизматрасонӣ. Пул дарҳол ба ҳисоби шумо меояд.","NFC signs for shops, cafes and services. Money goes straight to your account.")}</p>
   </div>
