@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import {
+  House,
+  Layers,
+  Info,
+  UsersRound,
   LayoutDashboard,
   Menu,
   Moon,
@@ -30,14 +34,14 @@ export default function Header() {
     en: { home: "Home", directory: "Specialists", organizations: "Organizations", services: "Services", pay: "Vizora Pay", about: "About", dashboard: "Dashboard", leads: "Leads", notifications: "Notifications", login: "Sign in", account: "Personal account", mainNav: "Main navigation", mobileNav: "Mobile navigation" }
   }[language];
   const navItems = [
-    { to: "/", text: copy.home },
+    { to: "/", text: copy.home, icon: House },
     { to: "/directory", text: copy.directory, icon: Search },
     { to: "/organizations", text: copy.organizations, icon: Building2 },
-    { to: "/services", text: copy.services },
+    { to: "/services", text: copy.services, icon: Layers },
     { to: "/pay", text: copy.pay, icon: VizoraPayMark },
-    { to: "/about", text: copy.about },
+    { to: "/about", text: copy.about, icon: Info },
     { to: "/dashboard", text: copy.dashboard, icon: LayoutDashboard },
-    ...(user ? [{ to: "/dashboard/leads", text: copy.leads }] : [])
+    ...(user ? [{ to: "/dashboard/leads", text: copy.leads, icon: UsersRound }] : [])
   ];
   const accountName =
     String(profile?.fullName ?? "").trim().split(/\s+/)[0] ||
