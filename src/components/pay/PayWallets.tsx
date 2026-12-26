@@ -6,9 +6,30 @@ import { WALLETS } from "../../lib/startRepository";
 import "./PayWallets.css";
 
 const words = {
-  ru: { pay: "Оплатить", open: "Открыть", copy: "Скопировать номер", copied: "Номер скопирован", failed: "Не удалось скопировать. Введите номер вручную.", hint: (sum?: string) => `В DC Next номер уже набран, введите сумму${sum ? ` ${sum}` : ""}. В Alif вставьте скопированный номер. Потом вернитесь и прикрепите чек.` },
-  tj: { pay: "Пардохт", open: "Кушодан", copy: "Нусхаи рақам", copied: "Рақам нусха шуд", failed: "Нусха нашуд. Рақамро дастӣ ворид кунед.", hint: (sum?: string) => `Дар DC Next рақам тайёр аст, маблағро${sum ? ` (${sum})` : ""} ворид кунед. Дар Alif рақами нусхашударо гузоред. Баъд баргашта, расидро замима кунед.` },
-  en: { pay: "Pay", open: "Open", copy: "Copy number", copied: "Number copied", failed: "Could not copy. Enter the number manually.", hint: (sum?: string) => `In DC Next the number is filled in, enter the amount${sum ? ` ${sum}` : ""}. In Alif paste the copied number. Then come back and attach the receipt.` }
+  ru: {
+    pay: "Оплатить", open: ["Скопировать", "и открыть Alif"], copy: "Скопировать номер", copied: "Номер скопирован", failed: "Не удалось скопировать. Введите номер вручную.",
+    steps: (sum?: string) => [
+      [sum ? `Оплатите ${sum}` : "Оплатите нужную сумму", "В DC Next номер уже набран. В Alif вставьте скопированный номер."],
+      ["Вернитесь на эту страницу", "Сохраните чек или сделайте его скриншот."],
+      ["Отправьте нам чек", "Прикрепите его ниже. Без чека мы не увидим оплату."]
+    ]
+  },
+  tj: {
+    pay: "Пардохт", open: ["Нусха ва", "кушодани Alif"], copy: "Нусхаи рақам", copied: "Рақам нусха шуд", failed: "Нусха нашуд. Рақамро дастӣ ворид кунед.",
+    steps: (sum?: string) => [
+      [sum ? `${sum} пардохт кунед` : "Маблағро пардохт кунед", "Дар DC Next рақам аллакай навишта шудааст. Дар Alif рақами нусхашударо гузоред."],
+      ["Ба ин саҳифа баргардед", "Расидро захира кунед ё скриншот гиред."],
+      ["Расидро ба мо фиристед", "Онро дар поён замима кунед. Бе расид пардохтро намебинем."]
+    ]
+  },
+  en: {
+    pay: "Pay", open: ["Copy and", "open Alif"], copy: "Copy number", copied: "Number copied", failed: "Could not copy. Enter the number manually.",
+    steps: (sum?: string) => [
+      [sum ? `Pay ${sum}` : "Pay the amount due", "In DC Next the number is already filled in. In Alif paste the copied number."],
+      ["Come back to this page", "Save the receipt or take a screenshot of it."],
+      ["Send us the receipt", "Attach it below. We cannot see the payment without it."]
+    ]
+  }
 };
 
 /** Vizora's DC QR number: set by the administrator in Vizora Pay; the built-in number is used only if it cannot be read. */
@@ -50,11 +71,13 @@ export default function PayWallets({ language, amount }: { language: "ru" | "tj"
         <div className="pw-bank alif">
           <span className="pw-logo"><img src="/banks/alif.svg" alt="" /></span>
           <span className="pw-id"><strong>Alif Bank</strong>{number("alif", WALLETS.alif)}</span>
-          <button type="button" className="pw-open" aria-label={`${t.open} Alif`} onClick={() => void openAlif()}>{t.open} <ArrowUpRight size={14} aria-hidden="true" /></button>
+          <button type="button" className="pw-open" aria-label={t.open.join(" ")} onClick={() => void openAlif()}><span>{t.open[0]}<br />{t.open[1]}</span></button>
         </div>
       </div>
       {state && <p className="pw-note" role="status">{state === "failed" ? t.failed : t.copied}</p>}
-      <p className="pw-hint">{t.hint(amount)}</p>
+      <ol className="pw-steps">
+        {t.steps(amount).map(([title, text], i) => <li key={title}><i aria-hidden="true">{i + 1}</i><span><b>{title}</b><small>{text}</small></span></li>)}
+      </ol>
     </div>
   );
 }

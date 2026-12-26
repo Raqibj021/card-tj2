@@ -63,6 +63,26 @@ export const paymentRepository = {
     return current ? fromDatabase(current as Record<string, unknown>) : null;
   },
 
+  /** Name and phone for the application, taken from the saved card, or from the organization and its owner's profile. */
+  payerDetails: async (organizationId?: string): Promise<{ name: string; phone: string } | null> => {
+    if (!supabase) return null;
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return null;
+    const uid = auth.user.id;
+    const [card, profile, organization] = await Promise.all([
+      supabase.from("cards").select("full_name,contacts").eq("owner_id", uid).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("profiles").select("full_name,phone").eq("id", uid).maybeSingle(),
+      organizationId ? supabase.from("organizations").select("phone").eq("id", organizationId).maybeSingle() : null
+    ]);
+    const cardPhone = (card.data?.contacts as Record<string, unknown> | null)?.phone;
+    const names = organizationId ? [profile.data?.full_name, card.data?.full_name] : [card.data?.full_name, profile.data?.full_name];
+    const phones = organizationId ? [organization?.data?.phone, profile.data?.phone, cardPhone] : [cardPhone, profile.data?.phone];
+    // the same rules as submit_payment_request
+    const name = names.map((v) => String(v ?? "").trim().replace(/[’ʼ]/g, "'")).find((v) => /^[\p{L} .'-]{2,100}$/u.test(v));
+    const phone = phones.map((v) => String(v ?? "").replace(/\D/g, "")).find((v) => v.length >= 9 && v.length <= 15);
+    return name && phone ? { name, phone } : null;
+  },
+
   /** Any failure counts as "has a card": the server makes the final check. */
   hasCard: async () => {
     if (!supabase) return true;

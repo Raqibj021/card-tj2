@@ -19,6 +19,7 @@ import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
 import { nfcCardDesigns } from "../lib/nfcCardCatalog";
 import { NewYearHero, NewYearSnow } from "../components/NewYearDecor";
+import { paymentRepository } from "../lib/paymentRepository";
 import PayWallets from "../components/pay/PayWallets";
 import { START_PRICES, NEW_YEAR_PROMO_PRICE, newYearPromoActive, nfcUnitPrice, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
@@ -80,7 +81,7 @@ export const copy = {
     planSpecialist: "Мутахассис", planSpecialistText:"Ҳама чиз аз тарофаи Шахсӣ + шумо дар каталоги мутахассисони vizora.tj. Мизоҷон шуморо худашон меёбанд ва тамосҳои шумо ба онҳо дастрас мешаванд.",
     best: "Фоиданоктар", perYear: "сомонӣ / сол", perMonth: "≈ {x} сомонӣ дар як моҳ", currency: "сомонӣ", category: "Категория дар каталог", categoryPick: "Категорияро интихоб кунед", licenseNote: "Барои духтурон ва ҳуқуқшиносон маъмур метавонад ҳуҷҷат талаб кунад.",
     companyTitle: "Барои ширкат", companyText: "Визиткаҳо барои ҳамаи кормандон бо як тарҳ — нархи махсус", nfcTitle: "Кортҳои NFC-и Vizora", nfcText: "Тарҳ ва шумораро интихоб кунед — мо чоп карда месупорем.", nfcTiers: ["1–2 адад · 45 с.", "3–4 адад · 40 с.", "5+ адад · 38 с."], nfcEach: "барои як корт", nfcPick: "Тарҳи кортро интихоб кунед", nfcChosen: "Интихоб шуд: {n} адад — {s} сомонӣ", nfcAdd: "Илова", nfcPcs: "адад", total: "Ҳамагӣ", toPay: "Ба пардохт", editCard: "Тағйир",
-    payTitle: "Пардохт", payText: "Маблағро ба яке аз ҳамёнҳо гузаронед ва расидро бор кунед. Мо дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
+    payTitle: "Пардохт", payText: "Қадами охирин. Расидро дар давоми 3 соат месанҷем.", amount: "Маблағи пардохт", copy: "Нусха", copied: "Рақам нусхабардорӣ шуд — онро дар барнома гузоред ва маблағро нависед.",
     openDc: "Кушодани DC Next", openAlif: "Кушодани Alif", walletDc: "DC Next — ҳамён", walletAlif: "Alif — рақам", desktopHint: "Аз телефон гузаронед: барномаро кушоед, рақамро гузоред ва маблағро нависед.",
     customer: "Ному насаб", phoneLabel: "Телефон", payer: "Номи фиристандаи пул", payerHint: "Чӣ тавре ки дар расид навишта шудааст", receipt: "Бор кардани расид", receiptHint: "Скриншот ё PDF, то 5 МБ", submitPay: "Фиристодани расид",
     sentTitle: "Дархост фиристода шуд ✅", sentText: "Мо расид ва визиткаро дар давоми 3 соат месанҷем. Пас аз тасдиқ визитка фаъол мешавад ва ба почтаи шумо мактуб меояд.", orderNo: "Рақами дархост", openCabinet: "Кушодани утоқи шахсӣ",
@@ -119,7 +120,7 @@ export const copy = {
     planSpecialist: "Специалист", planSpecialistText:"Всё из тарифа «Личная» + вы в каталоге специалистов vizora.tj. Клиенты сами находят вас, и ваши контакты им доступны.",
     best: "Выгоднее", perYear: "сомони / год", perMonth: "≈ {x} сомони в месяц", currency: "сомони", category: "Категория в каталоге", categoryPick: "Выберите категорию", licenseNote: "Для врачей и юристов администратор может запросить документ.",
     companyTitle: "Для компании", companyText: "Визитки всем сотрудникам в едином стиле — особая цена", nfcTitle: "NFC-карты Vizora", nfcText: "Выберите дизайн и количество — мы напечатаем и передадим.", nfcTiers: ["1–2 шт · 45 с.", "3–4 шт · 40 с.", "5+ шт · 38 с."], nfcEach: "за карту", nfcPick: "Выберите дизайн карты", nfcChosen: "Выбрано: {n} шт. — {s} сомони", nfcAdd: "Добавить", nfcPcs: "шт.", total: "Итого", toPay: "К оплате", editCard: "Изменить",
-    payTitle: "Оплата", payText: "Переведите сумму на один из кошельков и загрузите чек. Проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
+    payTitle: "Оплата", payText: "Последний шаг. Чек проверим в течение 3 часов.", amount: "Сумма к оплате", copy: "Копировать", copied: "Номер скопирован — вставьте его в приложении и укажите сумму.",
     openDc: "Открыть DC Next", openAlif: "Открыть Alif", walletDc: "DC Next — кошелёк", walletAlif: "Alif — номер", desktopHint: "Переведите с телефона: откройте приложение, вставьте номер и укажите сумму.",
     customer: "Имя и фамилия", phoneLabel: "Телефон", payer: "Имя отправителя платежа", payerHint: "Как указано в чеке", receipt: "Загрузить чек", receiptHint: "Скриншот или PDF, до 5 МБ", submitPay: "Отправить чек",
     sentTitle: "Заявка отправлена ✅", sentText: "Проверим чек и визитку в течение 3 часов. После одобрения визитка заработает, а на почту придёт письмо.", orderNo: "Номер заявки", openCabinet: "Открыть личный кабинет",
@@ -158,7 +159,7 @@ export const copy = {
     planSpecialist: "Specialist", planSpecialistText:"Everything in Personal + you are listed in the vizora.tj specialists directory. Clients find you on their own and can see your contacts.",
     best: "Best value", perYear: "somoni / year", perMonth: "≈ {x} somoni a month", currency: "somoni", category: "Directory category", categoryPick: "Choose a category", licenseNote: "For doctors and lawyers the administrator may ask for a document.",
     companyTitle: "For a company", companyText: "Cards for every employee in one style — special price", nfcTitle: "Vizora NFC cards", nfcText: "Pick designs and quantities — we print them and hand them over.", nfcTiers: ["1–2 pcs · 45 s.", "3–4 pcs · 40 s.", "5+ pcs · 38 s."], nfcEach: "per card", nfcPick: "Pick a card design", nfcChosen: "Selected: {n} pcs — {s} somoni", nfcAdd: "Add", nfcPcs: "pcs", total: "Total", toPay: "To payment", editCard: "Edit",
-    payTitle: "Payment", payText: "Send the amount to one of the wallets and upload the receipt. We review it within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
+    payTitle: "Payment", payText: "The last step. We check the receipt within 3 hours.", amount: "Amount due", copy: "Copy", copied: "Number copied — paste it in the app and enter the amount.",
     openDc: "Open DC Next", openAlif: "Open Alif", walletDc: "DC Next — wallet", walletAlif: "Alif — number", desktopHint: "Pay from your phone: open the app, paste the number and enter the amount.",
     customer: "Full name", phoneLabel: "Phone", payer: "Payment sender’s name", payerHint: "As shown on the receipt", receipt: "Upload receipt", receiptHint: "Screenshot or PDF, up to 5 MB", submitPay: "Send receipt",
     sentTitle: "Request sent ✅", sentText: "We review the receipt and the card within 3 hours. Once approved, the card goes live and you get an email.", orderNo: "Request number", openCabinet: "Open my account",
@@ -546,8 +547,10 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
     if (plan !== "personal" && !categoryId) { setError(t.errors.category_required); setPhase("plans"); return; }
     setBusy(true); setError("");
     try {
+      // the saved card is the source of the name and phone; the form no longer asks for them
+      const known = await paymentRepository.payerDetails().catch(() => null);
       const created = await startRepository.submitPayment({
-        customerName: payer.customerName, phone: payer.phone, plan, payerName: payer.payerName,
+        customerName: known?.name ?? payer.customerName, phone: known?.phone ?? payer.phone, plan, payerName: known?.name ?? payer.payerName,
         receiptFile, withNfc: nfc && nfcQty > 0, nfcItems: Object.entries(basket).map(([design, qty]) => ({ design, qty })), categoryId: plan !== "personal" ? categoryId : null
       });
       setOrder(created);
@@ -782,9 +785,6 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
             </div>
             <PayWallets language={lang} amount={`${due} ${t.currency}`} />
             <form className="start-pay-form" onSubmit={(e) => void pay(e)}>
-              <label><span>{t.customer}</span><input className="free-input" required minLength={2} maxLength={100} value={payer.customerName} onChange={(e) => setPayer((p) => ({ ...p, customerName: e.target.value }))} /></label>
-              <label><span>{t.phoneLabel}</span><input className="free-input" required inputMode="tel" value={payer.phone} placeholder="+992" onChange={(e) => setPayer((p) => ({ ...p, phone: e.target.value }))} /></label>
-              <label><span>{t.payer}</span><input className="free-input" required minLength={2} maxLength={100} value={payer.payerName} placeholder={t.payerHint} onChange={(e) => setPayer((p) => ({ ...p, payerName: e.target.value }))} /></label>
               <label className={`start-receipt ${receiptFile ? "on" : ""}`}>
                 <Upload size={22} />
                 <b>{receiptFile ? receiptFile.name : t.receipt}</b>

@@ -58,17 +58,20 @@ export default function PaymentPage() {
   const [checkingExisting, setCheckingExisting] = useState(true);
   /** Payment is the last step: a personal plan needs a saved card first (the server checks it too). */
   const [needsCard, setNeedsCard] = useState(false);
+  /** Known name and phone: the form asks for them only when they are missing. */
+  const [payer, setPayer] = useState<{ name: string; phone: string } | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     setCheckingExisting(true);
     setError("");
-    Promise.all([paymentRepository.findCurrent(planKey, organizationId), organizationId ? true : paymentRepository.hasCard()])
-      .then(([existing, hasCard]) => {
+    Promise.all([paymentRepository.findCurrent(planKey, organizationId), organizationId ? true : paymentRepository.hasCard(), paymentRepository.payerDetails(organizationId).catch(() => null)])
+      .then(([existing, hasCard, details]) => {
         if (!active) return;
         setCreated(existing);
         setNeedsCard(!hasCard);
+        setPayer(details);
       })
       .catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : "Не удалось проверить статус оплаты.");
@@ -87,11 +90,11 @@ export default function PaymentPage() {
     const data = new FormData(event.currentTarget);
     try {
       setCreated(await paymentRepository.create({
-        customerName: String(data.get("customerName")),
-        phone: String(data.get("phone")),
+        customerName: payer?.name ?? String(data.get("customerName")),
+        phone: payer?.phone ?? String(data.get("phone")),
         plan: plan.name,
         planCode: planKey,
-        payerName: String(data.get("payerName")),
+        payerName: payer?.name ?? String(data.get("payerName")),
         receiptFile,
         organizationId
       }));
@@ -134,19 +137,19 @@ export default function PaymentPage() {
                 <span className="section-label">{c.manual}</span>
                 <h1>{c.title}</h1>
                 <p className="form-intro">{c.intro}</p>
-                <PayWallets language={language} amount={`${amountDue} ${c.currency}`} />
                 <div className="payment-details">
-                  {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
-                  <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
-                  <div><LockKeyhole size={21} /><span><small>{c.order}</small><strong>{language === "ru" ? "После отправки" : language === "tj" ? "Пас аз фиристодан" : "Assigned after submission"}</strong></span></div>
+                  <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount} · {plan.name}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
                 </div>
+                <PayWallets language={language} amount={`${amountDue} ${c.currency}`} />
+                {visa?.card && <div className="payment-details">
+                  <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>
+                </div>}
                 <form className="platform-form mt-7" onSubmit={submit}>
-                  <div className="form-grid">
+                  {!payer && <div className="form-grid">
                     <label><span>{c.customer}</span><input name="customerName" required minLength={2} maxLength={100} pattern="[\p{L}\p{M} .'-]{2,100}" /></label>
                     <label><span>{c.phone}</span><input name="phone" type="tel" inputMode="tel" required placeholder="+992" pattern="\+?[0-9 ()-]{9,20}" /></label>
                     <label><span>{c.payer}</span><input name="payerName" required minLength={2} maxLength={100} pattern="[\p{L}\p{M} .'-]{2,100}" /></label>
-                    <label><span>{c.selected}</span><input value={`${plan.name} — ${amountDue} ${c.currency}${renewing ? ` (${rn.badge})` : ""}`} readOnly /></label>
-                  </div>
+                  </div>}
                   <label className="receipt-upload">
                     <Upload size={23} />
                     <strong>{receiptName || c.upload}</strong>
