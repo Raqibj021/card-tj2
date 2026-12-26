@@ -6,9 +6,9 @@ import { WALLETS } from "../../lib/startRepository";
 import "./PayWallets.css";
 
 const words = {
-  ru: { pay: "Оплатить", alif: "Открыть Alif", copy: "Скопировать номер", copied: "Номер скопирован", failed: "Не удалось скопировать. Введите номер вручную.", hint: (sum?: string) => `DC Next откроется с готовым номером, останется ввести сумму${sum ? ` ${sum}` : ""}. Для Alif номер скопируется: вставьте его в приложении. Затем вернитесь сюда и прикрепите чек.` },
-  tj: { pay: "Пардохт", alif: "Кушодани Alif", copy: "Нусхаи рақам", copied: "Рақам нусха шуд", failed: "Нусха нашуд. Рақамро дастӣ ворид кунед.", hint: (sum?: string) => `DC Next бо рақами тайёр кушода мешавад, танҳо маблағро${sum ? ` (${sum})` : ""} ворид кунед. Барои Alif рақам нусха мешавад: онро дар барнома гузоред. Баъд ба ин ҷо баргашта, расидро замима кунед.` },
-  en: { pay: "Pay", alif: "Open Alif", copy: "Copy number", copied: "Number copied", failed: "Could not copy. Enter the number manually.", hint: (sum?: string) => `DC Next opens with the number filled in, you only enter the amount${sum ? ` ${sum}` : ""}. For Alif the number is copied: paste it in the app. Then come back here and attach the receipt.` }
+  ru: { pay: "Оплатить", open: "Открыть", copy: "Скопировать номер", copied: "Номер скопирован", failed: "Не удалось скопировать. Введите номер вручную.", hint: (sum?: string) => `В DC Next номер уже набран, введите сумму${sum ? ` ${sum}` : ""}. В Alif вставьте скопированный номер. Потом вернитесь и прикрепите чек.` },
+  tj: { pay: "Пардохт", open: "Кушодан", copy: "Нусхаи рақам", copied: "Рақам нусха шуд", failed: "Нусха нашуд. Рақамро дастӣ ворид кунед.", hint: (sum?: string) => `Дар DC Next рақам тайёр аст, маблағро${sum ? ` (${sum})` : ""} ворид кунед. Дар Alif рақами нусхашударо гузоред. Баъд баргашта, расидро замима кунед.` },
+  en: { pay: "Pay", open: "Open", copy: "Copy number", copied: "Number copied", failed: "Could not copy. Enter the number manually.", hint: (sum?: string) => `In DC Next the number is filled in, enter the amount${sum ? ` ${sum}` : ""}. In Alif paste the copied number. Then come back and attach the receipt.` }
 };
 
 /** Vizora's DC QR number: set by the administrator in Vizora Pay; the built-in number is used only if it cannot be read. */
@@ -43,20 +43,14 @@ export default function PayWallets({ language, amount }: { language: "ru" | "tj"
     <div className="pw">
       <div className="pw-list">
         <div className="pw-bank dc">
-          <a className="pw-open" href={dc ? dcNextPaymentUrl(dc) : undefined} aria-disabled={!dc}>
-            <span className="pw-logo"><img src="/banks/dc-bank.svg" alt="" /></span>
-            <strong>DC Next</strong>
-            <span className="pw-cta">{t.pay} <ArrowUpRight size={15} aria-hidden="true" /></span>
-          </a>
-          {dc && number("dc", dc)}
+          <span className="pw-logo"><img src="/banks/dc-bank.svg" alt="" /></span>
+          <span className="pw-id"><strong>DC Next</strong>{dc && number("dc", dc)}</span>
+          <a className="pw-open" href={dc ? dcNextPaymentUrl(dc) : undefined} aria-disabled={!dc} aria-label={`${t.pay} DC Next`}>{t.pay} <ArrowUpRight size={14} aria-hidden="true" /></a>
         </div>
         <div className="pw-bank alif">
-          <button type="button" className="pw-open" onClick={() => void openAlif()}>
-            <span className="pw-logo"><img src="/banks/alif.svg" alt="" /></span>
-            <strong>Alif Bank</strong>
-            <span className="pw-cta">{t.alif} <ArrowUpRight size={15} aria-hidden="true" /></span>
-          </button>
-          {number("alif", WALLETS.alif)}
+          <span className="pw-logo"><img src="/banks/alif.svg" alt="" /></span>
+          <span className="pw-id"><strong>Alif Bank</strong>{number("alif", WALLETS.alif)}</span>
+          <button type="button" className="pw-open" aria-label={`${t.open} Alif`} onClick={() => void openAlif()}>{t.open} <ArrowUpRight size={14} aria-hidden="true" /></button>
         </div>
       </div>
       {state && <p className="pw-note" role="status">{state === "failed" ? t.failed : t.copied}</p>}
