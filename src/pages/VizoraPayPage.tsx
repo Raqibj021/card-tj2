@@ -28,7 +28,7 @@ export default function VizoraPayPage(){
   <div className="vpl-text">
    <div className="vpl-brand-row"><Link to="/pay" className="vp-home-brand" aria-label="Vizora Pay"><VizoraPayBrand/></Link><Link to="/" className="vpl-back"><ArrowLeft size={16}/>{tr("На Vizora.tj","Ба Vizora.tj","To Vizora.tj")}</Link></div>
    <h1>{tr("Приложи. Оплати. Готово!","Телефонро гузор. Пардохт кун. Тайёр!","Tap. Pay. Done!")}</h1>
-   <p>{tr("NFC-таблички для магазинов, кафе и услуг. Деньги приходят сразу на ваш счёт.","Лавҳаҳои NFC барои мағоза, қаҳвахона ва хизматрасонӣ. Пул дарҳол ба ҳисоби шумо меояд.","NFC signs for shops, cafes and services. Money goes straight to your account.")}</p>
+   <p>{tr("NFC-таблички для оплаты по NFC и QR-коду в Душанбе и Таджикистане. Для магазинов, кафе и услуг: перевод на ваш счёт через DC Next или Alif Bank.","Лавҳаҳои NFC барои пардохт тавассути NFC ва QR-рамз дар Душанбе ва Тоҷикистон. Барои мағозаҳо, қаҳвахонаҳо ва хизматрасонӣ: интиқол ба ҳисоби шумо тавассути DC Next ё Alif Bank.","NFC and QR payment signs for shops, cafes and services in Dushanbe, Tajikistan. Receive transfers to your account via DC Next or Alif Bank.")}</p>
   </div>
   <div className="vpl-sign" ref={slot}><div ref={sign}><VizoraPayPlaque/></div></div>
   <ol className="vpl-steps">{steps.map(({icon:Icon,title})=><li key={title}><span><Icon size={20}/></span><b>{title}</b></li>)}</ol>
