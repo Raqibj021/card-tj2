@@ -63,6 +63,15 @@ export const paymentRepository = {
     return current ? fromDatabase(current as Record<string, unknown>) : null;
   },
 
+  /** Any failure counts as "has a card": the server makes the final check. */
+  hasCard: async () => {
+    if (!supabase) return true;
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return true;
+    const { data, error } = await supabase.from("cards").select("id").eq("owner_id", auth.user.id).limit(1);
+    return !!error || (data ?? []).length > 0;
+  },
+
   findPending: async (planCode: string, organizationId?: string) => {
     const current = await paymentRepository.findCurrent(planCode, organizationId);
     return current?.status === "payment_pending" || current?.status === "payment_review" ? current : null;

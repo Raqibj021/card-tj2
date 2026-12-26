@@ -13,7 +13,7 @@ export const newYearSeasonActive = () => Date.now() < Date.parse("2027-01-06T00:
 /** NFC card price by quantity — same rule as public.nfc_unit_price on the server. */
 export const nfcUnitPrice = (qty: number) => (qty >= 5 ? 38 : qty >= 3 ? 40 : 45);
 /** Where the money goes. Shown with copy buttons on the payment step. */
-export const WALLETS = { dc: "084785555", alif: "929213537" } as const;
+export const WALLETS = { dc: "9762000160439435", alif: "929213537" } as const;
 
 export interface StartCategory {
   id: string;

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Copy, Eye, EyeOff, Gift, MapPin, Phone, Share2, Upload, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Eye, EyeOff, Gift, MapPin, Phone, Share2, Upload, UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
 import { TelegramPhone } from "./TelegramMini";
@@ -19,7 +19,8 @@ import { supabase } from "../lib/supabase";
 import { createSlug } from "../lib/cardUtils";
 import { nfcCardDesigns } from "../lib/nfcCardCatalog";
 import { NewYearHero, NewYearSnow } from "../components/NewYearDecor";
-import { START_PRICES, NEW_YEAR_PROMO_PRICE, newYearPromoActive, nfcUnitPrice, WALLETS, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
+import PayWallets from "../components/pay/PayWallets";
+import { START_PRICES, NEW_YEAR_PROMO_PRICE, newYearPromoActive, nfcUnitPrice, guessCategorySlug, startRepository, type StartCard, type StartCategory, type StartOrder, type StartPlan, type StartState } from "../lib/startRepository";
 import "./FreeCardPage.css";
 
 type Lang = "tj" | "ru" | "en";
@@ -175,16 +176,6 @@ export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).m
 
 const DRAFT_KEY = "vizora.start.v1";
 const REF_KEY = "vizora.ref";
-const isMobile = () => typeof navigator !== "undefined" && /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-const isAndroid = () => typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
-/** Opens the wallet app: on Android through an intent that falls back to Play, on iPhone through the App Store page. */
-const walletLink = (app: "dc" | "alif") => {
-  const pkg = app === "dc" ? "tj.dc.next1" : "tj.alif.mobi";
-  const ios = app === "dc" ? "https://apps.apple.com/app/id1575124638" : "https://apps.apple.com/app/id1331374853";
-  if (isAndroid()) return `intent://#Intent;package=${pkg};S.browser_fallback_url=${encodeURIComponent(`https://play.google.com/store/apps/details?id=${pkg}`)};end`;
-  return ios;
-};
-const fmtWallet = (v: string) => v.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 const monthly = (price: number) => (Math.round((price / 12) * 10) / 10).toString().replace(".", ",");
 
 type Phase = "form" | "plans" | "pay" | "sent" | "exists";
@@ -252,7 +243,6 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   const [cardSlug, setCardSlug] = useState("");
   const [payer, setPayer] = useState({ customerName: "", phone: "", payerName: "" });
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
-  const [copiedNote, setCopiedNote] = useState(false);
 
   // Someone who is already signed in does not need the account step.
   const total = t.steps.length - (user ? 1 : 0);
@@ -550,12 +540,6 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
     else setResendLeft(60);
   };
 
-  const copyWallet = async (value: string) => {
-    try { await navigator.clipboard.writeText(value); } catch { /* clipboard unavailable: the number stays on screen */ }
-    setCopiedNote(true);
-    window.setTimeout(() => setCopiedNote(false), 5000);
-  };
-
   const pay = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!receiptFile || busy) return;
@@ -796,19 +780,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
               <strong>{due} {t.currency}</strong>
               <small>{planName(plan)} {price}{nfcSum ? ` + ${t.nfcShort} ${nfcQty} ${t.nfcPcs} ${nfcSum}` : ""}</small>
             </div>
-            <div className="start-wallets">
-              {([["dc", t.walletDc, WALLETS.dc, t.openDc], ["alif", t.walletAlif, WALLETS.alif, t.openAlif]] as const).map(([app, label, number, open]) => (
-                <div key={app} className={`start-wallet ${app}`}>
-                  <span className="start-bank-logo"><img src={app === "dc" ? "/banks/dc-bank.svg" : "/banks/alif.svg"} alt={app === "dc" ? "Dushanbe City Bank" : "Alif"} width={74} height={app === "dc" ? 32 : 36} /></span>
-                  <span className="start-wallet-id"><small>{label}</small><b>{fmtWallet(number)}</b></span>
-                  <div className={`start-wallet-actions${isMobile() ? "" : " solo"}`}>
-                    <button type="button" className="start-wallet-copy" aria-label={`${t.copy} ${number}`} title={t.copy} onClick={() => void copyWallet(number)}><Copy size={16} /> <span>{t.copy}</span></button>
-                    {isMobile() && <a className="start-wallet-open" href={walletLink(app)} onClick={() => void copyWallet(number)} rel="noreferrer">{open} <ArrowRight size={15} /></a>}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {copiedNote ? <div className="start-copied"><Check size={15} /> {t.copied}</div> : !isMobile() && <p className="free-note">{t.desktopHint}</p>}
+            <PayWallets language={lang} amount={`${due} ${t.currency}`} />
             <form className="start-pay-form" onSubmit={(e) => void pay(e)}>
               <label><span>{t.customer}</span><input className="free-input" required minLength={2} maxLength={100} value={payer.customerName} onChange={(e) => setPayer((p) => ({ ...p, customerName: e.target.value }))} /></label>
               <label><span>{t.phoneLabel}</span><input className="free-input" required inputMode="tel" value={payer.phone} placeholder="+992" onChange={(e) => setPayer((p) => ({ ...p, phone: e.target.value }))} /></label>

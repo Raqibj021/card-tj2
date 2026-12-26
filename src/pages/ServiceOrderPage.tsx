@@ -1,12 +1,13 @@
 import { inside } from "../lib/telegramMini";
-import { Check, Copy, Minus, Plus, ShoppingBag, Upload } from "lucide-react";
+import { Check, Minus, Plus, ShoppingBag, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import Footer from "../components/layout/Footer";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
 import { createServiceOrder, submitServicePayment, type OrderItem } from "../lib/commerceRepository";
-import { nfcUnitPrice, WALLETS } from "../lib/startRepository";
+import PayWallets from "../components/pay/PayWallets";
+import { nfcUnitPrice } from "../lib/startRepository";
 import "./ServiceOrderPay.css";
 
 const allServices = [
@@ -118,10 +119,7 @@ export default function ServiceOrderPage() {
               {payable && !done && <div className="svc-pay">
                 <h3>{pay.title}</h3>
                 <p>{pay.text}</p>
-                {([["DC Next", WALLETS.dc], ["Alif", WALLETS.alif]] as const).map(([name, num]) => (
-                  <div className="svc-wallet" key={name}><span><small>{name}</small><b>{num.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3")}</b></span>
-                    <button type="button" onClick={() => void navigator.clipboard?.writeText(num)}><Copy size={14} /> {pay.copy}</button></div>
-                ))}
+                <PayWallets language={language} amount={`${total} ${language === "ru" ? "сомони" : language === "tj" ? "сомонӣ" : "TJS"}`} />
                 <input value={payer} onChange={(e) => setPayer(e.target.value)} placeholder={pay.payer} maxLength={100} />
                 <label className={`svc-receipt${receipt ? " on" : ""}`}><Upload size={18} /><span>{receipt ? receipt.name : pay.receipt}</span>
                   <input type="file" accept="image/png,image/jpeg,application/pdf" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ""; setReceipt(f && f.size <= 5 * 1024 * 1024 ? f : null); }} /></label>

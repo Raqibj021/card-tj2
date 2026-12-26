@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import Footer from "../components/layout/Footer";
 import OrganizationApplicationStatus from "../components/OrganizationApplicationStatus";
+import PayWallets from "../components/pay/PayWallets";
 import { useApp } from "../context/AppContext";
 import {
   organizationRepository,
@@ -33,7 +34,7 @@ export default function OrganizationApplyPage() {
       consent: "Я подтверждаю достоверность данных и беру ответственность за добавляемых сотрудников и их визитки.",
       save: "Отправить заявку и чек", review: "Порядок рассмотрения",
       steps: ["Заполните достоверные данные", "Выберите тариф и оплатите", "Загрузите чек оплаты", "Администратор отдельно проверит оплату и организацию", "Два решения и комментарии придут в уведомления"],
-      paymentTitle: "Оплата выбранного тарифа", paymentText: "Переведите точную сумму через DC Bank или Alif Bank на номер 084785555, затем загрузите чек.", payer: "ФИО отправителя платежа *", payerHint: "Как указано в платеже", receipt: "Загрузить чек оплаты", formats: "JPG, PNG или PDF до 5 МБ", receiptRequired: "Загрузите чек оплаты.",
+      paymentTitle: "Оплата выбранного тарифа", paymentText: "Переведите точную сумму через DC Bank или Alif Bank, затем загрузите чек.", payer: "ФИО отправителя платежа *", payerHint: "Как указано в платеже", receipt: "Загрузить чек оплаты", formats: "JPG, PNG или PDF до 5 МБ", receiptRequired: "Загрузите чек оплаты.",
       protected: "Заявка не потеряется", private: "После повторного входа вы увидите её актуальный статус.",
       responsibility: "Ответственность организации", responsibilityText: "После одобрения уполномоченное лицо самостоятельно создаёт структуру и визитки сотрудников без повторной модерации платформой.",
       loadError: "Не удалось загрузить заявку."
@@ -49,7 +50,7 @@ export default function OrganizationApplyPage() {
       consent: "Дурустии маълумотро тасдиқ мекунам ва барои кормандон ва варақаҳои онҳо масъулият мегирам.",
       save: "Фиристодани дархост ва расид", review: "Тартиби баррасӣ",
       steps: ["Маълумоти дурустро пур кунед", "Тарофаро интихоб карда, пардохт кунед", "Расиди пардохтро бор кунед", "Администратор пардохт ва ташкилотро алоҳида месанҷад", "Ду қарор ва шарҳ ба огоҳиҳо меоянд"],
-      paymentTitle: "Пардохти тарофаи интихобшуда", paymentText: "Маблағи дақиқро тавассути DC Bank ё Alif Bank ба рақами 084785555 гузаронед ва расидро бор кунед.", payer: "Ному насаби фиристандаи пардохт *", payerHint: "Тавре ки дар пардохт навишта шудааст", receipt: "Бор кардани расиди пардохт", formats: "JPG, PNG ё PDF то 5 МБ", receiptRequired: "Расиди пардохтро бор кунед.",
+      paymentTitle: "Пардохти тарофаи интихобшуда", paymentText: "Маблағи дақиқро тавассути DC Bank ё Alif Bank гузаронед ва расидро бор кунед.", payer: "Ному насаби фиристандаи пардохт *", payerHint: "Тавре ки дар пардохт навишта шудааст", receipt: "Бор кардани расиди пардохт", formats: "JPG, PNG ё PDF то 5 МБ", receiptRequired: "Расиди пардохтро бор кунед.",
       protected: "Дархост гум намешавад", private: "Пас аз воридшавии дубора ҳолати ҷории он нишон дода мешавад.",
       responsibility: "Масъулияти ташкилот", responsibilityText: "Пас аз тасдиқ шахси ваколатдор сохтор ва варақаҳои кормандонро бе санҷиши такрории платформа месозад.",
       loadError: "Дархост бор карда нашуд."
@@ -65,7 +66,7 @@ export default function OrganizationApplyPage() {
       consent: "I confirm the information is accurate and accept responsibility for employees and their cards.",
       save: "Submit application and receipt", review: "Review process",
       steps: ["Enter accurate information", "Choose a plan and pay", "Upload the payment receipt", "The administrator reviews payment and organization separately", "Both decisions and comments appear in Notifications"],
-      paymentTitle: "Selected plan payment", paymentText: "Transfer the exact amount via DC Bank or Alif Bank to 084785555, then upload the receipt.", payer: "Payment sender’s full name *", payerHint: "As shown in the payment", receipt: "Upload payment receipt", formats: "JPG, PNG or PDF up to 5 MB", receiptRequired: "Upload the payment receipt.",
+      paymentTitle: "Selected plan payment", paymentText: "Transfer the exact amount via DC Bank or Alif Bank, then upload the receipt.", payer: "Payment sender’s full name *", payerHint: "As shown in the payment", receipt: "Upload payment receipt", formats: "JPG, PNG or PDF up to 5 MB", receiptRequired: "Upload the payment receipt.",
       protected: "Your application is retained", private: "Its current status remains available after you sign in again.",
       responsibility: "Organization responsibility", responsibilityText: "After approval, the authorized manager creates the structure and employee cards without another platform review.",
       loadError: "Could not load the application."
@@ -199,7 +200,7 @@ export default function OrganizationApplyPage() {
                   </fieldset>
                   <section className="inline-payment-guide">
                     <div><CreditCard size={22} /><div><strong>{copy.paymentTitle}</strong><p>{copy.paymentText}</p></div></div>
-                    <b>DC Bank / Alif Bank · 084785555</b>
+                    <PayWallets language={language} />
                     <label><span>{copy.payer}</span><input name="payerName" required minLength={2} maxLength={100} placeholder={copy.payerHint} /></label>
                     <label className="receipt-upload">
                       <Upload size={23} /><strong>{receiptName || copy.receipt}</strong><span>{copy.formats}</span>
@@ -221,7 +222,7 @@ export default function OrganizationApplyPage() {
                 <ol>{copy.steps.map((step, index) => <li key={step}><span>{index + 1}</span> {step}</li>)}</ol>
                 <div className="payment-note"><LockKeyhole size={18} /><div><strong>{copy.protected}</strong><span>{copy.private}</span></div></div>
                 <div className="payment-note"><ShieldCheck size={18} /><div><strong>{copy.responsibility}</strong><span>{copy.responsibilityText}</span></div></div>
-                <div className="payment-note"><CreditCard size={18} /><div><strong>DC Bank / Alif Bank</strong><span>084785555</span></div></div>
+                <div className="payment-note"><CreditCard size={18} /><div><strong>DC Next / Alif Bank</strong></div></div>
               </aside>
             </div>
           )}

@@ -343,7 +343,9 @@ class LocalStorageCardRepository implements CardRepository {
       this.unmarkRemoved(id);
       return {
         ok: false,
-        message: "Сервер не подтвердил удаление. Визитка сохранена — повторите попытку."
+        message: error.message.includes("card_in_payment_review")
+          ? "Оплата на проверке, поэтому визитку пока нельзя удалить. Дождитесь решения или измените её."
+          : "Сервер не подтвердил удаление. Визитка сохранена — повторите попытку."
       };
     }
 
