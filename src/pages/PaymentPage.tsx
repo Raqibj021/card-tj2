@@ -1,12 +1,12 @@
 import { CheckCircle2, Clock3, Copy, CreditCard, FileCheck2, LockKeyhole, ShieldCheck, Upload } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import Footer from "../components/layout/Footer";
 import { paymentRepository, type PaymentRequest } from "../lib/paymentRepository";
 import { useApp } from "../context/AppContext";
 import { siteSettings, formatCard, type VisaSettings } from "../lib/siteSettings";
 
-import { WALLETS } from "../lib/startRepository";
+import PayWallets from "../components/pay/PayWallets";
 import { supabase } from "../lib/supabase";
 export default function PaymentPage() {
   const { language } = useApp();
@@ -30,7 +30,6 @@ export default function PaymentPage() {
   const organizationId = params.get("organization") ?? undefined;
   const plan = plans[planKey] ?? plans.personal;
   const [created, setCreated] = useState<PaymentRequest | null>(null);
-  const [copied, setCopied] = useState("");
   const [visa, setVisa] = useState<VisaSettings | null>(null);
   const [visaCopied, setVisaCopied] = useState(false);
   useEffect(() => { void siteSettings.visa().then(setVisa).catch(() => setVisa(null)); }, []);
@@ -47,20 +46,29 @@ export default function PaymentPage() {
     tj: { badge: "Тамдид −20%", text: (d: string) => `Тарофаи шумо то ${d} эътибор дорад. Ҳозир бо тахфиф тамдид кунед — як сол ба муҳлати ҷорӣ илова мешавад.` },
     en: { badge: "Renewal −20%", text: (d: string) => `Your plan runs until ${d}. Renew now with a discount — a year is added to the current term.` }
   }[language];
+  const nc = {
+    ru: { title: "Сначала сохраните визитку", text: "Оплата — последний шаг. Заполните и сохраните визитку, после этого откроется оплата.", button: "Создать визитку" },
+    tj: { title: "Аввал визиткаро захира кунед", text: "Пардохт қадами охирин аст. Визиткаро пур ва захира кунед, баъд пардохт кушода мешавад.", button: "Сохтани визитка" },
+    en: { title: "Save your card first", text: "Payment is the last step. Fill in and save your card, then payment opens.", button: "Create a card" }
+  }[language];
   const vt = { ru: { title: "Оплата из-за рубежа — карта Visa", hint: "Переведите сумму в сомони или эквивалент в вашей валюте по курсу банка и загрузите чек ниже.", holder: "Получатель" }, tj: { title: "Пардохт аз хориҷа — корти Visa", hint: "Маблағро бо сомонӣ ё муодили он бо асъори худ гузаронед ва расидро дар поён бор кунед.", holder: "Гиранда" }, en: { title: "Paying from abroad — Visa card", hint: "Send the amount in somoni or the equivalent in your currency at your bank's rate, then upload the receipt below.", holder: "Recipient" } }[language];
   const [receiptName, setReceiptName] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkingExisting, setCheckingExisting] = useState(true);
+  /** Payment is the last step: a personal plan needs a saved card first (the server checks it too). */
+  const [needsCard, setNeedsCard] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     setCheckingExisting(true);
     setError("");
-    paymentRepository.findCurrent(planKey, organizationId)
-      .then((existing) => {
-        if (active) setCreated(existing);
+    Promise.all([paymentRepository.findCurrent(planKey, organizationId), organizationId ? true : paymentRepository.hasCard()])
+      .then(([existing, hasCard]) => {
+        if (!active) return;
+        setCreated(existing);
+        setNeedsCard(!hasCard);
       })
       .catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : "Не удалось проверить статус оплаты.");
@@ -114,15 +122,20 @@ export default function PaymentPage() {
                 <p>{created.status === "active" ? c.activatedText : c.acceptedText}</p>
                 <div>{created.status === "active" ? <ShieldCheck size={18} /> : <Clock3 size={18} />} {created.status === "active" ? c.activeStatus : c.waiting}</div>
               </div>
+            ) : needsCard ? (
+              <div className="payment-success">
+                <FileCheck2 size={54} />
+                <h1>{nc.title}</h1>
+                <p>{nc.text}</p>
+                <Link className="button button-primary button-large" to="/create">{nc.button}</Link>
+              </div>
             ) : (
               <>
                 <span className="section-label">{c.manual}</span>
                 <h1>{c.title}</h1>
                 <p className="form-intro">{c.intro}</p>
+                <PayWallets language={language} amount={`${amountDue} ${c.currency}`} />
                 <div className="payment-details">
-                  {([["DC Bank", WALLETS.dc, "/banks/dc-bank.svg"], ["Alif Bank", WALLETS.alif, "/banks/alif.svg"]] as const).map(([bank, number, logo]) => (
-                    <div key={bank}><span className="payment-bank-logo"><img src={logo} alt={bank} /></span><span><small>{bank}</small><strong>{number}</strong></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(number); setCopied(number); }}><Copy size={17} /> {copied === number ? c.copied : c.copy}</button></div>
-                  ))}
                   {visa?.card && <div className="payment-visa"><CreditCard size={21} /><span><small>{vt.title}{visa.bank ? ` · ${visa.bank}` : ""}</small><strong>{formatCard(visa.card)}</strong>{visa.holder && <small>{vt.holder}: {visa.holder}</small>}<small>{vt.hint}</small></span><button type="button" onClick={async () => { await navigator.clipboard.writeText(visa.card); setVisaCopied(true); }}><Copy size={17} /> {visaCopied ? c.copied : c.copy}</button></div>}
                   <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
                   <div><LockKeyhole size={21} /><span><small>{c.order}</small><strong>{language === "ru" ? "После отправки" : language === "tj" ? "Пас аз фиристодан" : "Assigned after submission"}</strong></span></div>
