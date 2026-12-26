@@ -6,6 +6,7 @@ import { paymentRepository, type PaymentRequest } from "../lib/paymentRepository
 import { useApp } from "../context/AppContext";
 import { siteSettings, formatCard, type VisaSettings } from "../lib/siteSettings";
 
+import { personalPrice } from "../lib/startRepository";
 import PayWallets from "../components/pay/PayWallets";
 import { supabase } from "../lib/supabase";
 export default function PaymentPage() {
@@ -16,7 +17,7 @@ export default function PaymentPage() {
     en: { planNames: ["Personal card", "Verified specialist", "Specialist PRO", "Organization Start", "Organization Business", "Organization Pro"], accepted: "Application received", acceptedText: "Your receipt and card were received. An administrator will review them together—there is no need to submit the card again.", activated: "Card published", activatedText: "The payment is confirmed, the plan is active, and the card is approved and published.", waiting: "Status: receipt and card under review", activeStatus: "Status: plan active", manual: "Single review", title: "Payment and card publication", intro: "Transfer the exact amount and upload the receipt. One review will activate the plan and publish the card.", copied: "Copied", copy: "Copy", amount: "Amount due", currency: "somoni", order: "Application number", customer: "Customer full name *", phone: "Phone *", payer: "Payment sender’s name *", selected: "Selected plan", upload: "Upload payment receipt", formats: "JPG, PNG or PDF up to 5 MB", submit: "Submit receipt and card", safe: "How it works", steps: ["Check your completed card", "Transfer the exact amount", "Upload the receipt", "Receive one application decision"], hours: "Within 3 hours", hoursText: "Receipt and card reviewed together", noPassword: "Never send your password", noPasswordText: "A manager will never ask for it" }
   }[language];
   const plans = {
-    personal: { name: c.planNames[0], amount: 20 },
+    personal: { name: c.planNames[0], amount: personalPrice() },
     specialist: { name: c.planNames[1], amount: 50 },
     pro: { name: c.planNames[2], amount: 100 },
     start: { name: c.planNames[3], amount: 200 },
@@ -138,7 +139,7 @@ export default function PaymentPage() {
                 <h1>{c.title}</h1>
                 <p className="form-intro">{c.intro}</p>
                 <div className="payment-details">
-                  <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount} · {plan.name}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
+                  <div className={renewing ? "payment-renewal" : undefined}><FileCheck2 size={21} /><span><small>{c.amount} · {plan.name}{renewing ? <em>{rn.badge}</em> : null}</small><strong>{renewing && <s>{renewal?.price ?? plan.amount}</s>}{amountDue} {c.currency}</strong>{renewing && renewal?.expiresAt && <small>{rn.text(new Date(renewal.expiresAt).toLocaleDateString("ru-RU"))}</small>}</span></div>
                 </div>
                 <PayWallets language={language} amount={`${amountDue} ${c.currency}`} />
                 {visa?.card && <div className="payment-details">

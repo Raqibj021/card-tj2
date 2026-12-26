@@ -46,6 +46,7 @@ import type { Lead } from "../lib/leadRepository";
 import { walletAdapter } from "../lib/wallet";
 import { contactClientId, createGoogleContact, downloadContactFile, googleContactUrl, loadContactAuthorization } from "../lib/contactSave";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
+import { newYearPromoActive, personalPrice } from "../lib/startRepository";
 import ReportCardButton from "../components/ReportCardButton";
 import { verificationRepository } from "../lib/verificationRepository";
 
@@ -557,9 +558,9 @@ export default function CardPage() {
                 <h2>{labels.payGateTitle}</h2>
                 <p>{labels.payGateText}</p>
                 <div className="paygate-plans">
-                  {(labels.payGatePlans as readonly (readonly [string, string, number])[]).map(([key, name, price]) => (
+                  {(labels.payGatePlans as readonly (readonly [string, string, number])[]).filter(([key]) => !newYearPromoActive() || key === "personal").map(([key, name, price]) => (
                     <Link key={key} to={`/payment?plan=${key}`} className={key === "specialist" ? "on" : ""}>
-                      <b>{name}</b><span>{price} {labels.payGatePer}</span>
+                      <b>{name}</b><span>{key === "personal" ? personalPrice() : price} {labels.payGatePer}</span>
                     </Link>
                   ))}
                 </div>

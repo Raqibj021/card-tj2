@@ -1,3 +1,4 @@
+import { personalPrice } from "../lib/startRepository";
 import { TelegramPhone } from "./TelegramMini";
 import {
   ArrowLeft,
@@ -985,7 +986,7 @@ export default function CreatePage() {
             <div className="form-section-title"><span><CreditCard size={19} /></span><div><h2>{language === "ru" ? "Выберите тариф" : language === "tj" ? "Тарофаро интихоб кунед" : "Choose a plan"}</h2><p>{language === "ru" ? "После сохранения откроется следующий нужный шаг" : language === "tj" ? "Пас аз нигоҳдорӣ қадами навбатӣ кушода мешавад" : "The correct next step opens after saving"}</p></div></div>
             <div className="builder-plan-grid">
               {promo?.eligible && !promo.hasEntitlement && promo.remaining > 0 && <button type="button" className={`builder-plan-card promo${selectedPlan === "promo" ? " active" : ""}`} onClick={() => setSelectedPlan("promo")}><Gift size={20} /><span><strong>{language === "ru" ? "Стартовая акция" : language === "tj" ? "Иқдоми оғоз" : "Launch offer"}</strong><small>{language === "ru" ? `Бесплатно на 1 год · осталось ${promo.remaining}` : language === "tj" ? `1 сол ройгон · ${promo.remaining} ҷой монд` : `Free for 1 year · ${promo.remaining} left`}</small></span><b>0</b></button>}
-              <button type="button" className={`builder-plan-card${selectedPlan === "personal" ? " active" : ""}`} onClick={() => setSelectedPlan("personal")}><ShieldCheck size={20} /><span><strong>{language === "ru" ? "Личная визитка" : language === "tj" ? "Варақаи шахсӣ" : "Personal card"}</strong><small>{language === "ru" ? "Оплата после сохранения" : language === "tj" ? "Пардохт пас аз нигоҳдорӣ" : "Payment after saving"}</small></span><b>20</b></button>
+              <button type="button" className={`builder-plan-card${selectedPlan === "personal" ? " active" : ""}`} onClick={() => setSelectedPlan("personal")}><ShieldCheck size={20} /><span><strong>{language === "ru" ? "Личная визитка" : language === "tj" ? "Варақаи шахсӣ" : "Personal card"}</strong><small>{language === "ru" ? "Оплата после сохранения" : language === "tj" ? "Пардохт пас аз нигоҳдорӣ" : "Payment after saving"}</small></span><b>{personalPrice()}</b></button>
             </div>
           </section>}
           {submitError && <div className="auth-message" role="alert">{submitError}</div>}

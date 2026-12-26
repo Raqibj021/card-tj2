@@ -193,9 +193,14 @@ const readDraft = (miniKey?: string): Draft | null => {
     return parsed && parsed.form ? parsed : null;
   } catch { return null; }
 };
+/** The chosen order survives a reload while the person is away in the bank app. */
+const PAY_KEY = "vizora.start.pay";
+type PayStep = { slug: string; plan: StartPlan; categoryId: string; nfc: boolean; basket: Record<string, number> };
+const readPayStep = (): PayStep | null => { try { return JSON.parse(sessionStorage.getItem(PAY_KEY) ?? "null") as PayStep | null; } catch { return null; } };
+const savePayStep = (value: PayStep | null) => { try { if (value) sessionStorage.setItem(PAY_KEY, JSON.stringify(value)); else sessionStorage.removeItem(PAY_KEY); } catch { /* storage unavailable */ } };
 const clearDraft = () => { try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ } };
 
-export default function FreeCardPage({ promo: promoPage = false, inTelegram = false }: { promo?: boolean; inTelegram?: boolean }) {
+export default function FreeCardPage({ inTelegram = false }: { promo?: boolean; inTelegram?: boolean }) {
   const navigate = useNavigate();
   const { language: lang, setLanguage: setLang } = useApp();
   const [params] = useSearchParams();
@@ -203,9 +208,9 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
   const { user, refreshSession } = useAuth();
   const miniKey = inTelegram && user ? DRAFT_KEY + "." + user.id : undefined;
   const [draft] = useState(() => readDraft(miniKey));
-  const [promoFlow, setPromoFlow] = useState(Boolean(draft?.promo));
   const festive = newYearPromoActive();
-  const promo = festive && (promoPage || promoFlow);
+  // Until 31 December the only offer is the personal card, also after a reload or sign-in.
+  const promo = festive;
   const [step, setStep] = useState(() => Math.min(draft?.step ?? -1, 6));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -397,6 +402,13 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
     }
     if (s.card) {
       setRejection(s.order?.status === "rejected" ? (s.order.rejection || " ") : "");
+      const saved = readPayStep();
+      if (saved?.slug === s.card.slug && s.order?.status !== "rejected") {
+        setPlan(festive ? "personal" : saved.plan);
+        setCategoryId(saved.categoryId); setNfc(saved.nfc); setBasket(saved.basket);
+        setPhase("pay");
+        return;
+      }
       setPhase("plans");
     }
   };
@@ -555,6 +567,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
       });
       setOrder(created);
       setReceiptFile(null);
+      savePayStep(null);
       setPhase("sent");
       startRepository.track("sent");
     } catch (e) {
@@ -690,7 +703,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
           <div className={`free-panel start-plans${promo ? " ny-promo" : ""}`} ref={panelRef}>
             <span className="free-badge"><Check size={15} /> {t.readyBadge}</span>
             <h1>{t.readyTitle}</h1>
-            <p className="free-hint">{t.readyText}</p>
+            <p className="free-hint">{promo ? { ru: "Осталось оплатить. После проверки визитка откроется для всех.", tj: "Танҳо пардохт монд. Пас аз санҷиш визитка барои ҳама кушода мешавад.", en: "Only the payment is left. After the check the card opens for everyone." }[lang] : t.readyText}</p>
             {rejection && <div className="free-error">{t.rejected}{rejection.trim() ? `: ${rejection.trim()}` : ""}</div>}
             <div className="start-plan-list" role="radiogroup">
               {(promo ? (["personal"] as const) : (["personal", "specialist", "pro"] as const)).map((p) => (
@@ -770,7 +783,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
               <button type="button" className={`free-btn ${plan !== "personal" && !categoryId ? "dim" : ""}`} onClick={() => {
                 if (plan !== "personal" && !categoryId) { setError(t.errors.category_required); return; }
                 if (nfc && nfcQty === 0) { setError(t.errors.nfc_empty); return; }
-                setError(""); setPhase("pay");
+                setError(""); savePayStep({ slug: cardSlug, plan, categoryId, nfc, basket }); setPhase("pay");
               }}>{t.toPay} <ArrowRight size={18} /></button>
             </div>
           </div>
@@ -799,7 +812,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
               </label>
               {error && <div className="free-error" role="alert">{error}</div>}
               <div className="free-actions">
-                <button type="button" className="free-ghost" onClick={() => { setError(""); setPhase("plans"); }}><ArrowLeft size={18} /> {t.back}</button>
+                <button type="button" className="free-ghost" onClick={() => { setError(""); savePayStep(null); setPhase("plans"); }}><ArrowLeft size={18} /> {t.back}</button>
                 <button type="submit" className={`free-btn ${receiptFile ? "" : "dim"}`} disabled={busy || !receiptFile}>{busy ? t.sending : t.submitPay} <ArrowRight size={18} /></button>
               </div>
             </form>
@@ -836,7 +849,7 @@ export default function FreeCardPage({ promo: promoPage = false, inTelegram = fa
         ) : step < 0 ? (
           <div className="start-action">
             {festive ? (
-              <button type="button" className="ny-promo-btn" onClick={() => { setPromoFlow(true); setStep(0); }}>
+              <button type="button" className="ny-promo-btn" onClick={() => setStep(0)}>
                 <NewYearHero />
                 <span>
                   <b>{t.promoAction}</b>
