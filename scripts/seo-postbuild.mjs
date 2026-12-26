@@ -257,6 +257,9 @@ for (const page of pages) {
   html = replaceOnce(html, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`, "og:title");
   html = replaceOnce(html, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${description}" />`, "og:description");
   if (page.h1) html = withStaticContent(html, page.h1, page.description, page.extraHtml);
+  if (page.url === "/pay/") {
+    html = html.replace('href="/vizora.webmanifest"', 'href="/pay/manifest.webmanifest"').replace('href="/icons/vizora-192.png"', 'href="/pay/icons/pay-192.png"');
+  }
   if (page.index === false) {
     html = replaceOnce(html, /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/, `<meta name="robots" content="noindex, follow" />`, "robots meta");
   }

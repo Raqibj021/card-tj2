@@ -1,0 +1,25 @@
+{
+  "id": "/pay/",
+  "name": "Vizora Pay",
+  "short_name": "Vizora Pay",
+  "description": "NFC и QR-оплата в Таджикистане",
+  "start_url": "/pay/",
+  "scope": "/pay/",
+  "display": "standalone",
+  "background_color": "#08285a",
+  "theme_color": "#08285a",
+  "icons": [
+    {
+      "src": "/pay/icons/pay-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pay/icons/pay-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

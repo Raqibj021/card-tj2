@@ -76,6 +76,11 @@ jobs:
             esac
           done < "$previous/assets.txt"
 
+      - name: Generate Vizora Pay app icons
+        run: |
+          python -m pip install Pillow
+          python scripts/pay-app-icons.py dist
+
       - name: Generate real pages and sitemap for search engines
         run: node scripts/seo-postbuild.mjs dist
 

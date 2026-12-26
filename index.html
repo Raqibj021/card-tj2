@@ -71,6 +71,20 @@
     </style>
     <link rel="manifest" href="/vizora.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/vizora-192.png" />
+    <script>
+      (function () {
+        if (!/^\/pay\/?$/.test(location.pathname)) return;
+        document.querySelector('link[rel="manifest"]').href = "/pay/manifest.webmanifest";
+        document.querySelector('link[rel="apple-touch-icon"]').href = "/pay/icons/pay-192.png";
+        document.querySelector('link[rel="icon"]').href = "/pay/icons/pay-192.png";
+      })();
+      window.addEventListener("beforeinstallprompt", function (event) {
+        if (!/^\/pay\/?$/.test(location.pathname)) return;
+        event.preventDefault();
+        window.__vizoraPayInstall = event;
+        window.dispatchEvent(new Event("vizora-pay-install-ready"));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
