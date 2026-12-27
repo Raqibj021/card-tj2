@@ -482,3 +482,13 @@
 .apay-compact-admin .apay-preview-actions>button:not(.apay-copy-shop),.apay-compact-admin .apay-preview-actions>a{background:#ffffff16;border:1px solid #ffffff45;color:#fff}
 .apay-compact-admin .apay-preview-actions>.apay-copy-shop{background:#fff;color:#124b91;border:1px solid #fff;box-shadow:0 3px 9px #071e4933}
 @media(max-width:620px){.apay-compact-admin .apay-preview-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.apay-compact-admin .apay-preview-actions>button:last-child:nth-child(3){min-height:32px;background:#ffffff0d}.apay-compact-admin .apay-brand-business img{max-width:100px;height:18px}}
+
+/* Merchant identity and status belong together in the preview header. */
+.apay-compact-admin .apay-brand-business{flex-wrap:nowrap;align-items:center;gap:7px}
+.apay-compact-admin .apay-header-merchant{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.apay-compact-admin .apay-header-merchant .apay-selected-logo{flex:0 0 32px;width:32px;height:32px;overflow:hidden}
+.apay-compact-admin .apay-header-merchant .apay-selected-logo img{width:100%;height:100%;max-width:none;object-fit:contain}
+.apay-compact-admin .apay-header-merchant-text{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.apay-compact-admin .apay-header-merchant-text strong{flex:none;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.apay-compact-admin .apay-header-merchant-text .apay-preview-status{font-size:9px;margin-top:3px;white-space:normal}
+@media(max-width:420px){.apay-compact-admin .apay-preview-title{flex-wrap:wrap;gap:4px}.apay-compact-admin .apay-brand-business{flex:1 1 100%}.apay-compact-admin .apay-preview-title h2{max-width:none;margin-left:auto;font-size:10px}.apay-compact-admin .apay-header-merchant .apay-selected-logo{flex-basis:30px;width:30px;height:30px}}
