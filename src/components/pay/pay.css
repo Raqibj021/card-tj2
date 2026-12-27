@@ -469,3 +469,16 @@
 .apay-compact-admin .apay-find>*{height:36px;width:100%;font-size:13px;padding:0 8px}
 .apay-compact-admin .apay-empty{padding:14px 8px;font-size:13px}
 @media(max-width:620px){.apay.apay-compact-admin{padding:6px}.apay-compact-admin .apay-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.apay-compact-admin .apay-shop-picker{padding:9px;gap:6px}.apay-compact-admin .apay-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.apay-compact-admin .apay-preview-actions>button:only-child,.apay-compact-admin .apay-preview-actions>a:only-child{grid-column:1/-1}.apay-compact-admin .apay-preview-actions>button:last-child:nth-child(3){grid-column:1/-1}.apay-compact-admin .apay-preview-actions>*{min-height:34px}}
+
+/* Refined admin customer preview */
+.apay-compact-admin .apay-preview-title{align-items:center;gap:8px}
+.apay-compact-admin .apay-brand-business{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
+.apay-compact-admin .apay-brand-business img{height:20px;width:auto;max-width:115px;object-fit:contain}
+.apay-compact-admin .apay-brand-business strong{font-size:13px;line-height:1.2;overflow-wrap:anywhere;min-width:0;flex:1 1 80px}
+.apay-compact-admin .apay-preview-title h2{font-size:10px;opacity:.85;max-width:75px;flex:none}
+.apay-compact-admin .apay-selected-shop{align-items:center}
+.apay-compact-admin .apay-preview-actions>*{border-radius:10px;min-height:36px;font-weight:650;transition:background .15s,transform .15s;box-shadow:0 2px 5px #061d4920}
+.apay-compact-admin .apay-preview-actions>*:active{transform:scale(.98)}
+.apay-compact-admin .apay-preview-actions>button:not(.apay-copy-shop),.apay-compact-admin .apay-preview-actions>a{background:#ffffff16;border:1px solid #ffffff45;color:#fff}
+.apay-compact-admin .apay-preview-actions>.apay-copy-shop{background:#fff;color:#124b91;border:1px solid #fff;box-shadow:0 3px 9px #071e4933}
+@media(max-width:620px){.apay-compact-admin .apay-preview-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.apay-compact-admin .apay-preview-actions>button:last-child:nth-child(3){min-height:32px;background:#ffffff0d}.apay-compact-admin .apay-brand-business img{max-width:100px;height:18px}}
