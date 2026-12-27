@@ -492,3 +492,9 @@
 .apay-compact-admin .apay-header-merchant-text strong{flex:none;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 .apay-compact-admin .apay-header-merchant-text .apay-preview-status{font-size:9px;margin-top:3px;white-space:normal}
 @media(max-width:420px){.apay-compact-admin .apay-preview-title{flex-wrap:wrap;gap:4px}.apay-compact-admin .apay-brand-business{flex:1 1 100%}.apay-compact-admin .apay-preview-title h2{max-width:none;margin-left:auto;font-size:10px}.apay-compact-admin .apay-header-merchant .apay-selected-logo{flex-basis:30px;width:30px;height:30px}}
+
+/* Keep all preview header elements on one horizontal row, including mobile. */
+.apay-compact-admin .apay-preview-title{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+.apay-compact-admin .apay-brand-business{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:6px}
+.apay-compact-admin .apay-preview-title h2{flex:0 0 auto;max-width:64px;margin:0;font-size:10px;line-height:1.15;text-align:right}
+@media(max-width:420px){.apay-compact-admin .apay-preview-title{flex-wrap:nowrap;gap:5px}.apay-compact-admin .apay-brand-business{flex:1 1 0;gap:5px}.apay-compact-admin .apay-brand-business>img{max-width:86px;height:auto;flex-shrink:1}.apay-compact-admin .apay-header-merchant{gap:4px}.apay-compact-admin .apay-header-merchant .apay-selected-logo{flex-basis:26px;width:26px;height:26px}.apay-compact-admin .apay-header-merchant-text strong{font-size:11px}.apay-compact-admin .apay-header-merchant-text .apay-preview-status{font-size:8px}.apay-compact-admin .apay-preview-title h2{max-width:58px;font-size:9px}}
