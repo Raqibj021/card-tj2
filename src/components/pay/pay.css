@@ -440,3 +440,32 @@
 .vp-home-brand img{max-width:100%;height:28px;width:auto;object-fit:contain}
 .vpm-top .vp-home-brand{max-width:48%}.vpm-top .vp-home-brand img{height:24px}.vpt-top .vp-home-brand{max-width:55%}.vpt-footer-brand .vp-home-brand img{height:19px}
 .vpm-edit-link{justify-content:center}.vpl-back{white-space:nowrap}.vpl-brand-row .vp-home-brand{max-width:58%}
+
+/* Admin Pay: compact, predictable mobile workspace. Other Pay screens are unaffected. */
+.apay.apay-compact-admin{gap:7px;padding:8px;min-width:0}
+.apay-compact-admin .apay-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible}
+.apay-compact-admin .apay-tabs button{min-width:0;justify-content:center;min-height:34px;padding:4px 6px;gap:4px;font-size:12px;line-height:1.15;text-align:center;white-space:normal}
+.apay-compact-admin .apay-shop-picker{gap:7px;padding:10px 12px;border-radius:13px}
+.apay-compact-admin .apay-preview-title{flex-wrap:nowrap;gap:8px;min-width:0}
+.apay-compact-admin .apay-preview-title>img{height:20px;max-width:47%;object-fit:contain;object-position:left center}
+.apay-compact-admin .apay-preview-title h2{font-size:14px;line-height:1.2;text-align:right}
+.apay-compact-admin .apay-picker-label{gap:3px;font-size:11px}
+.apay-compact-admin .apay-picker-label select{height:36px;font-size:12px;padding:0 8px;border-radius:8px;text-overflow:ellipsis}
+.apay-compact-admin .apay-selected-shop{gap:6px 8px}
+.apay-compact-admin .apay-selected-logo{width:34px;height:34px;border-radius:9px}
+.apay-compact-admin .apay-selected-shop strong{font-size:14px;line-height:1.2}
+.apay-compact-admin .apay-preview-status{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 6px;border-radius:5px;font-size:10px;line-height:1.2;background:#ffffff18;color:#fbdc94}
+.apay-compact-admin .apay-preview-status.is-live{color:#b9f8dc;background:#14b88328}
+.apay-compact-admin .apay-preview-status i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.apay-compact-admin .apay-preview-icons{gap:4px}
+.apay-compact-admin .apay-preview-icons:empty{display:none}
+.apay-compact-admin .apay-preview-icons>span{gap:4px;padding:3px 6px;border-radius:7px;font-size:10.5px}
+.apay-compact-admin .apay-selected-url{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;padding:5px 8px;font-size:11px;border-radius:7px}
+.apay-compact-admin .apay-preview-actions{width:auto;display:flex;flex-wrap:wrap;gap:4px}
+.apay-compact-admin .apay-preview-actions>*{flex:1 1 auto;min-width:0;min-height:36px;padding:4px 7px;gap:4px;border-radius:8px;font-size:11px;white-space:nowrap}
+.apay-compact-admin .apay-preview-actions>* svg{flex:none;width:15px;height:15px}
+.apay-compact-admin .apay-preview-actions>.apay-copy-shop{order:-1}
+.apay-compact-admin .apay-find{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:5px}
+.apay-compact-admin .apay-find>*{height:36px;width:100%;font-size:13px;padding:0 8px}
+.apay-compact-admin .apay-empty{padding:14px 8px;font-size:13px}
+@media(max-width:620px){.apay.apay-compact-admin{padding:6px}.apay-compact-admin .apay-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.apay-compact-admin .apay-shop-picker{padding:9px;gap:6px}.apay-compact-admin .apay-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.apay-compact-admin .apay-preview-actions>button:only-child,.apay-compact-admin .apay-preview-actions>a:only-child{grid-column:1/-1}.apay-compact-admin .apay-preview-actions>button:last-child:nth-child(3){grid-column:1/-1}.apay-compact-admin .apay-preview-actions>*{min-height:34px}}
