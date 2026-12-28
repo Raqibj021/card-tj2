@@ -74,6 +74,8 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   const destination =
     loginDestination(location.state?.from, isRegister ? (showLaunchOffer ? "/create" : "/start") : "/dashboard");
 
+  const payAuth = destination.startsWith("/pay/");
+  const payIntro = language==="ru"?"Войдите или создайте аккаунт для управления магазинами и NFC-табличками.":language==="tj"?"Барои идораи мағозаҳо ва лавҳаҳои NFC ворид ё сабт шавед.":"Sign in or create an account to manage your shops and NFC signs.";
   useEffect(() => {
     if (!loading && user) navigate(destination, { replace: true });
   }, [destination, loading, navigate, user]);
@@ -85,13 +87,13 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
   }, [resendCooldown]);
 
   useEffect(() => {
-    if (!isRegister) return;
+    if (!isRegister || payAuth) return;
     let active = true;
     void promoRepository.status()
       .then((status) => { if (active) setShowLaunchOffer(status.remaining > 0); })
       .catch(() => { if (active) setShowLaunchOffer(false); });
     return () => { active = false; };
-  }, [isRegister]);
+  }, [isRegister, payAuth]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -153,10 +155,10 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
       <section className="auth-side">
         <div className="auth-topbar"><Link to="/" aria-label="Vizora"><BrandLogo light /></Link><Language value={language} setValue={setLanguage} /></div>
         <div className="user-auth-hero">
-          <img src="/start/demo-card.webp" alt="" width="640" height="414" />
-          <h1>{isRegister ? text.registerHero : text.loginHero}</h1>
-          <p>{text.heroText}</p>
-          {isRegister && showLaunchOffer && <div className="auth-gift"><Gift size={22} /><div><strong>{text.launch}</strong><span>{text.launchText}</span></div></div>}
+          {!payAuth && <img src="/start/demo-card.webp" alt="" width="640" height="414" />}
+          <h1>{payAuth ? "Vizora Pay" : isRegister ? text.registerHero : text.loginHero}</h1>
+          <p>{payAuth ? payIntro : text.heroText}</p>
+          {isRegister && !payAuth && showLaunchOffer && <div className="auth-gift"><Gift size={22} /><div><strong>{text.launch}</strong><span>{text.launchText}</span></div></div>}
         </div>
         <small>© {new Date().getFullYear()} Vizora.tj</small>
       </section>
@@ -164,7 +166,7 @@ export default function UserAuthPage({ mode }: { mode: "login" | "register" }) {
         <div className="auth-mobile-topbar"><Link to="/" className="auth-mobile-logo"><BrandLogo /></Link><Language value={language} setValue={setLanguage} /></div>
         <div className="auth-form-card" key={mode}>
           <h2>{pendingEmail ? text.codeTitle : isRegister ? text.register : text.login}</h2>
-          <p>{pendingEmail ? <>{text.codeText} <strong>{pendingEmail}</strong></> : isRegister ? text.registerIntro : text.loginIntro}</p>
+          <p>{pendingEmail ? <>{text.codeText} <strong>{pendingEmail}</strong></> : payAuth ? payIntro : isRegister ? text.registerIntro : text.loginIntro}</p>
           {!pendingEmail && <SocialAuthButtons language={language} next={destination} only={["google", "telegram"]} />}
           {pendingEmail ? (
             <form className="platform-form auth-code-form" onSubmit={verify}>

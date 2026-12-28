@@ -90,7 +90,7 @@ export default function AdminPage() {
             <Link to={to} key={to} className={count ? "has" : ""}>
               <span className={`ah-ico ${tone}`}><Icon size={16} /></span>
               <strong>{title}</strong>
-              <b>{count}</b>
+              {count>0&&<b className="ah-attention-badge">{count}</b>}
               <ChevronRight size={15} />
             </Link>
           ))}

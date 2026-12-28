@@ -242,3 +242,5 @@
 .pp-list li>button.pp-mark{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;margin-right:10px;border:1.5px solid #d6e2ef;border-radius:50%;background:#fff;color:#c0cad6;text-align:center}.pp-list li>button.pp-mark.on{background:#16a36a;border-color:#16a36a;color:#fff}
 .pp-video{display:grid;gap:8px;padding:12px;border:1px solid #e3eaf3;border-radius:12px;background:#fff}.pp-video>b{font-size:13px;color:#0f2238}.pp-video small{color:#6b7c92;font-size:11px}.pp-video video{width:100%;max-width:260px;justify-self:center;border-radius:12px;background:#000}
 .pp-list li>button.pp-mark svg{display:block;margin:auto}
+
+.ah-actions a{position:relative;min-width:0;overflow:visible}.ah-actions a strong{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none}.ah-actions a .ah-attention-badge{position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;padding:0 4px;background:#dc2626!important;color:white!important;border:2px solid white;border-radius:999px;display:grid;place-items:center;line-height:1;font-size:10px;box-sizing:content-box;z-index:1}.ah-actions a>svg{margin-left:auto;flex-shrink:0}
