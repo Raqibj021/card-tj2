@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady, signOpens, signPrice } from "../src/lib/vizoraPay.ts";
+import { dcNextOpenUrl, dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady, signOpens, signPrice } from "../src/lib/vizoraPay.ts";
 
 test("DC Next QR URL contains the supplied receiver without changing its digits",()=>{
  const url=new URL(dcNextPaymentUrl("9762000086987848"));
@@ -33,4 +33,13 @@ test("sign price grows with the number of banks",()=>{
 });
 test("one bank opens at once, anything more opens the shop page",()=>{
  assert.deepEqual([signOpens(0,0),signOpens(1,0),signOpens(2,0),signOpens(1,1),signOpens(0,1)],["empty","bank","page","page","page"]);
+});
+
+test("DC calls the app on Android and keeps the web page elsewhere",()=>{
+ const id="9762000086987848",page=dcNextPaymentUrl(id);
+ assert.equal(dcNextOpenUrl(id,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"),page);
+ const link=dcNextOpenUrl(id,"Mozilla/5.0 (Linux; Android 15) EdgA/130");
+ assert.ok(link.startsWith(`intent://dcwallet/?a=${id}&s=&c=&f1=133&f2=&f3=#Intent;scheme=app;package=tj.dc.next1;`));
+ assert.equal(decodeURIComponent(link.match(/S\.browser_fallback_url=([^;]+);end$/)[1]),page);
+ assert.throws(()=>dcNextOpenUrl("123","Android"));
 });

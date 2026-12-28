@@ -3,11 +3,14 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowUpRight, BadgeCheck, Contact, Copy, Check, Instagram, SearchX, Star, ShieldCheck, WifiOff, Send, Nfc, Store } from "lucide-react";
 import BankLogo from "../components/pay/BankLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
-import { PAY_BANKS, payRepository, paymentUrl, type PublicPayRegister } from "../lib/payRepository";
-import { ALIF_PAY_URL, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
+import { PAY_BANKS, payRepository, paymentUrl as pageUrl, type PublicPayRegister } from "../lib/payRepository";
+import { ALIF_PAY_URL, dcNextOpenUrl, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import "../components/pay/pay.css";
+
+/** DC opens in the app on Android; other banks keep their usual link. */
+const paymentUrl=(bank:string,recipient:string)=>{const page=pageUrl(bank,recipient);return page&&bank==="dc"?dcNextOpenUrl(recipient,navigator.userAgent):page;};
 
 /** Opens when a buyer touches an NFC sign or scans its QR. Stands alone: no site menu, one job — pay. */
 export default function VizoraPayPublicPage(){
