@@ -9,6 +9,18 @@ export function dcNextPaymentUrl(recipient: string): string {
   return url.toString();
 }
 
+/**
+ * What a buyer's phone should open for DC. On Android it calls the DC Next app itself, using the same
+ * app://dcwallet command that DC's own page uses, so pay.dc.tj is skipped. Without the app the browser
+ * falls back to the normal DC page. Every other device gets that page directly.
+ */
+export function dcNextOpenUrl(recipient: string, userAgent: string): string {
+  const page = dcNextPaymentUrl(recipient);
+  if (!/Android/i.test(userAgent)) return page;
+  const query = new URLSearchParams({ a: recipient.trim(), s: "", c: "", f1: "133", f2: "", f3: "" });
+  return `intent://dcwallet/?${query}#Intent;scheme=app;package=tj.dc.next1;S.browser_fallback_url=${encodeURIComponent(page)};end`;
+}
+
 /** Opens the Alif app. Alif has no link with a filled-in number, so the number is copied first. */
 export const ALIF_PAY_URL = "https://go.alif.mobi/yFVj/alifPay";
 
