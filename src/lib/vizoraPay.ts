@@ -40,10 +40,10 @@ export function signOpens(banks: number, services: number): "empty" | "bank" | "
 
 /** Digits only; for Alif also drops the country code. */
 export function normalizeRecipient(bank: string, value: string): string {
-  if (bank === "dc") return value.replace(/\D/g, "").slice(0, 16);
+  if (bank === "dc") return value.replace(/[\s()-]/g, "");
   if (bank === "alif") {
-    const digits = value.replace(/\D/g, "");
-    return (digits.length > 9 ? digits.replace(/^(00)?992/, "") : digits).slice(0, 9);
+    const digits = value.replace(/[\s()+-]/g, "");
+    return digits.length > 9 ? digits.replace(/^(00)?992(?=\d{9}$)/, "") : digits;
   }
   return value.trim();
 }
@@ -60,3 +60,4 @@ export function formatRecipient(bank: string, value: string): string {
   if (bank === "alif") return [value.slice(0, 3), value.slice(3, 5), value.slice(5, 7), value.slice(7)].filter(Boolean).join(" ");
   return value;
 }
+

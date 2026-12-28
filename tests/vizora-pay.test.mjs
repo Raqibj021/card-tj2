@@ -43,3 +43,11 @@ test("DC calls the app on Android and keeps the web page elsewhere",()=>{
  assert.equal(decodeURIComponent(link.match(/S\.browser_fallback_url=([^;]+);end$/)[1]),page);
  assert.throws(()=>dcNextOpenUrl("123","Android"));
 });
+
+
+test("overlong or malformed recipient IDs are not silently truncated",()=>{
+ assert.equal(recipientReady("dc",normalizeRecipient("dc","12345678901234567")),false);
+ assert.equal(recipientReady("dc",normalizeRecipient("dc","123456789012345a")),false);
+ assert.equal(recipientReady("alif",normalizeRecipient("alif","9001122334")),false);
+ assert.equal(recipientReady("alif",normalizeRecipient("alif","+992 900 11 22 33")),true);
+});

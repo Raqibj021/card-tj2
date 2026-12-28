@@ -26,8 +26,10 @@ export type Merchant = {id:string;owner_id:string;name:string;description:string
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;addon_recipient?:string|null;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;dc_qr_path:string|null;design_path?:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;addon_recipient?:string|null;addon_url?:string|null;addon_wallet_id?:string|null;addon_previous_recipient?:string|null;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;dc_qr_path:string|null;design_path?:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
 export type PayKind="stand"|"sticker"|"card"|"custom";
+export const isPayAddon=(kind:string)=>["bank","bank_edit","service_card","service_reviews"].includes(kind);
+export const PAY_ADDON_PRICE=30;
 export type PayOrderItem={kind:PayKind;quantity:number};
 /** Orders made before several types were possible carry only kind + quantity. */
 export const orderItems=(o:PayOrder):PayOrderItem[]=>o.items?.length?o.items:[{kind:o.kind as PayKind,quantity:o.quantity}];
@@ -77,6 +79,8 @@ export const payRepository={
    mutate<Wallet>("pay_wallets","insert",{register_id,bank_code,recipient,sort_order});
  },
  requestBank:async(registerId:string,bank:string,recipient:string):Promise<string>=>{const value=normalizeRecipient(bank,recipient);if(!recipientReady(bank,value))throw new Error("Проверьте реквизиты банка");const {data,error}=await client().rpc("pay_request_bank",{p_register:registerId,p_bank:bank,p_recipient:value});if(error)throw new Error(error.message);return String(data);},
+ requestService:async(registerId:string,kind:"service_card"|"service_reviews",url:string):Promise<string>=>{const {data,error}=await client().rpc("pay_request_service",{p_register:registerId,p_kind:kind,p_url:url.trim()});if(error)throw new Error(error.message);return String(data);},
+ requestRecipientEdit:async(wallet:Wallet,recipient:string):Promise<string>=>{const value=normalizeRecipient(wallet.bank_code,recipient);if(!recipientReady(wallet.bank_code,value))throw new Error("Проверьте реквизиты банка");const {data,error}=await client().rpc("pay_request_recipient_edit",{p_wallet:wallet.id,p_recipient:value});if(error)throw new Error(error.message);return String(data);},
  deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
  checkoutDc:async():Promise<string|null>=>{const {data,error}=await client().rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"&&/^\d{16}$/.test(data)?data:null;},
  getMerchantLogo:async(id:string):Promise<string|null>=>{const {data,error}=await client().rpc("pay_get_merchant_logo",{p_merchant_id:id});if(error)throw error;return typeof data==="string"?data:null;},
@@ -114,7 +118,7 @@ export const payAdminRepository={
  setBankEnabled:async(code:string,enabled:boolean)=>{const {error}=await client(true).rpc("pay_admin_set_bank_enabled",{p_code:code,p_enabled:enabled});if(error)throw error;},
  /** One order brings its own business and register, so together they count once. */
  pendingCount:async()=>{
-  const {count,error}=await client(true).from("pay_orders").select("id",{count:"exact",head:true}).eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null)");if(error)throw error;return count??0;
+  const {count,error}=await client(true).from("pay_orders").select("id",{count:"exact",head:true}).eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null),kind.eq.bank_edit");if(error)throw error;return count??0;
  },
  checkoutDc:async():Promise<string|null>=>{const {data,error}=await client(true).rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"?data:null;},
  setCheckoutDc:async(value:string)=>{const {error}=await client(true).rpc("pay_admin_set_checkout_dc",{p_recipient:value});if(error)throw error;},
@@ -123,7 +127,7 @@ export const payAdminRepository={
  activateOrder:async(id:string)=>{const {error}=await client(true).rpc("pay_admin_activate_order",{p_id:id});if(error)throw new Error(error.message);},
  deleteUnusedMerchant:async(id:string)=>{const {error}=await client(true).rpc("pay_delete_unused_merchant",{p_id:id});if(error)throw new Error(error.message);},
  remove:async(kind:"order"|"register"|"merchant",id:string)=>{const {error}=await client(true).rpc("pay_admin_delete",{p_kind:kind,p_id:id});if(error)throw new Error(error.message);},
- latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at,receipt_submitted_at,payment_status").eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null)").order("receipt_submitted_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]).map(o=>({id:o.id+":"+(o.receipt_submitted_at??"quote"),created_at:o.receipt_submitted_at??o.created_at})).sort((a,b)=>b.created_at.localeCompare(a.created_at));},
+ latestOrders:async()=>{const {data,error}=await client(true).from("pay_orders").select("id,created_at,receipt_submitted_at,payment_status").eq("status","new").or("payment_status.eq.review,and(payment_status.eq.awaiting,price_tjs.is.null),kind.eq.bank_edit").order("receipt_submitted_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).limit(20);if(error)throw error;return (data??[]).map(o=>({id:o.id+":"+(o.receipt_submitted_at??"quote"),created_at:o.receipt_submitted_at??o.created_at})).sort((a,b)=>b.created_at.localeCompare(a.created_at));},
  deliver:async(id:string)=>{const {error}=await client(true).rpc("pay_admin_deliver",{p_id:id});if(error)throw error;},
  merchants:()=>select<Merchant>("pay_merchants",true),
  branches:()=>select<Branch>("pay_branches",true),
@@ -147,3 +151,4 @@ export function paymentUrl(bank:string,recipient:string):string|null{
  if(bank==="dc")try{return dcNextPaymentUrl(recipient);}catch{return null;}
  return null; // Do not invent links to bank applications.
 }
+
