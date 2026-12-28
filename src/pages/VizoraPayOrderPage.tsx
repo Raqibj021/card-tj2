@@ -8,6 +8,7 @@ import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
 import { PAY_BANKS, orderItems, payRepository as api, type Merchant, type PayKind } from "../lib/payRepository";
 import { DEFAULT_TARIFF, formatRecipient, normalizeRecipient, recipientReady, signPrice } from "../lib/vizoraPay";
 import { useApp } from "../context/AppContext";
+import { paySessionId,restorePaySession,clearPaySession,trackPayStep,getPayDraft,savePayDraft,completePayDraft } from "../lib/payFunnel";
 import SocialAuthButtons from "../components/SocialAuthButtons";
 import "./UserAuthPage.css";
 import { useAuth } from "../context/AuthContext";
@@ -22,7 +23,7 @@ const types:{code:PayKind;icon:typeof CreditCard;ru:string;tj:string;en:string}[
  {code:"custom",icon:Palette,ru:"Свой дизайн",tj:"Тарҳи шахсӣ",en:"Custom design"}
 ];
 const MAX=1000;
-const DRAFT="vizora.pay.draft";
+const DRAFT="vizora.pay.draft",CONSENT="vizora.pay.reminders",OWNER="vizora.pay.draft.owner";
 type Draft={business:string;merchantId:string;items:Record<PayKind,number>;banks:string[];wallets:Record<string,string>;contact:string;address:string;notes:string};
 const empty:Draft={business:"",merchantId:"",items:{stand:0,sticker:0,card:0,custom:0},banks:[],wallets:{},contact:"",address:"",notes:""};
 /** The draft survives the trip to the sign-in page. */
@@ -36,6 +37,16 @@ export default function VizoraPayOrderPage(){
  const [editReady,setEditReady]=useState(!editId),[existingDesign,setExistingDesign]=useState(false),[existingQr,setExistingQr]=useState(false),[design,setDesign]=useState<File|null>(null),[logoChanged,setLogoChanged]=useState(false);
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const [form,setForm]=useState<Draft>(()=>editId?empty:readDraft());
+ const [reminders,setReminders]=useState(()=>{try{return sessionStorage.getItem(CONSENT)==="yes";}catch{return false;}});
+ const [draftReady,setDraftReady]=useState(false),[draftWarning,setDraftWarning]=useState(false);
+ const sessionRef=useRef(paySessionId());
+ useEffect(()=>{try{sessionStorage.setItem(CONSENT,reminders?"yes":"no");}catch{/* private mode */}},[reminders]);
+ useEffect(()=>{let alive=true;if(editId){setDraftReady(true);return;}if(!user?.id){setDraftReady(true);return;}
+  setDraftReady(false);
+  let mismatch=false;try{const old=sessionStorage.getItem(OWNER);mismatch=!!old&&old!==user.id;if(mismatch){sessionStorage.removeItem(DRAFT);sessionStorage.removeItem(CONSENT);clearPaySession();sessionRef.current=paySessionId();setForm(empty);setReminders(false);}sessionStorage.setItem(OWNER,user.id);}catch{/* private mode */}
+  void getPayDraft<Draft>().then(d=>{if(!alive||!d)return;const local=readDraft();if(mismatch||params.get("resume")==="1"||(!local.business&&!Object.values(local.items).some(Boolean))){sessionRef.current=d.id;restorePaySession(d.id);setForm({...empty,...d.payload,items:{...empty.items,...d.payload.items}});setReminders(d.consent);}}).catch(()=>{if(alive)setDraftWarning(true);}).finally(()=>{if(alive)setDraftReady(true);});
+  return()=>{alive=false;};
+ },[user?.id,editId]);
  const [merchants,setMerchants]=useState<Merchant[]>([]);
  const [prices,setPrices]=useState<Record<string,number|null>>({});
  const pricesRef=useRef<HTMLDialogElement>(null);
@@ -81,12 +92,17 @@ export default function VizoraPayOrderPage(){
   !/^[-+() \d]{7,25}$/.test(form.contact.trim())&&tr("телефон для связи","телефон барои тамос","contact phone")
  ].filter(Boolean) as string[];
 
+ const contactReady=!!(merchantId||form.business.trim().length>=2)&&/^[-+() \\d]{7,25}$/.test(form.contact.trim());
+ const bankReady=banks.length>0&&banks.every(b=>recipientReady(b,form.wallets[b]??""));
+ useEffect(()=>{if(editId||!draftReady)return;const id=sessionRef.current;void trackPayStep("started",undefined,id);if(total>0)void trackPayStep("product",undefined,id);if(total>0&&bankReady)void trackPayStep("banks",undefined,id);if(total>0&&bankReady&&contactReady){void trackPayStep("contact",undefined,id);if(user)void trackPayStep("account",undefined,id);}},[total,bankReady,contactReady,user?.id,editId,draftReady]);
+ useEffect(()=>{if(editId||!user||!draftReady||busy||!total||!bankReady||!contactReady)return;const id=sessionRef.current;const timer=window.setTimeout(()=>{void savePayDraft(id,form,reminders,language).then(()=>setDraftWarning(false)).catch(()=>setDraftWarning(true));},650);return()=>window.clearTimeout(timer);},[form,reminders,language,user?.id,editId,draftReady,busy,total,bankReady,contactReady]);
  const send=async()=>{
-  if(!user||busy||missing.length)return;
+  if(!user||busy||missing.length||!draftReady)return;
   setBusy(true);setError("");
   try{
    const result=await api.submitOrder({merchantId:merchantId||null,business:form.business.trim(),items:Object.fromEntries(chosen.map(t=>[t.code,form.items[t.code]])),wallets:Object.fromEntries(banks.map(code=>[code,form.wallets[code]])),contact:form.contact.trim(),address:form.address.trim(),notes:form.notes.trim(),dcQr:banks.includes("dc")?dcQr:null,logo,logoChanged,orderId:editId,design:form.items.custom?design:null});
-   try{sessionStorage.removeItem(DRAFT);}catch{/* private mode */}
+   if(!editId){await Promise.allSettled([trackPayStep("pay",result.id,sessionRef.current),completePayDraft(sessionRef.current,result.id,reminders,language)]);clearPaySession();}
+   try{sessionStorage.removeItem(DRAFT);sessionStorage.removeItem(CONSENT);sessionStorage.removeItem(OWNER);}catch{/* private mode */}
    navigate("/pay/orders?order="+encodeURIComponent(result.id),{replace:!!editId,state:{sent:result.id}});
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  };
@@ -129,6 +145,7 @@ export default function VizoraPayOrderPage(){
      </details>
     </section>
     <section id="pay-account" className="vpo-card vpo-account"><div className="vpo-section-head"><span className="vpo-section-icon"><ShieldCheck size={21}/></span><div><h2>{tr("Аккаунт Vizora","Ҳисоби Vizora","Vizora account")}</h2><p>{tr("Управляйте магазинами и табличками.","Мағозаҳо ва лавҳаҳоро идора кунед.","Manage shops and signs.")}</p></div><small>04</small></div>{user?<p className="vpo-account-ok"><Check size={17}/>{tr("Вы вошли в аккаунт","Шумо ворид шудед","Signed in")}</p>:<><p>{tr("Войдите или зарегистрируйтесь. Данные заказа сохранятся.","Ворид ё сабт шавед. Маълумоти фармоиш ҳифз мешавад.","Sign in or register. Your order details are saved.")}</p>{missing.length===0?<><SocialAuthButtons language={language} next={editId?"/pay/order?edit="+encodeURIComponent(editId):"/pay/order"} only={["google","telegram"]}/><div className="vpo-account-links"><Link to="/register" state={{from:"/pay/order"}}>{tr("Регистрация по почте","Сабт бо почта","Register by email")}</Link><Link to="/login" state={{from:"/pay/order"}}>{tr("Уже есть аккаунт","Ҳисоб дорам","Already have an account")}</Link></div></>:<small>{tr("Сначала заполните данные выше.","Аввал маълумоти болоро пур кунед.","Complete the details above first.")}</small>}</>}</section>
+    {!editId&&<section className="vpo-card vpo-reminders"><label><input type="checkbox" checked={reminders} onChange={e=>setReminders(e.target.checked)}/><span>{tr("Напомнить, если я не завершу заказ (почта или Telegram).","Агар фармоишро анҷом надиҳам, ба ман ёдрас кунед (почта ё Telegram).","Remind me if I do not finish my order (email or Telegram).")}</span></label><small>{tr("До трёх напоминаний. Можно отключить в «Мои заявки».","То се ёдрасӣ. Дар «Дархостҳои ман» хомӯш кардан мумкин аст.","Up to three reminders. Turn them off in My orders.")}</small>{draftWarning&&<p role="status">{tr("Черновик сохранён в этом браузере. Синхронизация пока недоступна.","Нусха дар ин браузер ҳифз шуд. Ҳамоҳангсозӣ ҳоло дастнорас аст.","Draft saved in this browser. Sync is unavailable.")}</p>}</section>}
     {missing.length>0&&<p className="vpo-need" id="vpo-missing">{tr("Осталось заполнить","Бояд пур кунед","Still needed")}: {missing.join(", ")}.</p>}
     <p className="vpo-summary-note vpo-order-note"><ShieldCheck size={15}/>{tr("После оплаты отправьте чек.","Пас аз пардохт расидро фиристед.","Send the receipt after payment.")}</p>
    </div>
@@ -136,7 +153,7 @@ export default function VizoraPayOrderPage(){
     {error&&<p role="alert" className="vpo-err">{error}</p>}
     <div className="vpo-summary-bar">
      <div className="vpo-total" aria-live="polite"><span>{tr("Итого","Ҳамагӣ","Total")} · {total} {tr("шт.","дона","pcs")}</span><strong>{!total?"0 "+tr("с.","с.","TJS"):cost===null?tr("По запросу","Бо дархост","On request"):`${cost.toLocaleString("ru-RU")} ${tr("сомони","сомонӣ","TJS")}`}</strong></div>
-    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0} aria-describedby={missing.length?"vpo-missing":undefined} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):total>0&&cost===null?tr("Запросить цену","Нархро пурсидан","Request a quote"):tr("К оплате","Ба пардохт","Pay")}<ArrowRight size={18}/></button>
+    {user||missing.length>0?<button type="button" className="vpo-send" disabled={busy||missing.length>0||!draftReady} aria-describedby={missing.length?"vpo-missing":undefined} onClick={()=>void send()}>{busy?tr("Отправляем…","Фиристода мешавад…","Sending…"):total>0&&cost===null?tr("Запросить цену","Нархро пурсидан","Request a quote"):tr("К оплате","Ба пардохт","Pay")}<ArrowRight size={18}/></button>
      :<button type="button" className="vpo-send" onClick={()=>document.getElementById("pay-account")?.scrollIntoView({block:"center",behavior:"smooth"})}>{tr("К аккаунту","Ба ҳисоб","Account")}<ArrowRight size={18}/></button>}</div>
    </aside>
   </div>

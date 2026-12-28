@@ -8,6 +8,7 @@ import { orderItems, payRepository as api, type Merchant, type PayEvent, type Pa
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import { useNotificationCounts } from "../hooks/useNotificationCounts";
+import { stopPayReminders } from "../lib/payFunnel";
 import { useAuth } from "../context/AuthContext";
 import "../components/pay/pay.css";
 import "../components/pay/pay-checkout.css";
@@ -24,6 +25,7 @@ export default function VizoraPayOrdersPage(){
  const [params,setParams]=useSearchParams();const selectedId=params.get("order");
  const [orders,setOrders]=useState<PayOrder[]|null>(null),[merchants,setMerchants]=useState<Merchant[]>([]),[registers,setRegisters]=useState<Register[]>([]),[events,setEvents]=useState<PayEvent[]>([]);
  const [failed,setFailed]=useState(false);
+ const [reminderMessage,setReminderMessage]=useState(""),[reminderBusy,setReminderBusy]=useState(false);
  const [page,setPage]=useState(1);
  const [receiptBusy,setReceiptBusy]=useState(""),[receiptError,setReceiptError]=useState("");
  const [copyMessage,setCopyMessage]=useState("");
@@ -33,6 +35,7 @@ export default function VizoraPayOrdersPage(){
  const copyPayment=async(number:string,url?:string)=>{try{await navigator.clipboard.writeText(number);setCopyMessage(tr("Номер скопирован","Рақам нусха шуд","Number copied"));if(url)window.location.assign(url);}catch{setCopyMessage(tr("Не удалось скопировать. Номер 92 921 35 37 можно ввести вручную.","Нусха нашуд. 92 921 35 37-ро дастӣ ворид кунед.","Could not copy. Enter 92 921 35 37 manually."));}};
  const upload=async(o:PayOrder,form:HTMLFormElement)=>{if(receiptBusy||o.price_tjs===null)return;const fields=new FormData(form),file=fields.get("receipt");if(!(file instanceof File)||!file.size)return;setReceiptBusy(o.id);setReceiptErrorId(o.id);setReceiptError("");try{await api.submitReceipt(o.id,String(fields.get("payer")??""),file,Number(o.price_tjs));await load();}catch(e){const m=(e as {message?:string})?.message??String(e);setReceiptError(m==="receipt_read"?tr("Не удалось прочитать файл. Выберите чек заново из галереи.","Файл хонда нашуд. Расидро аз нав интихоб кунед.","Could not read the file. Select the receipt again."):m==="receipt_format"?tr("Выберите JPG, PNG или PDF до 5 МБ.","JPG, PNG ё PDF то 5 МБ интихоб кунед.","Choose JPG, PNG or PDF up to 5 MB."):m==="receipt_auth"?tr("Войдите в аккаунт повторно.","Аз нав ворид шавед.","Sign in again."):m==="receipt_upload_network"?tr("Файл не дошёл до сервера. Проверьте интернет и повторите отправку чека. Повторно платить не нужно.","Файл ба сервер нарасид. Интернетро санҷед ва расидро аз нав фиристед.","Upload did not reach the server. Check your connection and retry the receipt. Do not pay again."):m.startsWith("receipt_submit")?tr("Чек загружен, но заявка не обновилась. Обновите страницу и проверьте статус.","Расид бор шуд, аммо дархост нав нашуд. Саҳифаро нав кунед.","Receipt uploaded, but order status could not be updated. Refresh and check its status."):tr("Не удалось загрузить чек: ","Боркунии расид ноком шуд: ","Could not upload receipt: ")+m.replace(/^receipt_upload:\s*/,""));}finally{setReceiptBusy("");}};
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
+ const disableReminders=async()=>{setReminderBusy(true);try{await stopPayReminders();setReminderMessage(tr("Напоминания отключены","Ёдрасиҳо хомӯш шуданд","Reminders turned off"));try{sessionStorage.removeItem("vizora.pay.reminders");}catch{/* private mode */}}catch{setReminderMessage(tr("Не удалось отключить. Повторите попытку.","Хомӯш нашуд. Боз кӯшиш кунед.","Could not turn off. Try again."));}finally{setReminderBusy(false);}};
  const userId=user?.id;
  const load=useCallback(async()=>{
   if(!userId)return;
@@ -68,6 +71,7 @@ export default function VizoraPayOrdersPage(){
   {failed&&<p role="alert" className="vpo-err">{tr("Не удалось обновить заявки. Проверьте интернет.","Дархостҳо нав нашуданд. Интернетро санҷед.","Could not refresh. Check your internet.")} <button type="button" onClick={()=>void load()}>{tr("Повторить","Аз нав","Try again")}</button></p>}
   {orders===null&&!failed&&<p className="vpm-wait" aria-busy="true">{tr("Загружаем заявки…","Дархостҳо бор мешаванд…","Loading orders…")}</p>}
   {orders?.length===0&&<section className="vpo-card vpo-done"><Inbox size={44}/><h1>{tr("Заявок пока нет","Ҳоло дархост нест","No orders yet")}</h1><p>{tr("Закажите табличку, и здесь будет видно, на каком она шаге.","Лавҳа фармоиш диҳед, ва дар ин ҷо қадами он намоён мешавад.","Order a sign and follow its progress here.")}</p><Link className="vpo-send" to="/pay/order">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link></section>}
+  {!selectedId&&<div className="vpm-reminder-control"><button type="button" disabled={reminderBusy} onClick={()=>void disableReminders()}>{tr("Отключить напоминания","Хомӯш кардани ёдрасиҳо","Turn off reminders")}</button>{reminderMessage&&<small role="status">{reminderMessage}</small>}</div>}
   {!selectedId&&!!orders?.length&&<p className="vpm-list-count">{tr("Всего заявок","Ҳамагӣ дархостҳо","Total orders")}: {orders.length}</p>}
   {selectedId&&orders&&!selected&&<p className="vpo-err">{tr("Заявка не найдена","Дархост ёфт нашуд","Order not found")}</p>}
   <div className="vpm-list">{(selectedId?(selected?[selected]:[]):orders?.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE))?.map(o=>{

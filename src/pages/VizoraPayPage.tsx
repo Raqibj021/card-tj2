@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, Check, ClipboardList, CreditCard, Download, Nfc, Store, Wallet } from "lucide-react";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import VizoraPayPlaque from "../components/pay/VizoraPayPlaque";
+import { trackPayStep } from "../lib/payFunnel";
 import { useApp } from "../context/AppContext";
 import "../components/pay/pay.css";
 
@@ -11,6 +12,7 @@ const installWindow = window as Window & { __vizoraPayInstall?: InstallEvent };
 /** Main payment page, with its own installable web app identity. */
 export default function VizoraPayPage(){
  const {language}=useApp();
+ useEffect(()=>{void trackPayStep("visit");},[]);
  const tr=(ru:string,tj:string,en:string)=>language==="ru"?ru:language==="tj"?tj:en;
  const [installed,setInstalled]=useState(()=>window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
  const [instructions,setInstructions]=useState(false);
