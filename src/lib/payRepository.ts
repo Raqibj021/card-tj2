@@ -26,7 +26,7 @@ export type Merchant = {id:string;owner_id:string;name:string;description:string
 export type Branch = {id:string;merchant_id:string;name:string;address:string};
 export type Register = {id:string;merchant_id:string;branch_id:string|null;slug:string;label:string;status:string;enable_payment:boolean;enable_card:boolean;enable_reviews:boolean;card_url:string;reviews_url:string};
 export type Wallet = {id:string;register_id:string;bank_code:string;recipient:string;sort_order:number};
-export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;dc_qr_path:string|null;design_path?:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
+export type PayOrder = {id:string;owner_id:string;merchant_id:string|null;kind:string;addon_recipient?:string|null;quantity:number;bank_codes:string[];design_option:string;notes:string;status:string;price_tjs:number|null;admin_note:string;created_at:string;items:PayOrderItem[];register_id:string|null;dc_qr_path:string|null;design_path?:string|null;receipt_path:string|null;payer_name:string|null;receipt_submitted_at:string|null;delivered_at:string|null;payment_status:"legacy"|"awaiting"|"review"|"paid"|"rejected"};
 export type PayKind="stand"|"sticker"|"card"|"custom";
 export type PayOrderItem={kind:PayKind;quantity:number};
 /** Orders made before several types were possible carry only kind + quantity. */
@@ -76,6 +76,7 @@ export const payRepository={
   return id?mutate<Wallet>("pay_wallets","update",{bank_code,recipient,sort_order},id):
    mutate<Wallet>("pay_wallets","insert",{register_id,bank_code,recipient,sort_order});
  },
+ requestBank:async(registerId:string,bank:string,recipient:string):Promise<string>=>{const value=normalizeRecipient(bank,recipient);if(!recipientReady(bank,value))throw new Error("Проверьте реквизиты банка");const {data,error}=await client().rpc("pay_request_bank",{p_register:registerId,p_bank:bank,p_recipient:value});if(error)throw new Error(error.message);return String(data);},
  deleteWallet:(id:string)=>mutate<Wallet>("pay_wallets","delete",{},id),
  checkoutDc:async():Promise<string|null>=>{const {data,error}=await client().rpc("pay_checkout_dc");if(error)throw error;return typeof data==="string"&&/^\d{16}$/.test(data)?data:null;},
  getMerchantLogo:async(id:string):Promise<string|null>=>{const {data,error}=await client().rpc("pay_get_merchant_logo",{p_merchant_id:id});if(error)throw error;return typeof data==="string"?data:null;},
