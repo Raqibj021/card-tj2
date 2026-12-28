@@ -4,13 +4,13 @@ import { ArrowUpRight, BadgeCheck, Contact, Copy, Check, Instagram, SearchX, Sta
 import BankLogo from "../components/pay/BankLogo";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { PAY_BANKS, payRepository, paymentUrl as pageUrl, type PublicPayRegister } from "../lib/payRepository";
-import { ALIF_PAY_URL, dcNextOpenUrl, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
+import { ALIF_PAY_URL, formatRecipient, normalizeRecipient, recipientReady } from "../lib/vizoraPay";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useApp } from "../context/AppContext";
 import "../components/pay/pay.css";
 
 /** DC opens in the app on Android; other banks keep their usual link. */
-const paymentUrl=(bank:string,recipient:string)=>{const page=pageUrl(bank,recipient);return page&&bank==="dc"?dcNextOpenUrl(recipient,navigator.userAgent):page;};
+const paymentUrl=(bank:string,recipient:string)=>{const page=pageUrl(bank,recipient);return page&&bank==="dc"&&/Android/i.test(navigator.userAgent)?page.replace(/^https:\/\//,"intent://")+"#Intent;scheme=https;package=tj.dc.next1;end":page;};
 
 /** Opens when a buyer touches an NFC sign or scans its QR. Stands alone: no site menu, one job — pay. */
 export default function VizoraPayPublicPage(){
@@ -39,7 +39,7 @@ export default function VizoraPayPublicPage(){
   // DC opens with the number filled in. Alif needs one tap: browsers copy a number only after a touch.
   const target=data.wallets.find(w=>w.bank===requestedBank)??data.wallets[0];
   const url=paymentUrl(target.bank,target.recipient);
-  if(url)window.location.replace(url);
+  if(url){const timer=window.setTimeout(()=>{window.location.href=url;},250);return()=>window.clearTimeout(timer);}
  },[solo,data,requestedBank,busy,failed,slug,loadedSlug]);
 
  const chooser=Boolean(data&&!solo&&((data.payment&&data.wallets.length>0)||data.card||data.reviews));
@@ -86,6 +86,7 @@ export default function VizoraPayPublicPage(){
      {wallet.bank==="alif"?<button type="button" className="vpt-go" onClick={()=>void payAlif(wallet.recipient)}>{tr("Скопировать и открыть Alif","Нусха гирифтан ва кушодани Alif","Copy and open Alif")}<ArrowUpRight size={20}/></button>
       :direct?<a className="vpt-go" href={direct}>{tr(`Оплатить в ${bankName}`,`Пардохт дар ${bankName}`,`Pay in ${bankName}`)}<ArrowUpRight size={20}/></a>
       :<button type="button" className="vpt-go" onClick={()=>void copy(wallet.recipient)}>{tr("Скопировать номер","Нусхаи рақам","Copy the number")}<Copy size={18}/></button>}
+     {wallet.bank==="dc"&&/Android/i.test(navigator.userAgent)&&pageUrl(wallet.bank,wallet.recipient)&&<a className="vpt-hint" href={pageUrl(wallet.bank,wallet.recipient)??undefined}>{tr("Другой способ: открыть страницу банка","Роҳи дигар: саҳифаи бонкро кушоед","Alternative: open bank website")}</a>}
      {copyFailed&&<p role="alert" className="vpt-warn">{tr("Не удалось скопировать. Нажмите на номер и удерживайте его.","Нусха гирифта нашуд. Рақамро пахш карда нигоҳ доред.","Could not copy. Press and hold the number.")}</p>}
      <p className="vpt-hint">{wallet.bank==="alif"?tr("Номер скопируется, откроется Alif. Вставьте номер, проверьте имя получателя и введите сумму.","Рақам нусха мешавад ва Alif кушода мешавад. Рақамро гузоред, номи қабулкунандаро санҷед ва маблағро нависед.","The number is copied and Alif opens. Paste it, check the name and enter the amount.")
       :direct?tr("Номер уже заполнен. Проверьте получателя и введите сумму.","Рақам аллакай пур шудааст. Қабулкунандаро санҷед ва маблағро нависед.","The number is filled in. Check the recipient and enter the amount.")
