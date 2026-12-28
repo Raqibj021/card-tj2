@@ -111,7 +111,7 @@ export default function VizoraPayDashboard(){
        <input id="pay-reviews-url" className={field} type="url" defaultValue={selectedRegister.reviews_url} placeholder="https://search.google.com/local/writereview?placeid=..."/>
        <button className={action} disabled={busy} onClick={()=>{if(selectedRegister.status==="active"&&!window.confirm(tr("После сохранения табличка не будет работать, пока администратор не проверит изменения. Сохранить?","Баъди ҳифз то санҷиши маъмур лавҳа кор намекунад. Ҳифз кунем?","The sign stops working until an administrator checks the changes. Save?")))return;void run(saveSettings,tr("Настройки сохранены","Танзимот ҳифз шуд","Settings saved"));}}>{tr("Сохранить настройки","Ҳифз кардан","Save settings")}</button>
       </div></details>
-     <Link className="vpd-demo" to="/pay/m/preview" target="_blank" rel="noreferrer"><ExternalLink size={16}/>{tr("Пример страницы для покупателя","Намунаи саҳифаи харидор","Example buyer page")}</Link>
+     <Link className="vpd-demo" to={`/pay/m/${selectedRegister.slug}`} target="_blank" rel="noreferrer"><ExternalLink size={16}/>{tr("Страница покупателя","Саҳифаи харидор","Buyer page")}</Link>
     </div></>}
    </section>}
   {activeTab==="history"&&<section className="grid gap-3">
