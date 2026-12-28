@@ -60,23 +60,23 @@ export default function AdminVizoraPayPage(){
  const shopSigns=registers.filter(r=>r.merchant_id===shopId);
  const selectedSign=shopSigns.find(r=>r.id===signId)??shopSigns[0];
  const shopWallets=wallets.filter(w=>w.register_id===selectedSign?.id).sort((a,b)=>a.sort_order-b.sort_order);
+ const enabled=(code:string)=>bankSettings.find(b=>b.code===code)?.enabled??false;
  const directDcWallet=selectedSign?.enable_payment&&shopWallets.length===1&&shopWallets[0].bank_code==="dc"&&enabled("dc")&&recipientReady("dc",shopWallets[0].recipient)?shopWallets[0]:undefined;
  const shopLive=selectedSign?.status==="active"&&selectedShop?.status==="active";
- const selectShop=(id:string,registerId="")=>{setShopId(id);setSignId(registerId);setEditing(false);if(id!==shopId)setShopLogo(null);};
+ const selectShop=(id:string,registerId="")=>{setShopId(id);setSignId(registerId);setEditing(false);setPage(1);if(id!==shopId)setShopLogo(null);};
  useEffect(()=>{let active=true;setShopLogo(null);if(shopId)void api.getMerchantLogo(shopId).then(value=>{if(active)setShopLogo(value);}).catch(()=>{});return()=>{active=false;};},[shopId]);
  const pending:Partial<Record<Tab,number>>={orders:orders.filter(o=>o.status==="new"&&(o.payment_status==="review"||o.price_tjs===null)).length};
- const enabled=(code:string)=>bankSettings.find(b=>b.code===code)?.enabled??false;
 
  const rows=useMemo(()=>{
   const has=(status:string,...text:(string|null|undefined)[])=>(filter==="all"||status===filter)&&text.join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const own=(id:string)=>{const o=owners.find(p=>p.id===id);return [o?.full_name,o?.phone,o?.email].join(" ");};
   const shop=(id:string|null)=>merchants.find(m=>m.id===id)?.name;
   const numbers=(id:string|null)=>wallets.filter(w=>w.register_id===id).map(w=>w.recipient).join(" ");
-  if(tab==="orders")return orders.filter(o=>(o.status!=="new"||o.payment_status==="review"||o.price_tjs===null)&&has(o.delivered_at?"delivered":o.status,o.id,o.notes,shop(o.merchant_id),numbers(o.register_id),own(o.owner_id)));
-  if(tab==="registers")return registers.filter(r=>has(r.status,r.label,r.slug,shop(r.merchant_id),numbers(r.id)));
-  if(tab==="merchants")return merchants.filter(m=>has(m.status,m.name,own(m.owner_id)));
+  if(tab==="orders")return orders.filter(o=>(!shopId||o.merchant_id===shopId||registers.some(r=>r.id===o.register_id&&r.merchant_id===shopId))&&(o.status!=="new"||o.payment_status==="review"||o.price_tjs===null)&&has(o.delivered_at?"delivered":o.status,o.id,o.notes,shop(o.merchant_id),numbers(o.register_id),own(o.owner_id)));
+  if(tab==="registers")return registers.filter(r=>(!shopId||r.merchant_id===shopId)&&has(r.status,r.label,r.slug,shop(r.merchant_id),numbers(r.id)));
+  if(tab==="merchants")return merchants.filter(m=>(!shopId||m.id===shopId)&&has(m.status,m.name,own(m.owner_id)));
   return tab==="history"?events:[];
- },[tab,orders,registers,merchants,wallets,owners,events,filter,query]);
+ },[tab,orders,registers,merchants,wallets,owners,events,filter,query,shopId]);
  const pages=Math.max(1,Math.ceil(rows.length/PAGE)),current=Math.min(page,pages);
  const visible=rows.slice((current-1)*PAGE,current*PAGE);
 
@@ -112,13 +112,14 @@ export default function AdminVizoraPayPage(){
    {error&&<p role="alert" className="apay-msg bad">{error}</p>}
    {message&&<p role="status" className="apay-msg">{message}</p>}
    {["orders","registers","merchants"].includes(tab)&&<div className="apay-find"><input value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder="Поиск" aria-label="Поиск"/><select aria-label="Статус" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="all">Все</option>{(tab==="orders"?["new","processing","completed","delivered","cancelled"]:["pending","active","blocked"]).map(s=><option value={s} key={s}>{names[s]}</option>)}</select></div>}
+   {selectedShop&&["orders","registers","merchants"].includes(tab)&&<div className="apay-act"><small>Только: {selectedShop.name}</small><button type="button" onClick={()=>selectShop("")}>Все магазины</button></div>}
    {loading?<p className="apay-empty">Загружаем…</p>:!visible.length&&!["banks","prices"].includes(tab)&&<p className="apay-empty">Записей нет</p>}
 
    {tab==="orders"&&(visible as PayOrder[]).map(o=>{
     const reg=registers.find(r=>r.id===o.register_id),shop=merchantOf(o.merchant_id)?.name??"Без бизнеса",closed=o.status==="cancelled"||o.status==="completed";
     const ready=reg?.status==="active"&&merchantOf(reg.merchant_id)?.status==="active";
-    return <article className="apay-row" key={o.id}>
-     <header><strong>{shop}</strong>{o.status==="new"?<span className="apay-tag new">{o.payment_status==="review"?"Чек на проверке":o.price_tjs===null?"Нужна цена":"Ожидает оплаты"}</span> :<Tag value={o.delivered_at?"delivered":o.status}/>}<time>{when(o.created_at)}</time></header>
+    return <details className="apay-row" key={o.id}>
+     <summary style={{cursor:"pointer"}}><span style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><strong>{shop}</strong>{o.status==="new"?<span className="apay-tag new">{o.payment_status==="review"?"Чек на проверке":o.price_tjs===null?"Нужна цена":"Ожидает оплаты"}</span> :<Tag value={o.delivered_at?"delivered":o.status}/>}<time>{when(o.created_at)}</time></span></summary>
      <p><b>{orderItems(o).map(i=>i.kind==="custom"?"Индивидуальный дизайн":`${kinds[i.kind]??i.kind} × ${i.quantity}`).join(", ")}</b> · всего {o.quantity} · {o.price_tjs===null?"цена не указана":`${Number(o.price_tjs).toLocaleString("ru-RU")} сомони`}</p>
      <details><summary className="cursor-pointer text-sm opacity-80">Контакты и детали заказа</summary><p>{[ownerLine(o.owner_id),...o.notes.split(/\\n|\n/)].filter(Boolean).join(" · ")}</p></details>
      {reg&&<div className="apay-act"><button type="button" onClick={()=>{selectShop(reg.merchant_id,reg.id);window.scrollTo({top:0,behavior:"smooth"});}}><Eye size={16}/>Выбрать магазин</button></div>}
@@ -135,10 +136,10 @@ export default function AdminVizoraPayPage(){
       <button type="button" disabled={busy} onClick={()=>review("order",o.id,"cancelled")}>Отменить</button></>}
       <button type="button" className="del" title="Удалить заявку" aria-label="Удалить заявку" disabled={busy} onClick={()=>remove("order",o.id,ready?"Удалить заявку? Включённая табличка продолжит работать.":"Удалить заявку?")}><Trash2 size={15}/></button>
      </div>
-    </article>;})}
+    </details>;})}
 
-   {tab==="registers"&&(visible as Register[]).map(r=>{const shop=merchantOf(r.merchant_id);return <article className="apay-row" key={r.id}>
-    <header><strong>{shop?.name??"—"} · {r.label}</strong><Tag value={r.status}/></header>
+   {tab==="registers"&&(visible as Register[]).map(r=>{const shop=merchantOf(r.merchant_id);return <details className="apay-row" key={r.id}>
+    <summary style={{cursor:"pointer"}}><span style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><strong>{shop?.name??"—"} · {r.label}</strong><Tag value={r.status}/></span></summary>
     {r.status==="active"&&shop?.status!=="active"&&<p>Оплата не откроется: бизнес ещё не одобрен.</p>}
     <div className="apay-act"><button type="button" onClick={()=>{selectShop(r.merchant_id,r.id);window.scrollTo({top:0,behavior:"smooth"});}}><Eye size={16}/>Выбрать магазин</button></div>
     {links(r,`${shop?.name??""} ${r.label}`)}
@@ -146,16 +147,16 @@ export default function AdminVizoraPayPage(){
      {r.status!=="active"&&orders.some(o=>o.register_id===r.id&&["paid","legacy"].includes(o.payment_status))&&<button type="button" className="main" disabled={busy} onClick={()=>review("register",r.id,"active")}><Zap size={15}/>Включить</button>}
      {r.status!=="blocked"&&<button type="button" disabled={busy} onClick={()=>review("register",r.id,"blocked")}><Ban size={15}/>Блокировать</button>}
      <button type="button" className="del" title="Удалить кассу" aria-label="Удалить кассу" disabled={busy} onClick={()=>remove("register",r.id,"Удалить кассу? Таблички с её ссылкой перестанут работать.")}><Trash2 size={15}/></button>
-    </div></article>;})}
+    </div></details>;})}
 
-   {tab==="merchants"&&(visible as Merchant[]).map(m=><article className="apay-row" key={m.id}>
-    <header><strong>{m.name}</strong>{m.status==="pending"?<span className="apay-tag new">Не активировано</span>:<Tag value={m.status}/>}</header>
+   {tab==="merchants"&&(visible as Merchant[]).map(m=><details className="apay-row" key={m.id}>
+    <summary style={{cursor:"pointer"}}><span style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><strong>{m.name}</strong>{m.status==="pending"?<span className="apay-tag new">Не активировано</span>:<Tag value={m.status}/>}</span></summary>
     <p>{[ownerLine(m.owner_id),`касс: ${registers.filter(r=>r.merchant_id===m.id).length}`,m.review_note].filter(Boolean).join(" · ")}</p>
     <div className="apay-act">
      <button type="button" onClick={()=>{selectShop(m.id);window.scrollTo({top:0,behavior:"smooth"});}}><Eye size={16}/>Выбрать магазин</button>
      {m.status!=="blocked"&&<button type="button" disabled={busy} onClick={()=>review("merchant",m.id,"blocked")}><Ban size={15}/>Блокировать</button>}
      {m.status==="pending"&&<button type="button" className="del" disabled={busy} onClick={()=>{if(window.confirm(`Удалить «${m.name}» и неоплаченные заявки без чека?`))void execute(()=>api.deleteUnusedMerchant(m.id),"Торговая точка удалена");}}><Trash2 size={15}/>Удалить</button>}
-    </div></article>)}
+    </div></details>)}
 
    {tab==="banks"&&<><section className="apay-row"><header><strong>Оплата заказов в Vizora</strong></header><p>DC Next: {checkoutDc?`•••• ${checkoutDc.slice(-4)}`:"Прямая ссылка не настроена"}. Alif: 92 921 35 37.</p><div className="apay-act"><button type="button" className="main" disabled={busy||loading} onClick={()=>{const raw=window.prompt("Ваш 16-значный номер под DC QR-кодом (не номер обычной карты)",checkoutDc??"");if(raw===null)return;const number=raw.replace(/\s/g,"");if(!/^\d{16}$/.test(number)){setError("Введите 16 цифр DC QR.");return;}if(window.confirm(`Использовать номер •••• ${number.slice(-4)} для оплаты заказов Vizora?`))void execute(()=>api.setCheckoutDc(number),"Прямая оплата DC настроена");}}>{checkoutDc?"Изменить DC QR":"Настроить DC QR"}</button></div></section><p className="apay-empty" style={{padding:"2px 0",textAlign:"left"}}>Включённые банки горят на сайте. Выключенные показаны серым с текстом «скоро».</p><div className="apay-banks">{PAY_BANKS.map(b=>{const on=enabled(b.code);return <div className="apay-bank" key={b.code}><BankLogo code={b.code} size={34}/>{b.name}<button type="button" className={`apay-btn ${on?"on":""}`} aria-pressed={on} disabled={busy||loading} onClick={()=>{if(on?window.confirm(`Выключить ${b.name}? Он пропадёт и с работающих табличек.`):b.verified||window.confirm(`Для ${b.name} нет готовой ссылки: покупатель будет копировать номер вручную. Включить?`))void execute(()=>api.setBankEnabled(b.code,!on),`${b.name}: ${on?"выключен":"включён"}`);}}>{on?"Вкл.":"Выкл."}</button></div>;})}</div></>}
 
