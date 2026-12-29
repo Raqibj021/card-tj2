@@ -1,5 +1,6 @@
 import BankLogo from "../components/pay/BankLogo";
 import SignLinkCard from "../components/pay/SignLinkCard";
+import ShopPayAnalytics from "../components/pay/ShopPayAnalytics";
 import MerchantLogoPicker from "../components/pay/MerchantLogoPicker";
 import VizoraPayBrand from "../components/VizoraPayBrand";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -81,6 +82,7 @@ export default function VizoraPayDashboard(){
     {merchantBranches.map(b=><div className="flex items-center justify-between gap-3 text-sm" key={b.id}><span>{b.name} {b.address&&"· "+b.address}</span><span className="flex gap-3"><button className="text-blue-500" onClick={()=>{const value=window.prompt(tr("Название филиала","Номи филиал","Branch name"),b.name);if(value!==null&&value.trim())void run(()=>api.updateBranch(b.id,value.trim(),b.address),tr("Сохранено","Ҳифз шуд","Saved"));}}>{tr("Изменить","Тағйир","Edit")}</button><button onClick={()=>{if(window.confirm(tr("Удалить филиал? Его кассы останутся без филиала.","Филиалро нест мекунед? Хазинаҳо мемонанд.","Delete the branch? Its registers will stay.")))void run(()=>api.deleteBranch(b.id),"Удалено");}} className="text-rose-500">{tr("Удалить","Нест кардан","Delete")}</button></span></div>)}
    </article>}
   </section>}
+  {activeTab==="registers"&&merchant&&<ShopPayAnalytics key={merchant.id} merchantId={merchant.id}/>}
   {activeTab==="registers"&&merchant&&<section className="vpd-panel vpd-register-panel rounded-2xl p-4 space-y-3 sm:p-5">
     <h2 className="flex items-center gap-2 text-lg font-bold"><WalletCards size={20}/> {tr("Ваши таблички","Лавҳаҳои шумо","Your signs")}</h2>
     {!merchantRegisters.length&&<Link to="/pay/order" className="text-emerald-600 font-semibold">{tr("Заказать табличку","Фармоиши лавҳа","Order a sign")}</Link>}
