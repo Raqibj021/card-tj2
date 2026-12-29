@@ -502,3 +502,59 @@
 .apay-compact-admin .apay-tabs{overflow:visible;flex-wrap:wrap;gap:8px}.apay-compact-admin .apay-tabs button{position:relative;white-space:nowrap;word-break:normal;overflow:visible;min-width:0}.apay-compact-admin .apay-tabs button em{position:absolute;right:-4px;top:-5px;background:#dc2626;color:#fff;min-width:18px;height:18px;padding:0 4px;border:2px solid #fff;border-radius:999px;display:grid;place-items:center;font-size:10px;line-height:1;box-sizing:content-box;font-style:normal;z-index:1}.apay-compact-admin :is(button,h2,h3,summary){word-break:normal;overflow-wrap:normal;hyphens:none}.apay-funnel{border:1px solid #d9e5f1;border-radius:16px;background:#fff;color:#163653;padding:14px;margin:12px 0}.apay-funnel h2,.apay-funnel h3{font-weight:800;margin:0 0 8px}.apay-funnel p,.apay-funnel small{color:#506981;font-size:12px;line-height:1.5}.apay-funnel-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}.apay-funnel-stages>div{display:flex;flex-direction:column;gap:6px;background:#edf5ff;border-radius:10px;padding:10px;font-size:12px}.apay-funnel-stages strong{color:#1265d0;font-size:22px}.apay-funnel article{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border-top:1px solid #e5edf5;padding:10px 0;font-size:13px}.apay-funnel article small{flex:1 1 100%;overflow-wrap:anywhere}.apay-funnel article a{color:#1265d0;font-weight:700;margin-left:auto}
 
 .apay-funnel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.apay-funnel-head>div:last-child{display:flex;gap:5px}.apay-funnel-head button{border:1px solid #d9e5f1;border-radius:9px;padding:6px 10px;font-weight:700;font-size:12px}.apay-funnel-head button[aria-pressed=true]{background:#1265d0;color:#fff}.apay-funnel-bars{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none}.apay-funnel-bars li{display:grid;grid-template-columns:minmax(94px,1.6fr) minmax(25px,1fr) 30px 36px;align-items:center;gap:6px;font-size:12px;word-break:normal;overflow-wrap:normal}.apay-funnel-bars li>div{background:#e5edf8;border-radius:99px;height:8px;overflow:hidden}.apay-funnel-bars li i{display:block;height:100%;background:#1478ee;border-radius:99px}.apay-funnel-bars strong,.apay-funnel-bars small{text-align:right;font-variant-numeric:tabular-nums}.vpm-reminder-control{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 2px;font-size:12px;color:#526a85}.vpm-reminder-control button{color:#1265d0;text-decoration:underline;text-underline-offset:2px}
+
+/* Administrative order list — payment review stays above NFC and secondary actions. */
+.apay-compact-admin .apay-order-row{padding:0;border-radius:11px;overflow:hidden}
+.apay-order-summary{display:grid;grid-template-columns:15px minmax(0,1fr) minmax(0,auto);align-items:center;gap:6px;padding:8px 9px;min-height:47px;list-style:none;cursor:pointer}
+.apay-order-summary::-webkit-details-marker{display:none}
+.apay-order-chevron{flex:none;color:#55728f;transform:rotate(-90deg);transition:transform .15s}
+.apay-order-row[open]>.apay-order-summary .apay-order-chevron{transform:rotate(0)}
+.apay-order-name,.apay-order-meta{min-width:0;display:flex;flex-direction:column;gap:3px}
+.apay-order-name strong{font-size:14px;line-height:1.2;color:#17334e;overflow-wrap:anywhere;font-weight:750}
+.apay-order-name small{font-size:11px;line-height:1.3;color:#60758a;overflow-wrap:anywhere}
+.apay-order-meta{align-items:flex-end;max-width:140px}
+.apay-order-meta .apay-tag{font-size:10px;line-height:1.25;padding:3px 5px;border-radius:5px;max-width:100%;white-space:normal;text-align:right}
+.apay-order-meta time{font-size:10px;line-height:1.2;color:#78899b;white-space:nowrap}
+.apay-order-row[open]>.apay-order-summary{border-bottom:1px solid #e3ebf4;background:#f9fbfd}
+.apay-order-body{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 9px}
+.apay-order-body>p{margin:0;font-size:11.5px}
+.apay-receipt-box{display:grid;gap:6px;border:1px solid #dce5ef;border-radius:9px;padding:7px;background:#f7fafc;min-width:0}
+.apay-receipt-box.is-review{background:#fffaf0;border-color:#eee1c4}
+.apay-receipt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.apay-receipt-head>span{min-width:0;flex:1;line-height:1.2}
+.apay-receipt-head b,.apay-receipt-head small{display:block;overflow-wrap:anywhere}
+.apay-receipt-head b{font-size:12px;color:#233e58}
+.apay-receipt-head small{font-size:11px;color:#65778b;margin-top:2px}
+.apay-receipt-head button,.apay-payment-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:5px 8px;border:1px solid #d5e1ed;border-radius:7px;background:#fff;color:#34526f;font-size:11.5px;font-weight:650;line-height:1.2;cursor:pointer;text-align:center}
+.apay-receipt-head button{flex:none;white-space:nowrap}
+.apay-payment-actions{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:5px}
+.apay-payment-actions button.main{background:#097853;color:#fff;border-color:#097853}
+.apay-payment-actions button.reject{color:#fff;background:#b53e3e;border-color:#b53e3e}
+.apay-payment-actions button:disabled{cursor:not-allowed}
+.apay-payment-actions svg,.apay-receipt-head svg{flex:none}
+.apay-confirm-box{display:grid;gap:6px;padding:7px;border:1px solid #c8decf;background:#f0f8f4;border-radius:7px}
+.apay-confirm-box>b{font-size:12px;line-height:1.3;color:#174f37}
+.apay-confirm-box textarea{width:100%;box-sizing:border-box;border:1px solid #bfd1dc;border-radius:6px;background:white;padding:6px;font-size:12px;resize:vertical}
+.apay-order-feedback{padding:6px 7px!important;margin:0!important;border-radius:6px;font-size:11px!important;line-height:1.4;overflow-wrap:anywhere}
+.apay-order-feedback.bad{background:#fde8e8;color:#a32020}.apay-order-feedback.ok{background:#dff3e8;color:#116144}
+.apay-order-extra{border:1px solid #dce5ef;border-radius:7px;padding:0 7px;background:#fff}
+.apay-order-extra>summary{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:30px;font-size:11.5px;color:#526d87;cursor:pointer;list-style:none}
+.apay-order-extra>summary::-webkit-details-marker{display:none}.apay-order-extra[open]>summary svg{transform:rotate(180deg)}
+.apay-order-extra>p{margin:0 0 6px;font-size:11px;line-height:1.4}
+.apay-compact-admin .apay-links{margin-top:0;padding:6px;gap:4px;border-radius:8px}
+.apay-compact-admin .apay-shop{padding:1px;gap:4px}
+.apay-compact-admin .apay-nfc-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.apay-nfc-head>b{display:flex;align-items:center;gap:5px;font-size:12px;color:#184e86}
+.apay-nfc-head>.apay-tag{font-size:10px;padding:2px 5px;border-radius:5px}
+.apay-compact-admin .apay-shop code{display:block;min-width:0;max-width:100%;padding:5px 6px;font-size:10.5px;line-height:1.3;border-radius:6px;white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:ellipsis}
+.apay-compact-admin .apay-shop small{font-size:11px;line-height:1.3}
+.apay-compact-admin .apay-shop>.apay-nfc-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.65fr) minmax(0,1fr);gap:4px}
+.apay-branded .apay-shop>.apay-nfc-actions>*{display:inline-flex;justify-content:center;gap:4px;width:auto;min-width:0;min-height:32px;padding:4px 5px;border-radius:7px;font-size:11px;line-height:1.15;white-space:normal;text-align:center}
+.apay-shop>.apay-nfc-actions>* svg{flex:none;width:14px;height:14px}
+.apay-compact-admin .apay-links details{padding-top:2px}
+.apay-compact-admin .apay-links summary{font-size:11px;min-height:24px;line-height:24px}
+.apay-order-body .apay-act{margin-top:0;gap:4px;align-items:center;font-size:11.5px}
+.apay-order-body .apay-act button{font-size:11.5px;min-height:32px;padding:4px 7px;border-radius:7px}
+.apay-order-footer{padding-top:5px;border-top:1px solid #e7edf4}
+.apay-order-footer button.del{width:34px;flex:none}
+@media(max-width:360px){.apay-order-summary{gap:4px;padding:7px 6px;grid-template-columns:13px minmax(0,1fr) minmax(0,108px)}.apay-order-name strong{font-size:13px}.apay-order-body{padding:6px}.apay-order-meta .apay-tag{font-size:9.5px}.apay-payment-actions button{font-size:11px;padding:5px 4px}}
