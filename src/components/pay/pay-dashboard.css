@@ -49,10 +49,96 @@
 @media(max-width:640px){.vpd{max-width:none;border-radius:0;padding:12px 10px max(24px,env(safe-area-inset-bottom));}}
 @media(min-width:641px){.vpd{padding:18px 18px 28px}}
 
-/* Primary entry into the bank editor and bank request status. */
-.vpd-edit-shop,.vpd-pending-bank{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:1px solid #c9def7;border-radius:12px;text-align:left;background:#eaf3ff;color:#145ca8;font-size:14px;font-weight:700;min-height:46px;box-sizing:border-box;text-decoration:none}
-.vpd-edit-shop>span,.vpd-pending-bank>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.vpd-edit-shop small,.vpd-pending-bank small{display:block;font-size:11px;line-height:1.3;font-weight:500;margin-top:2px}
-.vpd-edit-shop:disabled{opacity:.5;cursor:not-allowed}
-.vpd-pending-bank{border-color:#e8d8aa;background:#fff8e7;color:#815713}
-.vpd-bank-editor{scroll-margin-top:16px}
+/* Compact merchant settings: fixed bank logo widths, one actual editor, collapsed add form. */
+.vpd{gap:8px}
+.vpd .vpd-shop-panel,.vpd .vpd-register-panel{padding:11px}
+.vpd-shop-panel> :not([hidden])~:not([hidden]){margin-top:6px}
+.vpd-shop-panel h2,.vpd-register-panel h2{font-size:14px;line-height:1.3}
+.vpd .vpd-field{min-height:38px;padding:7px 9px;font-size:13px;border-radius:9px}
+.vpd-shop-select:has(.vpd-trash){grid-template-columns:minmax(0,1fr) 38px}
+.vpd-trash{height:38px;width:38px;border-radius:9px}
+.vpd .pay-logo-picker{gap:4px}
+.vpd .pay-logo-row{min-height:38px;padding:4px 6px;gap:6px;border-radius:9px}
+.vpd .pay-logo-preview{width:28px;height:28px;border-radius:7px}
+.vpd .pay-logo-preview svg{width:16px;height:16px}
+.vpd .pay-logo-title small{margin-top:1px;font-size:10px}
+.vpd .pay-logo-action{font-size:11px}
+.vpd .pay-logo-remove{width:32px;height:32px}
+.vpd-bank-editor{background:#edf5ff;border-radius:10px;scroll-margin-top:12px}
+.vpd-detail.vpd-bank-editor>summary{min-height:38px;padding:6px 8px;gap:6px;font-size:12px}
+.vpd-bank-mini{max-width:82px;gap:2px}
+.vpd-bank-mini>span{flex:none;border-radius:7px}
+.vpd-bank-body{display:grid;gap:6px;padding:7px;background:#fff}
+.vpd-wallet-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid #e8eef4;padding:3px 0 7px;font-size:12px}
+.vpd-wallet-info{display:flex;align-items:center;gap:6px;flex:1 1 136px;min-width:0;line-height:1.2}
+.vpd-wallet-info>span:first-child{flex:none;border-radius:8px}
+.vpd-wallet-info>span:last-child{min-width:0}
+.vpd-wallet-info b{display:block;font-size:12px;overflow-wrap:anywhere}
+.vpd-wallet-info small{margin-top:2px;font-size:11px;overflow-wrap:anywhere}
+.vpd-wallet-actions{display:flex;gap:4px;align-items:center;flex:none}
+.vpd-wallet-edit{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 7px;background:#f1f7ff;color:#1769ba;border:1px solid #d0e2f7;border-radius:7px;font-size:11px;font-weight:650;white-space:nowrap}
+.vpd-wallet-edit:disabled,.vpd-add-submit:disabled{opacity:.5;cursor:not-allowed}
+.vpd-wallet-form{display:grid;gap:5px;width:100%;flex-basis:100%;margin-top:3px}
+.vpd-wallet-form small,.vpd-bank-note{font-size:11px;color:#627588;line-height:1.35;margin:0}
+.vpd-wallet-buttons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.vpd-wallet-buttons button{padding:6px 10px;font-size:12px;min-height:34px;border-radius:8px}
+.vpd-add-bank{border:1px solid #d5eadf;background:#f2fbf6;border-radius:8px;overflow:hidden}
+.vpd-add-bank>summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 8px;list-style:none;cursor:pointer;font-weight:650;font-size:12px;color:#087053}
+.vpd-add-bank>summary::-webkit-details-marker{display:none}
+.vpd-add-bank>summary>span{flex:1;min-width:0}
+.vpd-add-bank>summary>small{font-size:11px;white-space:nowrap}
+.vpd-add-bank[open]>summary>svg:last-child{transform:rotate(180deg)}
+.vpd-add-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px;padding:0 7px 7px}
+.vpd-add-form .vpd-field{min-height:36px;font-size:12px;padding:6px}
+.vpd-add-submit{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;background:#059669;color:#fff;min-height:34px;border-radius:8px;font-size:12px;font-weight:650;padding:6px 8px}
+.vpd-add-bank>.vpd-bank-note{padding:0 7px 7px}
+.vpd-pending-bank{display:flex;width:100%;align-items:center;gap:6px;padding:5px 7px;border:1px solid #e8d8aa;border-radius:9px;text-align:left;background:#fff8e7;color:#815713;font-size:12px;min-height:40px;box-sizing:border-box;text-decoration:none}
+.vpd-pending-bank>.vpd-bank-icon{flex:0 0 28px;width:28px!important;height:28px!important;border-radius:7px}
+.vpd-pending-bank>.vpd-bank-label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.vpd-pending-bank b,.vpd-pending-bank small{display:block}
+.vpd-pending-bank b{font-size:12px}.vpd-pending-bank small{font-size:11px;font-weight:500;margin-top:1px}
+.vpd-bank-price{flex:none;white-space:nowrap;font-size:12px}
+.vpd-pending-bank>svg{flex:none}
+.vpd-register-panel> :not([hidden])~:not([hidden]){margin-top:7px}
+.vpd-register-tools{gap:8px;align-items:center}
+.vpd-register-tools button{font-size:11px;min-height:30px}
+.vpd-cashier-label{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px}
+.vpd-cashier-label small{font-size:10px;padding:2px 5px;border-radius:6px;background:#eaf6f0;color:#126648}
+.vpd-settings{gap:6px}
+.vpd-detail:not(.vpd-preview)>summary{min-height:38px;padding:7px 8px;font-size:12px;gap:6px}
+.vpd-detail.vpd-preview{padding:8px 9px;font-size:12px;border-radius:10px}
+.vpd-demo{border-radius:9px;padding:8px;font-size:12px;min-height:36px}
+/* Keep the QR beside its link instead of below a stack of controls. */
+.vpd .vps-compact{padding:9px;gap:7px;border-radius:12px;align-items:start}
+.vpd .vps-compact .vps-main{gap:6px}
+.vpd .vps-compact h3{font-size:14px;gap:5px}
+.vpd .vps-compact h3 svg{width:17px;height:17px}
+.vpd .vps-compact h3 em{font-size:10px;padding:2px 6px;border-radius:5px}
+.vpd .vps-compact .vps-url{font-size:10px;padding:5px 6px;border-radius:7px;line-height:1.3}
+.vpd .vps-compact p{font-size:11px;line-height:1.35}
+.vpd .vps-compact small{font-size:10px;line-height:1.3}
+.vpd .vps-compact .vps-act{gap:4px}
+.vpd .vps-compact .vps-act>*{font-size:11px;min-height:34px;border-radius:7px;padding:0 7px;gap:4px;white-space:nowrap}
+.vpd .vps-compact .vps-act svg{width:14px;height:14px}
+.vpd .vps-compact .vps-act .main{flex:1 1 auto}
+.vpd .vps-compact .vps-qr{width:88px;padding:5px;border-radius:8px}
+@media(max-width:640px){
+ .vpd{padding:8px 7px max(16px,env(safe-area-inset-bottom));gap:8px}
+ .vpd .vpd-hero{padding:11px;border-radius:16px}
+ .vpd .vpd-hero h1{font-size:19px}
+ .vpd .vpd-hero .vpd-primary{min-height:36px;padding:6px 8px;font-size:12px}
+ .vpd .vpd-hero button{padding:7px}
+ .vpd .vpd-tabs{padding:4px;gap:3px;border-radius:12px}
+ .vpd-tabs button{min-height:44px;font-size:11px;padding:4px;gap:2px}
+ .vpd-tabs button svg{width:15px;height:15px}
+ .vpd .vps-compact:has(.vps-qr){display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:start;gap:6px}
+ .vpd .vps-compact:has(.vps-qr) .vps-main{display:contents}
+ .vpd .vps-compact:has(.vps-qr) h3{grid-column:1/-1}
+ .vpd .vps-compact:has(.vps-qr) .vps-qr{grid-column:2;grid-row:2/span 2;width:76px;align-self:center}
+ .vpd .vps-compact:has(.vps-qr) .vps-url{grid-column:1;grid-row:2}
+ .vpd .vps-compact:has(.vps-qr) .vps-main>p:not(.vps-url):not([role=alert]){grid-column:1;grid-row:3}
+ .vpd .vps-compact .vps-act,.vpd .vps-compact .vps-what,.vpd .vps-compact .vps-main>small,.vpd .vps-compact [role=alert]{grid-column:1/-1}
+ .vpd .vps-compact .vps-act>*{flex:1 1 auto}
+ .vpd-register-tools{gap:5px}
+}
+@media(min-width:641px){.vpd .vpd-shop-panel,.vpd .vpd-register-panel{padding:14px}.vpd-add-form{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto}.vpd-add-submit{grid-column:auto}}
