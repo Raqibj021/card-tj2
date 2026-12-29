@@ -48,3 +48,11 @@
 .vpd>div:last-child{margin-top:auto!important;padding-top:12px}
 @media(max-width:640px){.vpd{max-width:none;border-radius:0;padding:12px 10px max(24px,env(safe-area-inset-bottom));}}
 @media(min-width:641px){.vpd{padding:18px 18px 28px}}
+
+/* Primary entry into the bank editor and bank request status. */
+.vpd-edit-shop,.vpd-pending-bank{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:1px solid #c9def7;border-radius:12px;text-align:left;background:#eaf3ff;color:#145ca8;font-size:14px;font-weight:700;min-height:46px;box-sizing:border-box;text-decoration:none}
+.vpd-edit-shop>span,.vpd-pending-bank>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vpd-edit-shop small,.vpd-pending-bank small{display:block;font-size:11px;line-height:1.3;font-weight:500;margin-top:2px}
+.vpd-edit-shop:disabled{opacity:.5;cursor:not-allowed}
+.vpd-pending-bank{border-color:#e8d8aa;background:#fff8e7;color:#815713}
+.vpd-bank-editor{scroll-margin-top:16px}

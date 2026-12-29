@@ -61,3 +61,16 @@ export function formatRecipient(bank: string, value: string): string {
   return value;
 }
 
+
+/** Admin must see every submitted order, even before a receipt has been uploaded. */
+export function matchesPayAdminOrderStatus(order:{kind:string;status:string;payment_status:string;price_tjs:number|null;delivered_at:string|null},filter:string):boolean {
+ if(filter==="all")return true;
+ if(filter==="new")return order.status==="new";
+ if(order.status==="new"){
+  if(order.kind==="bank_edit")return false;
+  const key=order.payment_status==="review"?"review":order.payment_status==="rejected"?"rejected":order.price_tjs===null?"quote":order.payment_status==="awaiting"?"awaiting":"new";
+  return filter===key;
+ }
+ const addon=["bank","bank_edit","service_card","service_reviews"].includes(order.kind);
+ return filter===(order.delivered_at&&!addon?"delivered":order.status);
+}

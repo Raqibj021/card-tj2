@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dcNextOpenUrl, dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady, signOpens, signPrice } from "../src/lib/vizoraPay.ts";
+import { matchesPayAdminOrderStatus, dcNextOpenUrl, dcNextPaymentUrl, formatRecipient, normalizeRecipient, recipientReady, signOpens, signPrice } from "../src/lib/vizoraPay.ts";
 
 test("DC Next QR URL contains the supplied receiver without changing its digits",()=>{
  const url=new URL(dcNextPaymentUrl("9762000086987848"));
@@ -50,4 +50,16 @@ test("overlong or malformed recipient IDs are not silently truncated",()=>{
  assert.equal(recipientReady("dc",normalizeRecipient("dc","123456789012345a")),false);
  assert.equal(recipientReady("alif",normalizeRecipient("alif","9001122334")),false);
  assert.equal(recipientReady("alif",normalizeRecipient("alif","+992 900 11 22 33")),true);
+});
+
+test("admin sees unpaid submitted bank orders and distinguishes receipt states",()=>{
+ const o={kind:"bank",status:"new",payment_status:"awaiting",price_tjs:30,delivered_at:null};
+ assert.equal(matchesPayAdminOrderStatus(o,"all"),true);
+ assert.equal(matchesPayAdminOrderStatus(o,"new"),true);
+ assert.equal(matchesPayAdminOrderStatus(o,"awaiting"),true);
+ assert.equal(matchesPayAdminOrderStatus(o,"review"),false);
+ assert.equal(matchesPayAdminOrderStatus({...o,payment_status:"review"},"review"),true);
+ assert.equal(matchesPayAdminOrderStatus({...o,payment_status:"rejected"},"rejected"),true);
+ assert.equal(matchesPayAdminOrderStatus({...o,price_tjs:null},"quote"),true);
+ assert.equal(matchesPayAdminOrderStatus({...o,status:"completed",delivered_at:"2026-12-29",payment_status:"paid"},"completed"),true);
 });
